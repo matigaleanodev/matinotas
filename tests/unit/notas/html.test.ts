@@ -8,7 +8,7 @@ describe('problemasDeHtml', () => {
       '<p>Texto con <em>énfasis</em>, <strong>negrita</strong> y <a href="https://a.b/c?d=1&amp;e=2">enlace</a>.</p>',
       '<ul>\n<li>uno</li>\n</ul>',
       '<blockquote>\n<p>cita</p>\n</blockquote>',
-      '<pre class="astro-code" style="color:#fff" tabindex="0"><code><span style="color:red">x &lt;b&gt;</span></code></pre>',
+      '<pre class="astro-code" style="color:#fff" tabindex="0"><code><span style="color:#ff0000">x &lt;b&gt;</span></code></pre>',
     ].join('\n');
     expect(problemasDeHtml(html)).toEqual([]);
   });
@@ -36,6 +36,16 @@ describe('problemasDeHtml', () => {
       'vbscript:x',
       'file:///etc/passwd',
       '//otro.sitio',
+      '/&sol;evil.com',
+      '/&bsol;evil.com',
+      '/\\evil.com',
+      '/&Tab;/evil.com',
+      '/&NewLine;/evil.com',
+      '/&#9;/evil.com',
+      '/&#x2F;evil.com',
+      '&amp;#106;avascript:alert(1)',
+      '&#0;https://a.b',
+      '&#99999999999;https://a.b',
     ]) {
       expect(problemasDeHtml(`<p><a href="${href}">x</a></p>`), href).not.toEqual([]);
     }
@@ -45,6 +55,42 @@ describe('problemasDeHtml', () => {
     for (const href of ['https://a.b', 'http://a.b', 'mailto:a@b.c', '#seccion', '/notas/x/']) {
       expect(enlacePermitido(href), href).toBe(true);
     }
+  });
+});
+
+describe('problemasDeHtml: robustez y estilos', () => {
+  test('las entidades numéricas fuera de rango no lanzan excepciones', () => {
+    for (const href of ['&#99999999999;', '&#x110000;', `&#${'9'.repeat(400)};`, '&#xD800;x']) {
+      expect(() => problemasDeHtml(`<a href="${href}">x</a>`), href).not.toThrow();
+      expect(problemasDeHtml(`<a href="${href}">x</a>`), href).not.toEqual([]);
+    }
+  });
+
+  test('las etiquetas heredadas del prototipo no se aceptan ni lanzan excepciones', () => {
+    for (const html of ['<constructor>x</constructor>', '<constructor a=b>', '<toString x=1>']) {
+      expect(() => problemasDeHtml(html), html).not.toThrow();
+      expect(problemasDeHtml(html), html).not.toEqual([]);
+    }
+  });
+
+  test.each([
+    '<span style="position:fixed;inset:0;z-index:9999">x</span>',
+    '<span style="background:url(https://evil.test/x)">x</span>',
+    '<span style="color:url(https://evil.test/x)">x</span>',
+    '<span style="@import url(x)">x</span>',
+    '<span style="color:red">x</span>',
+    '<pre style="expression(alert(1))">x</pre>',
+    '<span style="color:&#117;rl(x)">x</span>',
+    '<span class="fixed inset-0">x</span>',
+    '<pre class="astro-code fixed">x</pre>',
+  ])('rechaza el estilo o la clase %s', (html) => {
+    expect(problemasDeHtml(html)).not.toEqual([]);
+  });
+
+  test('admite los estilos y clases que emite el resaltado de sintaxis', () => {
+    const html =
+      '<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#F97583">const</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;font-style:italic"> x</span></span></code></pre>';
+    expect(problemasDeHtml(html)).toEqual([]);
   });
 });
 

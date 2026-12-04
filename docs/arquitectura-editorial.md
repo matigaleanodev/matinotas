@@ -81,7 +81,7 @@ Las imágenes viven junto a su nota y se declaran en `recursos` o en `portada`, 
 ## Validación
 
 1. **Esquema (Zod)**: campos, valores, imágenes, coordenadas, ids y reglas internas de la nota.
-2. **Cargador** (`content.config.ts`): ids y extensiones de archivo, duplicados, relaciones, etiquetas, marcadores, imágenes fuera de la carpeta de la nota y el HTML ya renderizado, contra una lista de etiquetas, atributos y esquemas de enlace permitidos (`html.ts`). Corre en cada sync y build, aunque ninguna página lea la colección.
+2. **Cargador** (`content.config.ts`): ids y extensiones de archivo, duplicados, relaciones, etiquetas, marcadores, imágenes fuera de la carpeta de la nota y el HTML ya renderizado, contra una lista de etiquetas, atributos y esquemas de enlace permitidos (`html.ts`). Los `style` y `class` solo se aceptan con las declaraciones y nombres que emite el resaltado de sintaxis, y los enlaces rechazan entidades con nombre distintas de `&amp;`. Se conserva este validador propio porque rechaza (falla el build) en vez de sanitizar y se contrastó con Chromium; si las notas llegaran de autores no confiables o se ampliaran las etiquetas, conviene parsear con un parser HTML estándar y validar el árbol. Corre en cada sync y build, aunque ninguna página lea la colección.
 3. **Pruebas**: Vitest para esquemas, consultas y validación; Playwright sobre `dist/` y `dist-verificacion/`.
 
 `reference()` de Astro solo registra un error cuando una referencia no existe. La validación del cargador es la que hace fallar el build.

@@ -10,17 +10,17 @@ relacionadas: [muestra-reflexion-breve]
 destacada: true
 portada:
   imagen: ./captura-hoy.png
-  alt: Imagen de prueba que representa la pantalla principal de Daywave
+  alt: Pantalla principal del sitio público de Daywave, con el titular «Una canción compartida cada día»
 recursos:
   - id: captura-hoy
     tipo: imagen
     imagen: ./captura-hoy.png
-    alt: Imagen de prueba que representa la pantalla principal de Daywave
-    pie: Imagen de prueba que sustituye a la captura real de la pantalla principal.
+    alt: Pantalla principal del sitio público de Daywave, con el titular «Una canción compartida cada día»
+    pie: Captura del sitio público de Daywave del 10 de diciembre de 2026, usada como contenido de muestra.
     formato: captura
     anotaciones:
-      - texto: la canción de hoy
-        punto: { x: 0.5, y: 0.4 }
+      - texto: el mensaje central
+        punto: { x: 0.35, y: 0.3 }
         lado: derecha
         flecha: curva
         movil: bajo-imagen
@@ -57,7 +57,7 @@ Daywave propone una forma simple de descubrir música: abrir el sitio y encontra
 
 ## Una canción por día
 
-La propuesta se entiende primero por lo que muestra: la canción de hoy y un texto breve que la acompaña.
+La propuesta se entiende primero por lo que muestra: un titular claro y una frase breve que presenta la propuesta.
 
 [[recurso:captura-con-nota]]
 

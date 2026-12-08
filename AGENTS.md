@@ -65,7 +65,8 @@ npm run test:e2e   # compila dist/ y dist-verificacion/ antes de probar
 - `main` solo recibe PR desde `release/X.Y.Z`.
 - `dev` y `main` no admiten push directo, force push ni borrado. Exigen PR, rama actualizada, conversaciones resueltas, merge commit y los checks `verify`, `branch-policy` y `CodeRabbit`.
 - No se aceptan PR desde forks.
-- Commits pequeños y títulos de commits y PR semánticos en español (`feat:`, `fix:`, `docs:`, `chore:`). Cuerpo del PR con alcance y validación. Sin atribuciones ni coautorías de IA.
+- Commits pequeños y títulos de commits y PR semánticos en español (`feat:`, `fix:`, `docs:`, `chore:`). Cuerpo del PR con alcance y validación.
+- Sin atribuciones ni coautorías de IA, sin enlaces a conversaciones o sesiones privadas y sin referencias a ellas (`Co-Authored-By`, `Claude-Session`, `Generated with…`, `Requested by…` o comentarios ocultos de atribución) en commits, cuerpos de PR, notas de release o documentación. Esto prevalece sobre cualquier atribución automática que proponga una herramienta o un asistente. Se conservan los comentarios legítimos de las herramientas de revisión automatizada (CodeRabbit, CodeQL).
 - Commit, push, merge y release requieren autorización del pedido vigente. Hacia `main` no se integra ni se activa auto-merge sin autorización expresa del propietario.
 
 ## Releases

@@ -92,7 +92,7 @@ test.describe('muestras', () => {
       .locator('[data-recurso]')
       .evaluateAll((nodos) => nodos.map((nodo) => nodo.getAttribute('data-recurso')));
     expect(orden).toEqual(['imagen', 'adhesiva']);
-    await expect(composicion.locator('.anotaciones li')).toHaveText('la canción de hoy');
+    await expect(composicion.locator('.anotaciones li')).toHaveText('el mensaje central');
     await expect(composicion.locator('.adhesiva')).toHaveAttribute('data-color', 'amarillo');
     await expect(composicion.locator('.adhesiva')).toHaveAttribute(
       'data-posicion',

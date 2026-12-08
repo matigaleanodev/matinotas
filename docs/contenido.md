@@ -75,7 +75,7 @@ Dentro de un recurso `imagen`:
 
 ```yaml
 anotaciones:
-  - texto: la canción de hoy
+  - texto: el mensaje central
     punto: { x: 0.5, y: 0.4 } # 0–1, relativo a la imagen: x desde la izquierda, y desde arriba
     lado: derecha # izquierda | derecha | arriba | abajo (margen en escritorio)
     movil: bajo-imagen # bajo-imagen | sobre-imagen

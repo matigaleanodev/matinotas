@@ -1,25 +1,72 @@
 # Matinotas
 
-Si el proyecto está en el workspace personal, leé primero su AGENTS.md y README.md. Mantené la planificación y las referencias privadas fuera de este repositorio.
+Sitio editorial estático para lectores no técnicos. Si el proyecto está en el workspace personal, leé primero su AGENTS.md y README.md: ahí viven las reglas de sesión, agentes, skills, handoffs, documentación y atribución. Mantené la planificación y las referencias privadas fuera de este repositorio, que es público.
 
-## Desarrollo
+## Stack y arquitectura
 
-- Usá Astro con salida estática, TypeScript estricto, Tailwind CSS mediante su plugin de Vite y npm con el lockfile versionado.
-- Mantené las rutas en `src/pages/`, los layouts en `src/layouts/`, los estilos y tokens en `src/styles/` y los recursos importados en `src/assets/`.
+- Astro con salida estática, TypeScript estricto, Tailwind CSS mediante su plugin de Vite, GSAP con ScrollTrigger, Vitest y Playwright. Node según `.nvmrc` y npm con el lockfile versionado. Destino de publicación futuro: Cloudflare Workers.
+- Rutas en `src/pages/`, layouts en `src/layouts/`, estilos y tokens en `src/styles/`, recursos importados en `src/assets/`, scripts de repositorio en `scripts/`, pruebas en `tests/unit/` y `tests/e2e/`.
 - Agregá `src/components/` para bloques que se reutilicen y `src/content/` cuando se acuerde el contrato editorial. Separá datos y presentación.
-- Usá HTML semántico, componentes Astro pequeños y CSS encapsulado cuando la composición lo requiera. Reservá JavaScript cliente para interacciones que lo necesiten.
 - La navegación pública usa Portada y Notas. Las piezas comparten una colección editorial.
-- Corré `npm run check` y `npm run build` antes de cerrar cambios. Respetá el flujo de integración del workspace.
+
+## Código
+
+- HTML semántico y componentes Astro pequeños con `Props` tipadas. CSS encapsulado cuando la composición lo requiera. JavaScript cliente solo para interacciones que lo necesiten.
+- Usá los tokens semánticos de `src/styles/global.css`; agregá tokens, variantes y presets cuando existan usos reales.
+- Archivos de componentes y layouts en PascalCase; rutas, utilidades y recursos en kebab-case. Importá tipos con `import type`.
+- ESLint y Prettier definen estilo y formato (`.editorconfig`, 100 columnas, comillas simples).
+- Accesibilidad WCAG 2.2 AA: teclado, foco visible, contraste, headings y landmarks, `alt`, reflow a 320 px.
+- Rendimiento: imágenes con dimensiones declaradas y variantes responsive, fuentes y JavaScript acotados.
 
 ## Motion Design
 
-- Diseñá el movimiento junto con cada vista y bloque. Usá TypeScript y scripts nativos de Astro acotados al componente que los necesita. Usá GSAP para secuencias y ScrollTrigger para entradas en viewport o progreso vinculado al scroll.
-- Conservá el orden de lectura, las posiciones finales y las dimensiones reservadas. Priorizá `transform` y `opacity`, desplazamientos discretos del papel y trazos SVG. Evitá pantallas de carga, bucles decorativos, arrastre sin función y alteraciones del scroll nativo.
-- El HTML y CSS base deben mostrar todo el contenido. Respetá `prefers-reduced-motion` y mantené la lectura y las acciones aunque falle el script o falte una API.
-- Usá variantes editoriales declarativas y validadas. Extraé tokens y presets cuando existan usos reales. Acotá selectores y revertí timelines, ScrollTriggers y listeners al desmontar o cambiar de contexto. Evaluá las transiciones de Astro con las rutas reales.
+- Diseñá el movimiento junto con cada vista y bloque. Scripts nativos de Astro acotados al componente; GSAP para secuencias y ScrollTrigger para entradas en viewport o progreso ligado al scroll.
+- Conservá orden de lectura, posiciones finales y dimensiones reservadas. Priorizá `transform` y `opacity`, desplazamientos discretos del papel y trazos SVG. Sin pantallas de carga, bucles decorativos, arrastre sin función ni alteraciones del scroll nativo.
+- El HTML y CSS base muestran todo el contenido. Respetá `prefers-reduced-motion` y mantené la lectura aunque falle el script o falte una API.
+- Usá variantes editoriales declarativas y validadas. Acotá selectores y revertí timelines, ScrollTriggers y listeners al desmontar. Evaluá las transiciones de Astro con las rutas reales.
 
-## Pruebas y herramientas
+## Verificación
 
-- Usá Vitest para esquemas, metadatos, relaciones, filtros, utilidades y lógica de movimiento. Corré `npm test`, `npm run test:watch` o `npm run test:coverage` según corresponda. Incorporá cobertura con cada funcionalidad comprobable.
-- Usá Playwright para navegación, responsive, accesibilidad, recursos y comportamiento visual sobre la salida estática. Esperá estados observables, incluí movimiento reducido y lectura sin JavaScript, y fijá el estado de las capturas para regresión visual.
-- Aplicá Superpowers según la fase. Usá Frontend Design, UI UX Pro Max o Impeccable según el trabajo visual, y Webapp Testing para comprobar comportamiento en navegador. Si están disponibles, usá `gsap-core` para tweens y medios, `gsap-scrolltrigger` para scroll, y Workspace Management para documentación privada. Consultá documentación oficial cuando falte una guía específica.
+Antes de cerrar un cambio:
+
+```sh
+npm run lint
+npm run format:check
+npm run check
+npm run test:coverage
+npm run build
+npm run test:e2e
+```
+
+- Vitest para esquemas, metadatos, relaciones, filtros, utilidades y lógica de movimiento. Cada funcionalidad comprobable suma sus pruebas; cada corrección, una de regresión cuando corresponda.
+- Playwright para navegación, responsive, accesibilidad, recursos y comportamiento sobre la salida estática. Esperá estados observables e incluí movimiento reducido y lectura sin JavaScript, y fijá el estado de las capturas para regresión visual.
+
+## Dependencias y secretos
+
+- Versiones exactas en `package.json`. Justificá cada dependencia nueva y actualizá el lockfile en el mismo cambio. Las actualizaciones se hacen en ramas `feat/` o `fix/`.
+- El repositorio no requiere secretos para desarrollar ni validar. No versiones `.env`, credenciales ni material privado o inédito.
+- Los workflows usan permisos mínimos y acciones fijadas por SHA.
+
+## Ramas y pull requests
+
+- `dev` es la rama predeterminada y la base de todo desarrollo. Desde `dev` actualizado se crean únicamente `feat/<tema>` o `fix/<tema>` (minúsculas, números, `.`, `/` y `-`), que vuelven a `dev` por PR. Infraestructura, documentación, mantenimiento y refactors usan esos mismos prefijos.
+- `main` solo recibe PR desde `release/X.Y.Z`.
+- `dev` y `main` no admiten push directo, force push ni borrado. Exigen PR, rama actualizada, conversaciones resueltas, merge commit y los checks `verify`, `branch-policy` y `CodeRabbit`.
+- No se aceptan PR desde forks.
+- Commits pequeños y títulos de commits y PR semánticos en español (`feat:`, `fix:`, `docs:`, `chore:`). Cuerpo del PR con alcance y validación. Sin atribuciones ni coautorías de IA.
+- Commit, push, merge y release requieren autorización del pedido vigente. Hacia `main` no se integra ni se activa auto-merge sin autorización expresa del propietario.
+
+## Releases
+
+1. Crear `release/X.Y.Z` desde `dev`.
+2. `npm version X.Y.Z --no-git-tag-version` (actualiza `package.json` y el lockfile).
+3. En `CHANGELOG.md`, pasar los cambios reales a la sección `## X.Y.Z`.
+4. `node scripts/release.mjs check release/X.Y.Z` y la verificación completa.
+5. PR a `main`. Al integrarlo, `release.yml` valida el commit y crea el tag `vX.Y.Z` y la GitHub Release con esas notas. Si falla, usá "Re-run failed jobs" en esa ejecución; la ejecución manual desde `main` solo reintenta la punta actual. No se prepara otra release hasta publicar la pendiente.
+6. `sync-dev.yml` abre el PR `fix/sync-main-<sha>` hacia `dev` con auto-merge, lo mantiene al día y falla si no se integra. Esa rama no admite commits propios, solo merges. Si falla, resolvé la causa y volvé a ejecutar el workflow desde `main`. Sin el secret `DEV_SYNC_PAT` falla e indica los comandos para abrirlo a mano.
+
+La rama release solo lleva versión, notas, documentación de publicación y correcciones necesarias para publicar. Los tags `v*` no se mueven ni se borran, y `0.0.0` no se publica.
+
+## Skills
+
+- Aplicá Superpowers según la fase, `gsap-core` y `gsap-scrolltrigger` al trabajar con movimiento, Webapp Testing para comprobar en navegador y Frontend Design, UI UX Pro Max o Impeccable solo en trabajo visual. Si una skill falta, aplicá sus prácticas y consultá documentación oficial.

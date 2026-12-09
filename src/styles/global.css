@@ -1,16 +1,16 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("../assets/fonts/instrument-serif-regular.ttf") format("truetype");
+  font-family: 'Instrument Serif';
+  src: url('../assets/fonts/instrument-serif-regular.ttf') format('truetype');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Caveat";
-  src: url("../assets/fonts/caveat.ttf") format("truetype");
+  font-family: 'Caveat';
+  src: url('../assets/fonts/caveat.ttf') format('truetype');
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -38,8 +38,8 @@
   --color-rose: var(--matinotas-rose);
   --color-sticky-rose: var(--matinotas-sticky-rose);
   --color-sticky-sage: var(--matinotas-sticky-sage);
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
   --font-reading: Georgia, serif;
-  --font-hand: "Caveat", "Segoe Print", cursive;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
   --font-functional: Arial, sans-serif;
 }

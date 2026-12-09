@@ -1,0 +1,29 @@
+name: build and deploy
+
+# Se activa al integrar en `main`. Todavía no compila ni publica nada: reserva el lugar y los
+# nombres de los jobs hasta definir el destino de publicación.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: build-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo 'Build pendiente de implementar.' >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo 'Deploy pendiente de implementar.' >> "$GITHUB_STEP_SUMMARY"

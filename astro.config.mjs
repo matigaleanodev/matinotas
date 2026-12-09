@@ -3,5 +3,10 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   output: 'static',
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    build: {
+      rolldownOptions: { output: { comments: { legal: true } } },
+    },
+  },
 });

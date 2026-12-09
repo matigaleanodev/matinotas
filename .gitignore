@@ -10,3 +10,7 @@ dist/
 .DS_Store
 Thumbs.db
 visual-prototypes/
+coverage/
+playwright-report/
+playwright/.cache/
+test-results/

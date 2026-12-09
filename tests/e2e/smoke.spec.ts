@@ -18,7 +18,9 @@ test('the static baseline loads its styles, shield and motion script', async ({ 
   await expect(page.getByText('Base técnica')).toHaveCSS('background-color', 'rgb(234, 201, 93)');
 
   const shield = page.locator('[data-motion-check]');
-  await expect.poll(() => shield.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect
+    .poll(() => shield.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
   await expect(shield).not.toBeInViewport();
   await expect(shield).toHaveAttribute('data-motion-check', '');
   await shield.scrollIntoViewIfNeeded();

@@ -56,6 +56,7 @@ export function checkRelease({ branch, pkg, lock, changelog, tags, mainVersion }
 }
 
 // release: '' (no existe), 'draft' o 'published'. tagSha: '' si el tag no existe.
+/** @param {{ version: string, sha: string, tagSha: string, release: string, tags?: string[] }} state */
 export function planRelease({ version, sha, tagSha, release, tags = [] }) {
   const tag = `v${version}`;
   if (version === INITIAL) return { action: 'skip', reason: `${INITIAL} no se publica.` };

@@ -18,7 +18,7 @@ jobs:
   sync-dev:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
       - name: Abrir el pull request de sincronización
         env:
@@ -58,10 +58,20 @@ jobs:
               --body "Sincroniza \`dev\` con \`main\` ($GITHUB_SHA). Integrar con merge commit.")
           fi
 
-          # La rama queda atrasada si dev avanzó desde que se cortó la release.
-          behind=$(gh api "repos/$GH_REPO/compare/$branch...dev" --jq .ahead_by)
-          if ((behind > 0)); then
-            gh pr update-branch "$url"
-          fi
-          gh pr merge "$url" --auto --merge
           echo "Pull request de sincronización: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh pr merge "$url" --auto --merge
+
+          # Estándar de integración: mantener la rama al día, esperar y fallar informando el PR.
+          for _ in $(seq 40); do
+            read -r state status < <(gh pr view "$url" --json state,mergeStateStatus \
+              --jq '"\(.state) \(.mergeStateStatus)"')
+            case "$state/$status" in
+              MERGED/*) exit 0 ;;
+              CLOSED/*) echo "El PR se cerró sin integrar: $url"; exit 1 ;;
+              */DIRTY) echo "El PR tiene conflictos: $url"; exit 1 ;;
+              */BEHIND) gh pr update-branch "$url" ;;
+            esac
+            sleep 30
+          done
+          echo "El PR no se integró a tiempo (checks o conversaciones pendientes): $url"
+          exit 1

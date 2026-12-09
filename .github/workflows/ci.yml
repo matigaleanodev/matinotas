@@ -35,6 +35,8 @@ jobs:
       - name: Revisión de dependencias nuevas
         if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          show-openssf-scorecard: false
       - name: Versión del release
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')
         env:

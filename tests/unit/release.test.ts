@@ -24,6 +24,7 @@ const valid = {
   lock: lock('1.2.0'),
   changelog,
   tags: ['v1.1.0', 'v1.0.0'],
+  mainVersion: '1.1.0',
 };
 
 describe('releaseNotes', () => {
@@ -53,6 +54,7 @@ describe('checkRelease', () => {
     ['sin notas', { changelog: '# Registro de cambios\n' }],
     ['tag existente', { tags: ['v1.2.0'] }],
     ['versión anterior a la publicada', { tags: ['v1.10.0'] }],
+    ['una versión de main sin publicar', { tags: ['v1.0.0'], mainVersion: '1.1.0' }],
   ])('rechaza %s', (_, change) => {
     expect(checkRelease({ ...valid, ...change })).not.toEqual([]);
   });
@@ -65,6 +67,7 @@ describe('checkRelease', () => {
       lock: lock('0.0.0'),
       changelog: '## 0.0.0\n\n- x\n',
       tags: [],
+      mainVersion: '0.0.0',
     };
     expect(checkRelease(initial)).not.toEqual([]);
   });

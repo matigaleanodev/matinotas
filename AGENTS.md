@@ -12,7 +12,7 @@ Sitio editorial estático para lectores no técnicos. Si el proyecto está en el
 ## Código
 
 - HTML semántico y componentes Astro pequeños con `Props` tipadas. CSS encapsulado cuando la composición lo requiera. JavaScript cliente solo para interacciones que lo necesiten.
-- Usá los tokens semánticos de `src/styles/global.css`; agregá tokens y variantes cuando existan usos reales.
+- Usá los tokens semánticos de `src/styles/global.css`; agregá tokens, variantes y presets cuando existan usos reales.
 - Archivos de componentes y layouts en PascalCase; rutas, utilidades y recursos en kebab-case. Importá tipos con `import type`.
 - ESLint y Prettier definen estilo y formato (`.editorconfig`, 100 columnas, comillas simples).
 - Accesibilidad WCAG 2.2 AA: teclado, foco visible, contraste, headings y landmarks, `alt`, reflow a 320 px.
@@ -21,7 +21,7 @@ Sitio editorial estático para lectores no técnicos. Si el proyecto está en el
 ## Motion Design
 
 - Diseñá el movimiento junto con cada vista y bloque. Scripts nativos de Astro acotados al componente; GSAP para secuencias y ScrollTrigger para entradas en viewport o progreso ligado al scroll.
-- Conservá orden de lectura, posiciones finales y dimensiones reservadas. Priorizá `transform` y `opacity`. Sin pantallas de carga, bucles decorativos, arrastre sin función ni alteraciones del scroll nativo.
+- Conservá orden de lectura, posiciones finales y dimensiones reservadas. Priorizá `transform` y `opacity`, desplazamientos discretos del papel y trazos SVG. Sin pantallas de carga, bucles decorativos, arrastre sin función ni alteraciones del scroll nativo.
 - El HTML y CSS base muestran todo el contenido. Respetá `prefers-reduced-motion` y mantené la lectura aunque falle el script o falte una API.
 - Usá variantes editoriales declarativas y validadas. Acotá selectores y revertí timelines, ScrollTriggers y listeners al desmontar. Evaluá las transiciones de Astro con las rutas reales.
 
@@ -39,7 +39,7 @@ npm run test:e2e
 ```
 
 - Vitest para esquemas, metadatos, relaciones, filtros, utilidades y lógica de movimiento. Cada funcionalidad comprobable suma sus pruebas; cada corrección, una de regresión cuando corresponda.
-- Playwright para navegación, responsive, accesibilidad, recursos y comportamiento sobre la salida estática. Esperá estados observables e incluí movimiento reducido y lectura sin JavaScript.
+- Playwright para navegación, responsive, accesibilidad, recursos y comportamiento sobre la salida estática. Esperá estados observables e incluí movimiento reducido y lectura sin JavaScript, y fijá el estado de las capturas para regresión visual.
 
 ## Dependencias y secretos
 
@@ -62,11 +62,11 @@ npm run test:e2e
 2. `npm version X.Y.Z --no-git-tag-version` (actualiza `package.json` y el lockfile).
 3. En `CHANGELOG.md`, pasar los cambios reales a la sección `## X.Y.Z`.
 4. `node scripts/release.mjs check release/X.Y.Z` y la verificación completa.
-5. PR a `main`. Al integrarlo, `release.yml` valida el commit y crea el tag `vX.Y.Z` y la GitHub Release con esas notas. Si falla, se reintenta ejecutando el workflow desde `main`.
-6. `sync-dev.yml` abre el PR `fix/sync-main-<sha>` hacia `dev` con auto-merge. Sin el secret `DEV_SYNC_PAT` falla e indica los comandos para abrirlo a mano.
+5. PR a `main`. Al integrarlo, `release.yml` valida el commit y crea el tag `vX.Y.Z` y la GitHub Release con esas notas. Si falla, usá "Re-run failed jobs" en esa ejecución; la ejecución manual desde `main` solo reintenta la punta actual. No se prepara otra release hasta publicar la pendiente.
+6. `sync-dev.yml` abre el PR `fix/sync-main-<sha>` hacia `dev` con auto-merge, lo mantiene al día y falla si no se integra. Esa rama no admite commits propios, solo merges. Sin el secret `DEV_SYNC_PAT` falla e indica los comandos para abrirlo a mano.
 
 La rama release solo lleva versión, notas, documentación de publicación y correcciones necesarias para publicar. Los tags `v*` no se mueven ni se borran, y `0.0.0` no se publica.
 
 ## Skills
 
-- Aplicá Superpowers según la fase, `gsap-core` y `gsap-scrolltrigger` al trabajar con movimiento, Webapp Testing para comprobar en navegador y las skills de diseño solo en trabajo visual. Si una skill falta, aplicá sus prácticas y consultá documentación oficial.
+- Aplicá Superpowers según la fase, `gsap-core` y `gsap-scrolltrigger` al trabajar con movimiento, Webapp Testing para comprobar en navegador y Frontend Design, UI UX Pro Max o Impeccable solo en trabajo visual. Si una skill falta, aplicá sus prácticas y consultá documentación oficial.

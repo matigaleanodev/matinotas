@@ -2,9 +2,10 @@
 
 feat/*, fix/* -> dev        release/X.Y.Z -> main        solo ramas de este repositorio.
 
-La procedencia se comprueba con el grafo de commits. Git no registra desde qué rama se creó otra:
-la comprobación garantiza que la rama parte de un commit de la línea principal de dev y que no
-arrastra a dev commits que solo existen en main, nada más.
+La procedencia se comprueba con el grafo de commits. Git no registra desde qué rama se creó otra.
+Solo se garantiza que la rama comparte como base un commit de la línea principal de dev y, hacia dev,
+que no arrastra commits que solo existen en main. No distingue, por ejemplo, una release cortada de
+main o una rama creada desde otra todavía sin integrar.
 """
 
 import json
@@ -41,12 +42,14 @@ def provenance(base: str, head: str, sha: str, cwd=None, remote='origin/') -> st
     dev, main = f'{remote}dev', f'{remote}main'
     sync = SYNC.fullmatch(head) if base == 'dev' else None
     if sync:
-        # Sincronización main -> dev: debe contener el commit de main que declara su nombre.
-        declared = sync.group(1)
-        in_main = any(commit.startswith(declared) for commit in commits(main, cwd=cwd))
-        in_head = any(commit.startswith(declared) for commit in commits(sha, cwd=cwd))
-        if not (in_main and in_head):
-            return f'{head} no contiene el commit de main que declara su nombre.'
+        # Sincronización main -> dev: el nombre declara un commit de main pendiente en dev, la
+        # rama lo contiene y encima solo admite merges (Update branch o resolución de conflictos).
+        pending = commits('--first-parent', main, f'^{dev}', cwd=cwd)
+        declared = [commit for commit in pending if commit.startswith(sync.group(1))]
+        if not declared or declared[0] not in commits(sha, cwd=cwd):
+            return f'{head} no contiene el commit pendiente de main que declara su nombre.'
+        if commits('--no-merges', sha, f'^{main}', f'^{dev}', cwd=cwd):
+            return f'{head} agrega commits propios: la sincronización solo admite merges.'
         return None
 
     # merge-base sale con 1 si no hay historia común.
@@ -136,6 +139,18 @@ def self_test() -> None:
         assert check('dev', 'feat/from-main', commit('from main')) is not None
         assert check('dev', f'fix/sync-main-{published[:12]}', published) is None
         assert check('dev', 'fix/sync-main-000000000000', published) is not None
+        shared = run('rev-parse', 'dev~1')
+        assert check('dev', f'fix/sync-main-{shared[:12]}', published) is not None
+        run('switch', '-qc', 'sync-extra', published)
+        assert check('dev', f'fix/sync-main-{published[:12]}', commit('extra')) is not None
+        run('switch', '-qc', 'sync-updated', published)
+        run('merge', '-q', '--no-ff', '-m', 'update branch', 'feat/from-merged')
+        assert check('dev', f'fix/sync-main-{published[:12]}', run('rev-parse', 'HEAD')) is not None
+        run('switch', '-q', 'dev')
+        run('commit', '--allow-empty', '-qm', 'dev advances')
+        run('switch', '-qc', 'sync-behind', published)
+        run('merge', '-q', '--no-ff', '-m', 'update branch', 'dev')
+        assert check('dev', f'fix/sync-main-{published[:12]}', run('rev-parse', 'HEAD')) is None
 
         run('switch', '-q', '--orphan', 'feat/orphan')
         assert check('dev', 'feat/orphan', commit('orphan')) is not None

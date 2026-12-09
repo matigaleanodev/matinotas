@@ -24,7 +24,7 @@ export function releaseNotes(changelog, version) {
   return section.join('\n').trim() || null;
 }
 
-export function checkRelease({ branch, pkg, lock, changelog, tags }) {
+export function checkRelease({ branch, pkg, lock, changelog, tags, mainVersion }) {
   const version = branch.replace(/^release\//, '');
   if (!branch.startsWith('release/') || !VERSION.test(version)) {
     return [`La rama ${branch} no tiene la forma release/X.Y.Z.`];
@@ -42,6 +42,9 @@ export function checkRelease({ branch, pkg, lock, changelog, tags }) {
   const latest = published.sort(compare).at(-1);
   if (latest && compare(version, latest) <= 0) {
     errors.push(`${version} no es posterior a la última publicada (v${latest}).`);
+  }
+  if (![INITIAL, version].includes(mainVersion) && !tags.includes(`v${mainVersion}`)) {
+    errors.push(`main tiene ${mainVersion} sin publicar: completar esa release antes de otra.`);
   }
   return errors;
 }
@@ -70,12 +73,14 @@ const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 function main([command, argument]) {
   if (command === 'check') {
     const tags = execFileSync('git', ['tag', '--list', 'v*'], { encoding: 'utf8' }).split('\n');
+    const mainPkg = execFileSync('git', ['show', 'origin/main:package.json'], { encoding: 'utf8' });
     const errors = checkRelease({
       branch: argument ?? '',
       pkg: readJson('package.json'),
       lock: readJson('package-lock.json'),
       changelog: readFileSync('CHANGELOG.md', 'utf8'),
       tags: tags.filter(Boolean),
+      mainVersion: JSON.parse(mainPkg).version,
     });
     if (errors.length) throw new Error(errors.join('\n'));
     console.log(`Release coherente: ${argument}`);

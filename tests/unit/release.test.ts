@@ -86,6 +86,8 @@ describe('planRelease', () => {
     ['rechaza una release de otro commit', { tagSha: other, release: 'published' }, 'fail'],
     ['rechaza una release sin tag', { release: 'published' }, 'fail'],
     ['rechaza un borrador', { tagSha: sha, release: 'draft' }, 'fail'],
+    ['rechaza publicar por detrás de otra versión', { tags: ['v1.3.0'] }, 'fail'],
+    ['admite versiones anteriores ya publicadas', { tags: ['v1.1.0'] }, 'create'],
   ])('%s', (_, state, action) => {
     expect(planRelease({ version: '1.2.0', sha, tagSha: '', release: '', ...state }).action).toBe(
       action,

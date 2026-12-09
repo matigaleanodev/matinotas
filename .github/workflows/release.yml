@@ -66,8 +66,10 @@ jobs:
           release=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq \
             ".[] | select(.tag_name == \"$tag\") | if .draft then \"draft\" else \"published\" end")
 
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
+            --jq '.[].ref | sub("refs/tags/"; "")')
           action=$(VERSION="$version" SHA="$GITHUB_SHA" TAG_SHA="$tag_sha" RELEASE="$release" \
-            node scripts/release.mjs plan)
+            TAGS="$tags" node scripts/release.mjs plan)
           if [[ "$action" == create ]]; then
             node scripts/release.mjs notes "$version" > "$RUNNER_TEMP/notes.md"
             gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \

@@ -1,7 +1,7 @@
 // Reglas de versionado y publicación. Sin dependencias: lo usan CI y el workflow de release.
 //   node scripts/release.mjs check release/X.Y.Z   coherencia de una rama de release
 //   node scripts/release.mjs notes X.Y.Z           notas tomadas de CHANGELOG.md
-//   node scripts/release.mjs plan                  qué publicar (VERSION, SHA, TAG_SHA, RELEASE)
+//   node scripts/release.mjs plan                  qué publicar (VERSION, SHA, TAG_SHA, RELEASE, TAGS)
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -13,6 +13,13 @@ const compare = (a, b) => {
   const [x, y] = [a, b].map((v) => v.split('.').map(Number));
   return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
 };
+
+const latestOf = (tags) =>
+  tags
+    .map((tag) => tag.replace(/^v/, ''))
+    .filter((tag) => VERSION.test(tag))
+    .sort(compare)
+    .at(-1);
 
 export function releaseNotes(changelog, version) {
   const lines = changelog.split('\n');
@@ -38,8 +45,7 @@ export function checkRelease({ branch, pkg, lock, changelog, tags, mainVersion }
   if (!releaseNotes(changelog, version)) {
     errors.push(`CHANGELOG.md no tiene notas en la sección "## ${version}".`);
   }
-  const published = tags.map((tag) => tag.replace(/^v/, '')).filter((tag) => VERSION.test(tag));
-  const latest = published.sort(compare).at(-1);
+  const latest = latestOf(tags);
   if (latest && compare(version, latest) <= 0) {
     errors.push(`${version} no es posterior a la última publicada (v${latest}).`);
   }
@@ -50,7 +56,7 @@ export function checkRelease({ branch, pkg, lock, changelog, tags, mainVersion }
 }
 
 // release: '' (no existe), 'draft' o 'published'. tagSha: '' si el tag no existe.
-export function planRelease({ version, sha, tagSha, release }) {
+export function planRelease({ version, sha, tagSha, release, tags = [] }) {
   const tag = `v${version}`;
   if (version === INITIAL) return { action: 'skip', reason: `${INITIAL} no se publica.` };
   if (!VERSION.test(version)) return { action: 'fail', reason: `Versión inválida: ${version}.` };
@@ -64,6 +70,10 @@ export function planRelease({ version, sha, tagSha, release }) {
     return tagSha
       ? { action: 'skip', reason: `La release ${tag} ya está publicada.` }
       : { action: 'fail', reason: `La release ${tag} existe sin su tag.` };
+  }
+  const latest = latestOf(tags);
+  if (!tagSha && latest && compare(version, latest) < 0) {
+    return { action: 'fail', reason: `${tag} es anterior a la publicada v${latest}.` };
   }
   return { action: 'create', reason: `Publicar ${tag} sobre ${sha}.` };
 }
@@ -90,7 +100,8 @@ function main([command, argument]) {
     console.log(notes);
   } else if (command === 'plan') {
     const { VERSION: version, SHA: sha, TAG_SHA: tagSha = '', RELEASE: release = '' } = process.env;
-    const { action, reason } = planRelease({ version, sha, tagSha, release });
+    const tags = (process.env.TAGS ?? '').split('\n').filter(Boolean);
+    const { action, reason } = planRelease({ version, sha, tagSha, release, tags });
     console.error(reason);
     if (action === 'fail') process.exit(1);
     console.log(action);

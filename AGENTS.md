@@ -65,6 +65,8 @@ npm run test:e2e
 5. PR a `main`. Al integrarlo, `release.yml` valida el commit y crea el tag `vX.Y.Z` y la GitHub Release con esas notas. Si falla, usá "Re-run failed jobs" en esa ejecución; la ejecución manual desde `main` solo reintenta la punta actual. No se prepara otra release hasta publicar la pendiente.
 6. `sync-dev.yml` abre el PR `fix/sync-main-<sha>` hacia `dev` con auto-merge, lo mantiene al día y falla si no se integra. Esa rama no admite commits propios, solo merges. Si falla, resolvé la causa y volvé a ejecutar el workflow desde `main`. Sin el secret `DEV_SYNC_PAT` falla e indica los comandos para abrirlo a mano.
 
+Integrar en `main` también activa `build-and-deploy.yml`, que por ahora no compila ni publica nada.
+
 La rama release solo lleva versión, notas, documentación de publicación y correcciones necesarias para publicar. Los tags `v*` no se mueven ni se borran, y `0.0.0` no se publica.
 
 ## Skills

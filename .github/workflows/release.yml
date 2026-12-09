@@ -1,8 +1,8 @@
 name: release
 
 # Al integrar release/X.Y.Z en main: valida ese commit y crea el tag y la GitHub Release.
-# La ejecución manual desde main repite el proceso sin duplicar nada. El despliegue futuro a
-# Cloudflare Workers se agrega como job entre `validate` y `publish`.
+# La ejecución manual desde main repite el proceso sin duplicar nada. El despliegue vive
+# aparte, en build-and-deploy.yml.
 on:
   push:
     branches: [main]

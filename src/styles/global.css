@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../assets/fonts/instrument-serif-regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("../assets/fonts/caveat.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --matinotas-paper: #f4f0e6;
+  --matinotas-ink: #25211e;
+  --matinotas-muted: #60544b;
+  --matinotas-rule: #b9ab9c;
+  --matinotas-wine: #77243b;
+  --matinotas-highlight: #eac95d;
+  --matinotas-rose: #d7a3a4;
+  --matinotas-sticky-rose: #e5babc;
+  --matinotas-sticky-sage: #d9dec5;
+}
+
+@theme inline {
+  --color-paper: var(--matinotas-paper);
+  --color-ink: var(--matinotas-ink);
+  --color-ink-muted: var(--matinotas-muted);
+  --color-rule: var(--matinotas-rule);
+  --color-wine: var(--matinotas-wine);
+  --color-highlight: var(--matinotas-highlight);
+  --color-rose: var(--matinotas-rose);
+  --color-sticky-rose: var(--matinotas-sticky-rose);
+  --color-sticky-sage: var(--matinotas-sticky-sage);
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-reading: Georgia, serif;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+  --font-functional: Arial, sans-serif;
+}

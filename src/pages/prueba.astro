@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+
+const notas = await getCollection('notas', (nota) => nota.data.estado === 'publicada');
+---
+
+<html lang="es">
+  <head><meta charset="utf-8" /><title>Prueba</title></head>
+  <body>
+    <main>
+      <h1>Notas</h1>
+      <ul>{notas.map((nota) => <li>{nota.data.titulo}</li>)}</ul>
+    </main>
+  </body>
+</html>

@@ -17,7 +17,7 @@ let cargada: Promise<{ notas: Nota[]; etiquetas: Etiqueta[] }> | undefined;
 export function cargarColeccion() {
   // En desarrollo se relee siempre: los archivos cambian con el servidor en marcha.
   if (import.meta.env.DEV) return leerYValidar();
-  cargada ??= leerYValidar();
+  cargada ??= leerYValidar().catch(() => ({ notas: [], etiquetas: [] }));
   return cargada;
 }
 

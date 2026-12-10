@@ -1,27 +1,38 @@
 ---
-import Comentario from '../components/notas/Comentario.astro';
+import NotasRecientes from '../components/portada/NotasRecientes.astro';
+import SinNotas from '../components/portada/SinNotas.astro';
 import Encabezado from '../components/sitio/Encabezado.astro';
 import PieDeSitio from '../components/sitio/PieDeSitio.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { rutaDeNota } from '../lib/notas/consultas';
+import { notasPublicas } from '../lib/notas/repositorio';
 
-/**
- * Destino de «Notas» mientras el listado completo no existe. No lista contenido: solo evita
- * un enlace roto y dice qué va a haber acá.
- */
+/** Todas las notas publicadas, la más nueva primero. */
+const notas = await notasPublicas();
 ---
 
-<BaseLayout title="Notas · Matinotas" noindex>
+<BaseLayout title="Notas · Matinotas" description="Todas las notas de Matinotas.">
   <div class="pagina">
     <Encabezado actual="notas" />
-    <main class="py-16" id="contenido">
-      <h1 class="font-display text-6xl text-wine">Notas</h1>
-      <p class="mt-5 max-w-md text-lg">
-        Acá van a estar todas las notas juntas. Esta página todavía se está armando.
-      </p>
-      <div class="mt-6">
-        <Comentario texto="esta página se va a ir llenando" />
-      </div>
+    <main class="pt-10 md:pt-16" id="contenido">
+      <h1 class="mb-10 font-display text-6xl text-wine md:mb-14 md:text-7xl">Notas</h1>
+      {notas.length > 0 ? (
+        <NotasRecientes notas={notas} enlaceDe={rutaDeNota} titulo={false} />
+      ) : (
+        <SinNotas />
+      )}
     </main>
     <PieDeSitio actual="notas" />
   </div>
 </BaseLayout>
+
+<script>
+  import { iniciarMovimiento } from '../scripts/movimiento';
+
+  const iniciado = iniciarMovimiento();
+  document.addEventListener(
+    'astro:before-swap',
+    () => void iniciado.then((revertir) => revertir()),
+    { once: true },
+  );
+</script>

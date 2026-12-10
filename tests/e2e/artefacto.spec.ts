@@ -55,6 +55,10 @@ test.describe('artefacto de verificación (dist-verificacion/)', () => {
     // pendientes no tienen ruta.
     for (const ruta of [
       'index.html',
+      'notas/index.html',
+      'notas/muestra-daywave/index.html',
+      'notas/muestra-ideas-a-medias/index.html',
+      'notas/muestra-reflexion-breve/index.html',
       'verificacion/index.html',
       'verificacion/muestra-daywave/index.html',
       'verificacion/muestra-ideas-a-medias/index.html',
@@ -64,7 +68,9 @@ test.describe('artefacto de verificación (dist-verificacion/)', () => {
     }
     expect(paginas.filter((ruta) => /muestra-(borrador|pendiente)/.test(ruta))).toEqual([]);
     expect(
-      paginas.filter((ruta) => !/^((notas|verificacion(\/.+)?)\/)?index\.html$/.test(ruta)),
+      paginas.filter(
+        (ruta) => !/^((notas(\/[a-z0-9-]+)?|verificacion(\/.+)?)\/)?index\.html$/.test(ruta),
+      ),
     ).toEqual([]);
   });
 

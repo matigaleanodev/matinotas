@@ -4,19 +4,27 @@ import type { NotaCargada } from '../../lib/notas/consultas';
 import { fechaLegible } from '../../lib/portada/componer';
 
 /**
- * Las publicaciones recientes como un índice anotado: fecha a mano, título y resumen. Una
- * línea de margen se traza a medida que se avanza por la lista (`data-scrub`).
+ * Una lista de notas como un índice anotado: fecha a mano, título y resumen. Una línea de
+ * margen se traza a medida que se avanza por la lista (`data-scrub`). La usan «Lo más
+ * reciente» en la portada, el listado de Notas y las relacionadas de una nota.
  */
 interface Props {
   notas: readonly NotaCargada[];
   enlaceDe?: (nota: NotaCargada) => string | undefined;
+  /** Encabezado de la sección. `false` cuando la página ya la titula con su `h1`. */
+  titulo?: string | false;
 }
 
-const { notas, enlaceDe } = Astro.props;
+const { notas, enlaceDe, titulo: encabezado = 'Lo más reciente' } = Astro.props;
+const Titulo = encabezado === false ? 'h2' : 'h3';
 ---
 
-<section class="recientes" aria-labelledby="titulo-recientes" data-recientes>
-  <h2 id="titulo-recientes">Lo más reciente</h2>
+<section
+  class="recientes"
+  aria-labelledby={encabezado === false ? undefined : 'titulo-recientes'}
+  data-recientes
+>
+  {encabezado !== false && <h2 id="titulo-recientes">{encabezado}</h2>}
   <div class="indice" data-scrub="trazo">
     <svg class="margen" viewBox="0 0 12 400" preserveAspectRatio="none" aria-hidden="true">
       <path data-trazo="margen" pathLength="1" d="M7 2 C3 70 9 130 5 205 S8 330 4 398"></path>
@@ -32,7 +40,7 @@ const { notas, enlaceDe } = Astro.props;
               <time datetime={fecha.toISOString().slice(0, 10)}>{fechaLegible(fecha)}</time>
             )}
             <div>
-              <h3>{href ? <a href={href}>{titulo}</a> : titulo}</h3>
+              <Titulo class="entrada">{href ? <a href={href}>{titulo}</a> : titulo}</Titulo>
               {resumen && <p>{resumen}</p>}
             </div>
           </li>
@@ -43,7 +51,7 @@ const { notas, enlaceDe } = Astro.props;
 </section>
 
 <style>
-  h2 {
+  section > h2 {
     margin: 0 0 2rem;
     font-family: var(--font-display);
     font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);
@@ -91,7 +99,7 @@ const { notas, enlaceDe } = Astro.props;
     font-size: 1.4rem;
     line-height: 1.2;
   }
-  h3 {
+  .entrada {
     margin: 0;
     font-family: var(--font-display);
     font-size: clamp(1.625rem, 1.35rem + 1vw, 2.125rem);
@@ -100,14 +108,14 @@ const { notas, enlaceDe } = Astro.props;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
-  h3 a {
+  .entrada a {
     color: inherit;
     text-decoration-line: underline;
     text-underline-offset: 0.15em;
     text-decoration-color: var(--matinotas-rule);
   }
-  h3 a:hover,
-  h3 a:focus-visible {
+  .entrada a:hover,
+  .entrada a:focus-visible {
     color: var(--matinotas-wine);
     text-decoration-color: var(--matinotas-highlight);
   }

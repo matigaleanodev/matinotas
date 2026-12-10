@@ -1,0 +1,217 @@
+---
+import { resolverEtiquetas, rutaDeNota } from '../../lib/notas/consultas';
+import type { EtiquetaCargada } from '../../lib/notas/consultas';
+import type { Nota } from '../../lib/notas/repositorio';
+import { fechaLegible } from '../../lib/portada/componer';
+import NotasRecientes from '../portada/NotasRecientes.astro';
+import Encabezado from '../sitio/Encabezado.astro';
+import PieDeSitio from '../sitio/PieDeSitio.astro';
+import CuerpoNota from './CuerpoNota.astro';
+
+/**
+ * Una nota completa: cabecera, cuerpo en una columna angosta y lo que sigue. La columna deja
+ * margen a los costados para que las anotaciones salgan de las capturas en pantallas anchas.
+ */
+interface Props {
+  nota: Nota;
+  etiquetas: readonly EtiquetaCargada[];
+  relacionadas: readonly Nota[];
+}
+
+const { nota, etiquetas, relacionadas } = Astro.props;
+const { titulo, resumen, fecha, actualizada, enlaces } = nota.data;
+const temas = resolverEtiquetas(nota, etiquetas);
+const dia = (valor: Date) => valor.toISOString().slice(0, 10);
+---
+
+<div class="pagina">
+  <Encabezado actual="notas" dentro />
+  <main id="contenido">
+    <article class="lectura">
+      <header class="cabecera">
+        <p class="volver">
+          <a href="/notas/">
+            <span aria-hidden="true">←</span> Todas las notas
+          </a>
+        </p>
+        <h1>{titulo}</h1>
+        {/* Sin resumen propio se derivaría del primer párrafo y se leería dos veces. */}
+        {resumen && <p class="resumen">{resumen}</p>}
+        <p class="datos">
+          {fecha && <time datetime={dia(fecha)}>{fechaLegible(fecha)}</time>}
+          {actualizada && (
+            <span>
+              Actualizada el <time datetime={dia(actualizada)}>{fechaLegible(actualizada)}</time>
+            </span>
+          )}
+          {temas.length > 0 && <span>{temas.map((tema) => tema.nombre).join(', ')}</span>}
+        </p>
+      </header>
+
+      <CuerpoNota nota={nota} />
+
+      {enlaces.length > 0 && (
+        <ul class="enlaces" role="list">
+          {enlaces.map((enlace) => (
+            <li>
+              <a href={enlace.url}>{enlace.etiqueta}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+
+    {relacionadas.length > 0 && (
+      <div class="seguir">
+        <NotasRecientes notas={relacionadas} enlaceDe={rutaDeNota} titulo="Para seguir leyendo" />
+      </div>
+    )}
+  </main>
+  <PieDeSitio actual="notas" />
+</div>
+
+<style>
+  .lectura,
+  .seguir {
+    max-width: 40rem;
+    margin-inline: auto;
+    overflow-wrap: break-word;
+  }
+  .cabecera {
+    padding-top: clamp(0.75rem, 4vw, 2.5rem);
+    padding-bottom: 1.75rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px dashed var(--matinotas-rule);
+  }
+  .volver {
+    margin: 0 0 1.5rem;
+  }
+  .volver a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    color: var(--matinotas-wine);
+    font: 600 0.9375rem/1.2 var(--font-functional);
+    text-decoration-line: underline;
+    text-underline-offset: 0.3em;
+  }
+  h1 {
+    margin: 0;
+    color: var(--matinotas-wine);
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 4.25rem);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.02;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .resumen {
+    margin: 1.25rem 0 0;
+    font-size: clamp(1.1875rem, 1.1rem + 0.5vw, 1.375rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25rem;
+    margin: 1.25rem 0 0;
+    font: 0.875rem/1.5 var(--font-functional);
+    color: var(--matinotas-muted);
+  }
+  .datos > time {
+    color: var(--matinotas-wine);
+    font-family: var(--font-hand);
+    font-size: 1.4rem;
+  }
+
+  /* El cuerpo es HTML generado desde Markdown: los estilos solo alcanzan a sus hijos
+     directos y a lo que anidan, nunca al interior de los recursos gráficos. */
+  .lectura :global(.cuerpo-nota) {
+    font-size: 1.1875rem;
+    line-height: 1.7;
+  }
+  .lectura :global(.cuerpo-nota > :is(p, ul, ol, blockquote, pre, table)) {
+    margin-block: 0 1.25em;
+    text-wrap: pretty;
+  }
+  .lectura :global(.cuerpo-nota > :is(h2, h3, h4)) {
+    margin-block: 1.8em 0.6em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .lectura :global(.cuerpo-nota > h2) {
+    font-size: 2.125rem;
+  }
+  .lectura :global(.cuerpo-nota > h3) {
+    font-size: 1.625rem;
+  }
+  .lectura :global(.cuerpo-nota > ul) {
+    padding-left: 1.25em;
+    list-style: disc;
+  }
+  .lectura :global(.cuerpo-nota > ol) {
+    padding-left: 1.5em;
+    list-style: decimal;
+  }
+  .lectura :global(.cuerpo-nota > :is(ul, ol) :is(ul, ol)) {
+    padding-left: 1.25em;
+    list-style: circle;
+  }
+  .lectura :global(.cuerpo-nota li + li) {
+    margin-top: 0.4em;
+  }
+  .lectura :global(.cuerpo-nota > blockquote) {
+    padding-left: 1.25rem;
+    border-left: 3px solid var(--matinotas-highlight);
+    font-style: italic;
+  }
+  .lectura :global(.cuerpo-nota > hr) {
+    margin-block: 2.5rem;
+    border-top: 1px dashed var(--matinotas-rule);
+  }
+  .lectura :global(.cuerpo-nota > pre) {
+    overflow-x: auto;
+    padding: 1rem;
+    font-size: 0.875rem;
+  }
+  .lectura :global(.cuerpo-nota > table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  .lectura :global(.cuerpo-nota > table :is(th, td)) {
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--matinotas-rule);
+    text-align: left;
+  }
+  .lectura :global(.cuerpo-nota > :is(p, ul, ol, blockquote, table) a),
+  .enlaces a {
+    color: var(--matinotas-wine);
+    text-decoration-line: underline;
+    text-underline-offset: 0.2em;
+  }
+  .lectura :global(.cuerpo-nota > :is(p, ul, ol, blockquote, table) a:hover),
+  .enlaces a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .enlaces a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    font: 600 0.9375rem/1.2 var(--font-functional);
+  }
+  .seguir {
+    margin-top: clamp(4rem, 10vw, 6rem);
+  }
+</style>

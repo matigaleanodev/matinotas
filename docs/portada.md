@@ -14,7 +14,7 @@ La portada (`/`) se arma sola a partir de la colección `notas`. Publicar, desta
 
 Las principales reciben un tratamiento según su posición, nunca según la nota: recorte de papel bordó, texto liviano y estampa con la imagen al costado. De cada nota se usa `titulo`, `resumen` (o el primer párrafo), `fecha`, `etiquetas`, `portada` si existe y la primera adhesiva de `recursos` como comentario al margen. Todo salvo el título es opcional.
 
-Los títulos todavía no enlazan a una página de lectura. `Portada.astro` recibe `enlaceDe` para conectarlos cuando exista. `/notas/` es una página provisoria sin listado.
+Cada título enlaza a la [página de lectura](lectura.md) de su nota. Las portadas de verificación no pasan `enlaceDe`, así que su contenido provisional queda sin enlaces.
 
 ## Piezas
 

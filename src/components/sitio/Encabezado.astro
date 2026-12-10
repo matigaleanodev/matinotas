@@ -7,9 +7,11 @@ import escudo from '../../assets/brand/escudo-m.svg';
  */
 interface Props {
   actual: 'portada' | 'notas';
+  /** La página es parte de la sección (una nota), no la sección misma. */
+  dentro?: boolean;
 }
 
-const { actual } = Astro.props;
+const { actual, dentro = false } = Astro.props;
 const secciones = [
   { id: 'portada', nombre: 'Portada', href: '/' },
   { id: 'notas', nombre: 'Notas', href: '/notas/' },
@@ -24,7 +26,10 @@ const secciones = [
     <ul>
       {secciones.map((seccion) => (
         <li>
-          <a href={seccion.href} aria-current={seccion.id === actual ? 'page' : undefined}>
+          <a
+            href={seccion.href}
+            aria-current={seccion.id !== actual ? undefined : dentro ? 'true' : 'page'}
+          >
             {seccion.nombre}
           </a>
         </li>
@@ -79,7 +84,7 @@ const secciones = [
   nav a:hover {
     text-decoration-color: var(--matinotas-highlight);
   }
-  nav a[aria-current='page'] {
+  nav a[aria-current] {
     color: var(--matinotas-wine);
     text-decoration-color: var(--matinotas-wine);
   }

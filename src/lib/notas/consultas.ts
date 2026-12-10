@@ -24,6 +24,11 @@ export function publicadas<T extends NotaCargada>(notas: readonly T[]): T[] {
   return notas.filter(esPublica);
 }
 
+/** Dirección de la página de lectura de una nota. El id es el slug. */
+export function rutaDeNota({ id }: Pick<NotaCargada, 'id'>): string {
+  return `/notas/${id}/`;
+}
+
 /** Más recientes primero; el id desempata para que el orden sea determinista. */
 export function ordenarPorFecha<T extends NotaCargada>(notas: readonly T[]): T[] {
   return [...notas].sort((a, b) => {

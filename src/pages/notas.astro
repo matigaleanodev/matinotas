@@ -1,0 +1,27 @@
+---
+import Comentario from '../components/notas/Comentario.astro';
+import Encabezado from '../components/sitio/Encabezado.astro';
+import PieDeSitio from '../components/sitio/PieDeSitio.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+/**
+ * Destino de «Notas» mientras el listado completo no existe. No lista contenido: solo evita
+ * un enlace roto y dice qué va a haber acá.
+ */
+---
+
+<BaseLayout title="Notas · Matinotas" noindex>
+  <div class="pagina">
+    <Encabezado actual="notas" />
+    <main class="py-16">
+      <h1 class="font-display text-6xl text-wine">Notas</h1>
+      <p class="mt-5 max-w-md text-lg">
+        Acá van a estar todas las notas juntas. Esta página todavía se está armando.
+      </p>
+      <div class="mt-6">
+        <Comentario texto="mientras tanto, la portada tiene lo último" />
+      </div>
+    </main>
+    <PieDeSitio actual="notas" />
+  </div>
+</BaseLayout>

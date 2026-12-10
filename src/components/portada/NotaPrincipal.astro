@@ -1,0 +1,205 @@
+---
+import { resolverEtiquetas, resumenDe } from '../../lib/notas/consultas';
+import type { EtiquetaCargada, NotaCargada } from '../../lib/notas/consultas';
+import { adhesivaDePortada, fechaLegible } from '../../lib/portada/componer';
+import Adhesiva from '../notas/Adhesiva.astro';
+import Imagen from '../notas/Imagen.astro';
+
+/**
+ * Una nota en una de las tres posiciones principales. El tratamiento lo decide la posición,
+ * nunca la nota: recorte de papel bordó, texto liviano o estampa con la imagen al lado.
+ * Imagen, resumen, etiquetas y adhesiva son opcionales en los tres.
+ */
+interface Props {
+  nota: NotaCargada;
+  tratamiento: 'recorte' | 'liviana' | 'estampa';
+  etiquetas: readonly EtiquetaCargada[];
+  /** Destino de lectura. Sin él (todavía no hay páginas de lectura) el título es texto. */
+  href?: string;
+}
+
+const { nota, tratamiento, etiquetas, href } = Astro.props;
+const { titulo, fecha, portada } = nota.data;
+const resumen = resumenDe(nota);
+const temas = resolverEtiquetas(nota, etiquetas);
+const adhesiva = adhesivaDePortada(nota);
+const imagen = portada && {
+  id: 'portada',
+  tipo: 'imagen' as const,
+  imagen: portada.imagen,
+  alt: portada.alt,
+  formato: tratamiento === 'recorte' ? ('captura' as const) : ('fotografia' as const),
+  anotaciones: [],
+  movimiento: tratamiento === 'recorte' ? undefined : ('girar-suave' as const),
+};
+---
+
+<article
+  class:list={['nota', { 'recorte-papel': tratamiento === 'recorte' }]}
+  data-nota={nota.id}
+  data-tratamiento={tratamiento}
+  data-largo={titulo.length > 55 ? '' : undefined}
+  data-imagen={imagen ? '' : undefined}
+  data-recurso={tratamiento === 'recorte' ? 'nota' : undefined}
+  data-movimiento={tratamiento === 'recorte' ? 'girar-suave' : undefined}
+>
+  {imagen && (
+    <div class="estampa">
+      <Imagen recurso={imagen} ambito={nota.id} compacta prioritaria={tratamiento === 'recorte'} />
+    </div>
+  )}
+  <div class="texto">
+    <h3>{href ? <a href={href}>{titulo}</a> : titulo}</h3>
+    {resumen && <p class="resumen">{resumen}</p>}
+    <p class="datos">
+      {fecha && <time datetime={fecha.toISOString().slice(0, 10)}>{fechaLegible(fecha)}</time>}
+      {temas.length > 0 && <span class="temas">{temas.map((tema) => tema.nombre).join(', ')}</span>}
+    </p>
+  </div>
+  {adhesiva && (
+    <div class="comentada" data-retraso="0.45">
+      <Adhesiva
+        recurso={{
+          ...adhesiva,
+          color: tratamiento === 'estampa' ? 'salvia' : 'rosa',
+          inclinacion: tratamiento === 'estampa' ? 'izquierda' : 'derecha',
+        }}
+      />
+    </div>
+  )}
+</article>
+
+<style>
+  .nota {
+    position: relative;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.02;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  h3 a {
+    color: inherit;
+    text-decoration: underline transparent 0.08em;
+    text-underline-offset: 0.12em;
+    transition: text-decoration-color 0.2s ease-out;
+  }
+  h3 a:hover,
+  h3 a:focus-visible {
+    text-decoration-color: var(--matinotas-highlight);
+  }
+  .resumen {
+    max-width: 32rem;
+    margin: 1rem 0 0;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25rem;
+    margin: 1rem 0 0;
+    font: 0.8125rem/1.5 var(--font-functional);
+    color: var(--matinotas-muted);
+  }
+  time {
+    font-family: var(--font-hand);
+    font-size: 1.35rem;
+    color: var(--matinotas-wine);
+  }
+  .estampa :global(.recurso-imagen) {
+    margin: 0;
+  }
+  .comentada {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .comentada :global(.adhesiva) {
+    margin-block: 0;
+  }
+
+  /* 1. Recorte de papel bordó: la pieza de más peso. */
+  [data-tratamiento='recorte'] {
+    display: flow-root;
+    padding: clamp(1.5rem, 5vw, 3rem) clamp(1.25rem, 5vw, 3.25rem) clamp(2.5rem, 6vw, 3.5rem);
+    rotate: calc(var(--giro-leve) * -1.5);
+    color: var(--matinotas-paper);
+  }
+  [data-tratamiento='recorte'] h3 {
+    font-size: clamp(2.5rem, 1.4rem + 4.4vw, 4.25rem);
+  }
+  [data-tratamiento='recorte'] .datos,
+  [data-tratamiento='recorte'] time {
+    color: var(--matinotas-paper);
+  }
+  [data-tratamiento='recorte'] .estampa {
+    max-width: 30rem;
+    margin-bottom: 1.75rem;
+    rotate: var(--giro-leve);
+  }
+  /* La adhesiva queda en el flujo y cuelga del borde inferior: nunca tapa el texto. */
+  [data-tratamiento='recorte'] .comentada {
+    margin: 1.5rem 0 calc(clamp(2.5rem, 6vw, 3.5rem) * -1 - 2rem) auto;
+  }
+
+  /* 2. Liviana: solo tinta sobre el papel de la página. */
+  [data-tratamiento='liviana'] h3 {
+    color: var(--matinotas-wine);
+    font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.25rem);
+  }
+  [data-tratamiento='liviana'] .estampa {
+    max-width: 18rem;
+    margin: 0 0.75rem 1.75rem;
+    rotate: var(--giro-medio);
+  }
+  [data-tratamiento='liviana'] .comentada {
+    margin: 1.5rem 0 0 auto;
+  }
+
+  /* 3. Estampa: la foto apoyada y el texto al costado. */
+  [data-tratamiento='estampa'] h3 {
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 2.75rem);
+  }
+  [data-tratamiento='estampa'] .estampa {
+    max-width: 20rem;
+    margin: 0 0.75rem 2rem;
+    rotate: calc(var(--giro-marcado) * -1);
+  }
+  [data-tratamiento='estampa'] .comentada {
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    [data-tratamiento='estampa'][data-imagen] {
+      display: grid;
+      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 5vw, 4rem);
+      align-items: start;
+    }
+    [data-tratamiento='estampa'][data-imagen] .estampa {
+      grid-row: span 2;
+      margin-bottom: 0;
+    }
+    [data-tratamiento='estampa']:not([data-imagen]) {
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--matinotas-rule);
+    }
+  }
+  [data-largo][data-tratamiento='recorte'] h3 {
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  }
+  [data-largo]:not([data-tratamiento='recorte']) h3 {
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h3 a {
+      transition: none;
+    }
+  }
+</style>

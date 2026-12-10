@@ -1,0 +1,114 @@
+---
+import Adhesiva from '../notas/Adhesiva.astro';
+import Comentario from '../notas/Comentario.astro';
+
+/**
+ * La portada antes de la primera publicación: el lugar donde va a ir una nota, ya con la
+ * cinta puesta. No simula contenido ni habla de registros o bases de datos.
+ */
+---
+
+<div class="sin-notas" data-sin-notas>
+  <div class="hoja">
+    <h2 id="titulo-notas">La primera nota se está escribiendo</h2>
+    <p>
+      Este cuaderno recién empieza. Acá van a ir apareciendo proyectos, ideas a medio camino y cosas
+      que me llamaron la atención, contadas sin tecnicismos.
+    </p>
+  </div>
+  <div class="aviso" data-retraso="0.3">
+    <Adhesiva
+      recurso={{
+        id: 'portada-pronto',
+        tipo: 'adhesiva',
+        texto: 'Volvé en unos días',
+        color: 'salvia',
+        tipografia: 'manuscrita',
+        inclinacion: 'derecha',
+        tamano: 'medio',
+        intencion: 'comentario',
+        movimiento: 'asentar',
+      }}
+    />
+  </div>
+  <div class="margen" data-retraso="0.6">
+    <Comentario
+      texto="todavía hay lugar en la página"
+      flecha={{ direccion: 'izquierda' }}
+      movimiento="escribir"
+    />
+  </div>
+</div>
+
+<style>
+  .sin-notas {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  /* Una hoja punteada con dos tiras de cinta: el hueco que espera a la primera nota. */
+  .hoja {
+    position: relative;
+    width: min(40rem, 100%);
+    box-sizing: border-box;
+    padding: clamp(2rem, 6vw, 3.5rem) clamp(1.25rem, 5vw, 3rem);
+    border: 2px dashed var(--matinotas-rule);
+    rotate: calc(var(--giro-leve) * -1);
+  }
+  .hoja::before,
+  .hoja::after {
+    content: '';
+    position: absolute;
+    top: -0.7rem;
+    width: 5rem;
+    height: 1.4rem;
+    background: color-mix(in srgb, var(--matinotas-highlight) 55%, transparent);
+  }
+  .hoja::before {
+    left: -0.6rem;
+    rotate: -28deg;
+  }
+  .hoja::after {
+    right: -0.6rem;
+    rotate: 28deg;
+  }
+  h2 {
+    margin: 0;
+    color: var(--matinotas-wine);
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  p {
+    max-width: 30rem;
+    margin: 1rem 0 0;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .aviso {
+    justify-self: end;
+    margin-top: -2.25rem;
+    margin-right: clamp(0rem, 3vw, 2rem);
+  }
+  .margen {
+    margin-left: clamp(0rem, 8vw, 6rem);
+  }
+  @media (min-width: 64rem) {
+    .sin-notas {
+      grid-template-columns: minmax(0, 40rem) auto;
+      column-gap: 3rem;
+      align-items: start;
+    }
+    .aviso {
+      justify-self: start;
+      margin: 1rem 0 0;
+    }
+    .margen {
+      grid-column: 2;
+      margin-left: 0;
+    }
+  }
+</style>

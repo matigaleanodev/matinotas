@@ -4,9 +4,10 @@ import '../styles/global.css';
 interface Props {
   title: string;
   noindex?: boolean;
+  description?: string;
 }
 
-const { title, noindex = false } = Astro.props;
+const { title, noindex = false, description } = Astro.props;
 ---
 
 <!doctype html>
@@ -16,6 +17,7 @@ const { title, noindex = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
+    {description && <meta name="description" content={description} />}
     <script is:inline>
       // Solo con movimiento permitido y JavaScript: oculta lo que el script va a animar para
       // que no se vea entero antes de su estado inicial. El script de movimiento quita la

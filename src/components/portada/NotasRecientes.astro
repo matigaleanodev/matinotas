@@ -1,0 +1,126 @@
+---
+import { resumenDe } from '../../lib/notas/consultas';
+import type { NotaCargada } from '../../lib/notas/consultas';
+import { fechaLegible } from '../../lib/portada/componer';
+
+/**
+ * Las publicaciones recientes como un índice anotado: fecha a mano, título y resumen. Una
+ * línea de margen se traza a medida que se avanza por la lista (`data-scrub`).
+ */
+interface Props {
+  notas: readonly NotaCargada[];
+  enlaceDe?: (nota: NotaCargada) => string | undefined;
+}
+
+const { notas, enlaceDe } = Astro.props;
+---
+
+<section class="recientes" aria-labelledby="titulo-recientes" data-recientes>
+  <h2 id="titulo-recientes">Lo más reciente</h2>
+  <div class="indice" data-scrub="trazo">
+    <svg class="margen" viewBox="0 0 12 400" preserveAspectRatio="none" aria-hidden="true">
+      <path data-trazo="margen" pathLength="1" d="M7 2 C3 70 9 130 5 205 S8 330 4 398"></path>
+    </svg>
+    <ol role="list">
+      {notas.map((nota) => {
+        const href = enlaceDe?.(nota);
+        const { titulo, fecha } = nota.data;
+        const resumen = resumenDe(nota);
+        return (
+          <li data-nota={nota.id}>
+            {fecha && (
+              <time datetime={fecha.toISOString().slice(0, 10)}>{fechaLegible(fecha)}</time>
+            )}
+            <div>
+              <h3>{href ? <a href={href}>{titulo}</a> : titulo}</h3>
+              {resumen && <p>{resumen}</p>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style>
+  h2 {
+    margin: 0 0 2rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+  .indice {
+    position: relative;
+    padding-left: 1.75rem;
+  }
+  .margen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0.75rem;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--matinotas-wine);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .margen path {
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 0;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.5rem;
+    border-top: 1px dashed var(--matinotas-rule);
+  }
+  li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  time {
+    color: var(--matinotas-wine);
+    font-family: var(--font-hand);
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 1.35rem + 1vw, 2.125rem);
+    font-weight: 400;
+    line-height: 1.1;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  h3 a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-color: var(--matinotas-rule);
+  }
+  h3 a:hover,
+  h3 a:focus-visible {
+    color: var(--matinotas-wine);
+    text-decoration-color: var(--matinotas-highlight);
+  }
+  p {
+    max-width: 36rem;
+    margin: 0.5rem 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  @media (min-width: 48rem) {
+    li {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+  }
+</style>

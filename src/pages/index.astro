@@ -1,45 +1,15 @@
 ---
-import shield from '../assets/brand/escudo-m.svg';
+import Portada from '../components/portada/Portada.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { cargarColeccion, notasPublicas } from '../lib/notas/repositorio';
+
+const notas = await notasPublicas();
+const { etiquetas } = await cargarColeccion();
 ---
 
-<BaseLayout title="Matinotas">
-  <main class="mx-auto max-w-3xl px-8 py-20">
-    <img src={shield.src} alt="" width="40" height="40" data-motion-check />
-    <h1 class="mt-5 font-display text-6xl text-wine">Matinotas</h1>
-    <p class="mt-4 text-lg">Cuaderno creativo de Matías Galeano.</p>
-    <p class="mt-8 inline-block bg-highlight px-3 py-1 font-hand text-2xl">Base técnica</p>
-  </main>
-
-  <script>
-    import { gsap } from 'gsap';
-    import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-    const shield = document.querySelector<HTMLImageElement>('[data-motion-check]');
-
-    if (shield) {
-      gsap.registerPlugin(ScrollTrigger);
-      gsap.matchMedia().add(
-        {
-          animate: '(prefers-reduced-motion: no-preference)',
-          reduce: '(prefers-reduced-motion: reduce)',
-        },
-        ({ conditions }) => {
-          if (conditions?.animate) {
-            gsap.from(shield, {
-              y: 4,
-              duration: 0.2,
-              clearProps: 'transform',
-              scrollTrigger: { trigger: shield, once: true },
-              onComplete: () => {
-                shield.dataset.motionCheck = 'complete';
-              },
-            });
-          } else {
-            shield.dataset.motionCheck = 'reduced';
-          }
-        },
-      );
-    }
-  </script>
+<BaseLayout
+  title="Matinotas · cuaderno creativo de Matías Galeano"
+  description="Ideas, proyectos y otras cosas que vale la pena mirar de cerca."
+>
+  <Portada notas={notas} etiquetas={etiquetas} />
 </BaseLayout>

@@ -2,7 +2,7 @@
 
 Cuaderno creativo de Matías Galeano. Su colección de Notas reúne proyectos, ideas, reflexiones y experimentos.
 
-El proyecto genera un sitio estático con Astro, TypeScript y Tailwind CSS. La página inicial comprueba la configuración y los recursos de marca.
+El proyecto genera un sitio estático con Astro, TypeScript y Tailwind CSS. La [portada](docs/portada.md) se arma a partir de las notas publicadas.
 
 ## Desarrollo local
 
@@ -31,7 +31,7 @@ npm run test:e2e
 
 Playwright compila `dist/` y `dist-verificacion/` (`npm run build:verificacion`) y sirve ambas para probarlas con Chromium. En Linux, si faltan bibliotecas del navegador, usá `npx playwright install --with-deps chromium`.
 
-La página de comprobación usa GSAP y su plugin ScrollTrigger desde un script nativo de Astro. GSAP se rige por su [licencia estándar](https://gsap.com/community/standard-license/). Vitest y su proveedor V8 usan MIT. Playwright usa Apache 2.0.
+El movimiento usa GSAP y su plugin ScrollTrigger desde un script nativo de Astro. GSAP se rige por su [licencia estándar](https://gsap.com/community/standard-license/). Vitest y su proveedor V8 usan MIT. Playwright usa Apache 2.0.
 
 ## Contribución y releases
 

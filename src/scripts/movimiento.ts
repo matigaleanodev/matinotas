@@ -1,5 +1,6 @@
 import {
   DESDE_LA_COLA,
+  TRAZO_OCULTO,
   UMBRALES,
   desplazamientoDeCapa,
   planificarSecuencia,
@@ -56,7 +57,13 @@ function agregarPasos(
   }
 }
 
-function linea(gsap: Gsap, elemento: HTMLElement, preset: Preset, estado: HTMLElement = elemento) {
+function linea(
+  gsap: Gsap,
+  elemento: HTMLElement,
+  preset: Preset,
+  estado: HTMLElement = elemento,
+  retraso = 0,
+) {
   estado.dataset[ESTADO] = 'pendiente';
   const tl = gsap.timeline({
     scrollTrigger: { trigger: elemento, start: preset.inicio, once: true },
@@ -64,7 +71,7 @@ function linea(gsap: Gsap, elemento: HTMLElement, preset: Preset, estado: HTMLEl
       estado.dataset[ESTADO] = 'completo';
     },
   });
-  agregarPasos(tl, elemento, preset.pasos);
+  agregarPasos(tl, elemento, preset.pasos, retraso);
 }
 
 /** Presets de las anotaciones de una imagen, en el orden en que se declaran. */
@@ -81,7 +88,10 @@ function presetsDeAnotaciones(figura: HTMLElement) {
 
 function recurso(gsap: Gsap, elemento: HTMLElement) {
   const preset = presetDe(elemento.dataset.movimiento ?? '', elemento.dataset.tratamiento);
-  if (preset) linea(gsap, elemento, preset);
+  if (!preset) return;
+  // `data-retraso` (segundos) en el elemento o en su envoltorio ordena una entrada.
+  const retraso = Number(elemento.closest<HTMLElement>('[data-retraso]')?.dataset.retraso) || 0;
+  linea(gsap, elemento, preset, elemento, retraso);
 }
 
 function secuencia(gsap: Gsap, composicion: HTMLElement) {
@@ -135,7 +145,7 @@ function scrub(gsap: Gsap, elemento: HTMLElement) {
     for (const trazo of elemento.querySelectorAll<SVGElement>('[data-trazo]')) {
       gsap.fromTo(
         trazo,
-        { strokeDashoffset: 1 },
+        { strokeDashoffset: TRAZO_OCULTO },
         { strokeDashoffset: 0, ease: 'none', scrollTrigger },
       );
     }
@@ -179,7 +189,8 @@ const PROPIEDADES_ANIMADAS = [
  * es el del CSS, que vuelve a aplicarse solo.
  */
 function limpiarEstados(raiz: ParentNode) {
-  delete document.documentElement.dataset.movimiento;
+  // Revertir una sola sección no cambia el estado del resto de la página.
+  if (raiz === document) delete document.documentElement.dataset.movimiento;
   for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-movimiento-estado]')) {
     delete elemento.dataset[ESTADO];
   }

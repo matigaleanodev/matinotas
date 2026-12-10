@@ -45,6 +45,12 @@ export const UMBRALES = {
 } as const;
 export const INICIO = UMBRALES.elemento;
 
+/**
+ * Desplazamiento que oculta un trazo con `pathLength="1"` y `stroke-dasharray: 1 1.1`. Va un
+ * poco más allá de 1 para que el extremo redondeado no deje un punto visible en el inicio.
+ */
+export const TRAZO_OCULTO = 1.05;
+
 const REVELADO_DESDE_LA_IZQUIERDA = 'inset(0 100% 0 0)';
 
 /** Valor de `clipPath` que el script resuelve según el lado de la cola de cada flecha. */
@@ -166,14 +172,14 @@ function trazosDelSubrayado(desde: number): Paso[] {
   return [
     {
       objetivo: '[data-trazo="resaltador"]',
-      desde: { strokeDashoffset: 1 },
+      desde: { strokeDashoffset: TRAZO_OCULTO },
       duracion: TIEMPOS.breve + 0.15,
       curva: CURVAS.trazo,
       posicion: desde,
     },
     {
       objetivo: '[data-trazo="tinta"]',
-      desde: { strokeDashoffset: 1 },
+      desde: { strokeDashoffset: TRAZO_OCULTO },
       duracion: TIEMPOS.breve,
       curva: CURVAS.trazo,
       posicion: desde + 0.18,

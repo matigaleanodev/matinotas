@@ -130,6 +130,10 @@ Los subrayados, flechas y comentarios sueltos (`Subrayado`, `Flecha`, `Comentari
 
 Todos los recursos y variantes del esquema tienen presentación: imagen con marco según `formato` (captura, fotografía, boceto, ilustración), anotaciones con flecha, adhesivas con cinta o chinche, destacados con marcador o recorte, y las dos composiciones. La muestra `muestra-catalogo` los reúne todos; se ve en `npm run dev` o en el build de verificación, en `/verificacion/muestra-catalogo/`.
 
+## En la portada
+
+`destacada: true` lleva la nota a las posiciones principales (hasta tres, las más nuevas primero). `portada` agrega su imagen, con un `alt` que describa lo que se ve, y la primera adhesiva de `recursos` aparece como comentario al margen. Conviene que `resumen` tenga una o dos frases. El detalle está en [portada](portada.md).
+
 ## Estados y publicación
 
 | Estado      | Significado                                        |

@@ -12,6 +12,11 @@ interface Props {
   href?: string;
 }
 
+/*
+ * Slot opcional `dibujo`: un boceto sobre el mismo papel, encima del texto. El dibujo es
+ * decorativo o trae su propio texto alternativo; la adhesiva no cambia de forma ni de color.
+ */
+
 const { recurso, colocada = false, href } = Astro.props;
 const Etiqueta = href ? 'a' : 'div';
 ---
@@ -32,6 +37,11 @@ const Etiqueta = href ? 'a' : 'div';
   data-enlace={href ? '' : undefined}
   data-movimiento={recurso.movimiento}
 >
+  {Astro.slots.has('dibujo') && (
+    <div class="dibujo">
+      <slot name="dibujo" />
+    </div>
+  )}
   <p>{recurso.texto}</p>
 </Etiqueta>
 
@@ -73,6 +83,11 @@ const Etiqueta = href ? 'a' : 'div';
   }
   .adhesiva p {
     margin: 0;
+  }
+  .dibujo :global(:is(img, svg)) {
+    display: block;
+    max-width: 100%;
+    height: auto;
   }
   /* El doblez: la mitad levantada de la esquina que el fondo dejó transparente. */
   .adhesiva::after {

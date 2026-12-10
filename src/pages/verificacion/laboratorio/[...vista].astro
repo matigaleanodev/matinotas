@@ -8,6 +8,7 @@ import Recurso from '../../../components/notas/Recurso.astro';
 import Subrayado from '../../../components/notas/Subrayado.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ControlesLaboratorio from '../../../components/verificacion/ControlesLaboratorio.astro';
+import boceto from '../../../assets/portada/boceto-ideas.svg';
 import { CATEGORIAS, DESPLAZAMIENTOS, GIROS, UMBRALES } from '../../../lib/movimiento/presets';
 import {
   COLORES,
@@ -290,6 +291,24 @@ const secciones = [
           recurso={adhesiva('t-palabra', TEXTO_PALABRA_LARGA, { color: 'salvia', tamano: 'chico' })}
         />
       </div>
+      <h3>Con dibujo (slot)</h3>
+      <div class="rejilla" data-rejilla="dibujo">
+        <Adhesiva
+          recurso={adhesiva('con-dibujo', 'un boceto y una frase', {
+            inclinacion: 'derecha',
+            movimiento: 'asentar',
+          })}
+        >
+          <img slot="dibujo" src={boceto.src} alt="" width="306" height="145" />
+        </Adhesiva>
+      </div>
+      <p class="font-functional text-sm">
+        La composición completa de la portada se revisa en
+        <a class="underline" href="/verificacion/portada/completa/">
+          su vista previa
+        </a>
+        .
+      </p>
       <h3>Como enlace</h3>
       <div class="rejilla">
         <Adhesiva

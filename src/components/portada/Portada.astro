@@ -1,0 +1,218 @@
+---
+import boceto from '../../assets/portada/boceto-ideas.svg';
+import type { EtiquetaCargada, NotaCargada } from '../../lib/notas/consultas';
+import { componerPortada } from '../../lib/portada/componer';
+import Adhesiva from '../notas/Adhesiva.astro';
+import Encabezado from '../sitio/Encabezado.astro';
+import PieDeSitio from '../sitio/PieDeSitio.astro';
+import NotaPrincipal from './NotaPrincipal.astro';
+import NotasRecientes from './NotasRecientes.astro';
+import Presentacion from './Presentacion.astro';
+import SinNotas from './SinNotas.astro';
+
+/**
+ * La portada completa. Recibe las notas ya leídas del repositorio editorial (o los datos de
+ * una vista previa) y decide la composición con `componerPortada`.
+ */
+interface Props {
+  notas: readonly NotaCargada[];
+  etiquetas: readonly EtiquetaCargada[];
+  /** Destino de lectura de cada nota. Se conecta cuando existan las páginas de lectura. */
+  enlaceDe?: (nota: NotaCargada) => string | undefined;
+}
+
+const { notas, etiquetas, enlaceDe } = Astro.props;
+const { principales, recientes, total } = componerPortada(notas);
+const tratamientos = ['recorte', 'liviana', 'estampa'] as const;
+---
+
+<div class="pagina" id="inicio">
+  <Encabezado actual="portada" />
+  <main id="contenido">
+    <div class="composicion-portada" data-total={total}>
+      <div class="zona-apertura">
+        <Presentacion hayNotas={total > 0} />
+      </div>
+      <div class="zona-boceto" data-retraso="1">
+        <Adhesiva
+          recurso={{
+            id: 'portada-boceto',
+            tipo: 'adhesiva',
+            texto: 'Algunas ideas siguen abiertas',
+            color: 'amarillo',
+            tipografia: 'manuscrita',
+            inclinacion: 'derecha',
+            tamano: 'medio',
+            intencion: 'comentario',
+            movimiento: 'asentar',
+          }}
+        >
+          <img slot="dibujo" src={boceto.src} alt="" width="306" height="145" />
+        </Adhesiva>
+      </div>
+
+      {total === 0 ? (
+        <section class="zona-vacia" aria-labelledby="titulo-notas">
+          <SinNotas />
+        </section>
+      ) : (
+        <Fragment>
+          <h2 class="zona-titulo" id="notas">
+            Notas
+          </h2>
+          {principales.map((nota, posicion) => (
+            <div class={`zona-nota zona-nota-${posicion + 1}`}>
+              <NotaPrincipal
+                nota={nota}
+                etiquetas={etiquetas}
+                tratamiento={tratamientos[posicion]}
+                href={enlaceDe?.(nota)}
+              />
+            </div>
+          ))}
+        </Fragment>
+      )}
+    </div>
+
+    {total > 0 && (
+      <div class="zona-recientes">
+        {recientes.length > 0 && <NotasRecientes notas={recientes} enlaceDe={enlaceDe} />}
+        <p class="todas">
+          <a href="/notas/">Ver todas las notas</a>
+        </p>
+      </div>
+    )}
+  </main>
+  <PieDeSitio actual="portada" />
+</div>
+
+<style>
+  .composicion-portada {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: clamp(0.75rem, 3vw, 2rem);
+  }
+  .zona-boceto {
+    justify-self: end;
+    margin: 0.5rem 0.25rem 0 0;
+  }
+  .zona-boceto :global(.adhesiva) {
+    max-width: min(17rem, 78vw);
+    margin: 1rem 0 0;
+    rotate: var(--giro-marcado);
+    text-align: center;
+  }
+  .zona-boceto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.4rem;
+  }
+  .zona-titulo {
+    margin: clamp(3rem, 8vw, 4.5rem) 0 1.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 2rem + 2vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--matinotas-wine);
+    scroll-margin-top: 1rem;
+  }
+  .zona-nota-1 {
+    margin-bottom: 3.5rem;
+  }
+  .zona-nota-2 {
+    margin: 1rem 0 0 clamp(0.75rem, 8vw, 5rem);
+  }
+  .zona-nota-3 {
+    margin-top: clamp(4rem, 10vw, 6rem);
+  }
+  .zona-vacia {
+    margin-top: clamp(3.5rem, 8vw, 5rem);
+  }
+  .zona-recientes {
+    margin-top: clamp(4.5rem, 11vw, 7.5rem);
+  }
+  .todas {
+    margin: 2.5rem 0 0;
+  }
+  .todas a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    color: var(--matinotas-wine);
+    font-family: var(--font-hand);
+    font-size: 1.75rem;
+    text-decoration-line: underline;
+    text-decoration-color: var(--matinotas-highlight);
+    text-decoration-thickness: 0.2em;
+    text-underline-offset: 0.2em;
+  }
+  .todas a:hover {
+    text-decoration-thickness: 0.35em;
+  }
+
+  /* Tableta: la adhesiva sube al costado del texto de apertura. */
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    /* Solo con notas: sin el enlace que sigue a la descripción, la taparía. */
+    .composicion-portada:not([data-total='0']) .zona-boceto {
+      margin-top: -3rem;
+    }
+    .zona-nota-1 {
+      margin-right: 3rem;
+    }
+    .zona-nota-2 {
+      margin-left: 30%;
+    }
+  }
+
+  /* Escritorio: dos columnas desiguales, la segunda nota cuelga debajo de la adhesiva. */
+  @media (min-width: 64rem) {
+    .composicion-portada {
+      /* La fila del título no crece si la segunda nota es alta. */
+      grid-template-rows: auto max-content auto auto;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+      align-items: start;
+    }
+    .zona-apertura {
+      grid-area: 1 / 1 / 2 / 9;
+    }
+    .zona-boceto {
+      grid-area: 1 / 9 / 2 / 13;
+      justify-self: center;
+      margin-top: 1rem;
+    }
+    .zona-titulo {
+      grid-area: 2 / 2 / 3 / 7;
+      margin-top: 4.5rem;
+      /* La segunda nota empieza más arriba que este título: el salto tiene que mostrarla. */
+      scroll-margin-top: 12rem;
+    }
+    .zona-nota-1 {
+      grid-area: 3 / 1 / 4 / 9;
+      margin-bottom: 0;
+    }
+    .zona-nota-2 {
+      grid-area: 2 / 9 / 4 / 13;
+      padding-left: 0.75rem;
+      margin: -4rem 0 0;
+    }
+    .zona-nota-3 {
+      grid-area: 4 / 2 / 5 / 12;
+      margin-top: 7rem;
+    }
+    .zona-vacia {
+      grid-area: 2 / 2 / 3 / 13;
+    }
+  }
+</style>
+
+<script>
+  import { iniciarMovimiento } from '../../scripts/movimiento';
+
+  const iniciado = iniciarMovimiento();
+  document.addEventListener(
+    'astro:before-swap',
+    () => void iniciado.then((revertir) => revertir()),
+    { once: true },
+  );
+</script>

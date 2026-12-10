@@ -27,12 +27,24 @@ test.describe('artefacto de producción (dist/)', () => {
     const rutas = archivos('dist');
     expect(rutas.filter((ruta) => ruta.startsWith('verificacion'))).toEqual([]);
     expect(contiene('dist', /muestra-|centinela/i)).toEqual([]);
+    expect(
+      contiene('dist', /contenido provisional|prueba-captura|data-aviso-provisional/i),
+    ).toEqual([]);
+  });
+
+  test('no copia las imágenes de prueba de las vistas internas', () => {
+    expect(
+      archivos('dist').filter((ruta) =>
+        /(^|\/)(boceto|captura-hoy|captura-historial)\./.test(ruta),
+      ),
+    ).toEqual([]);
   });
 
   test('es estático: sin entrypoints de servidor', () => {
     const rutas = archivos('dist');
     expect(rutas.filter((ruta) => /(^|\/)(server|_worker\.js|entry\.mjs)/.test(ruta))).toEqual([]);
     expect(rutas).toContain('index.html');
+    expect(rutas).toContain('notas/index.html');
   });
 });
 
@@ -52,9 +64,7 @@ test.describe('artefacto de verificación (dist-verificacion/)', () => {
     }
     expect(paginas.filter((ruta) => /muestra-(borrador|pendiente)/.test(ruta))).toEqual([]);
     expect(
-      paginas.filter(
-        (ruta) => !/^(index|verificacion\/.+\/index)\.html$|^verificacion\/index\.html$/.test(ruta),
-      ),
+      paginas.filter((ruta) => !/^((notas|verificacion(\/.+)?)\/)?index\.html$/.test(ruta)),
     ).toEqual([]);
   });
 

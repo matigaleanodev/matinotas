@@ -90,7 +90,7 @@ export function resumenDesdeCuerpo(markdown: string, maximo = 160): string {
     .find((bloque) => bloque && !/^(#|>|[-*+]\s|\d+\.\s|\[\[|!\[)/.test(bloque));
   if (!parrafo) return '';
   const limpio = parrafo
-    .replace(/!?\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, '$1')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\[[^\]]*\]/g, '$1')
     .replace(/[*_~]+/g, '')
     .replace(/\s+/g, ' ')

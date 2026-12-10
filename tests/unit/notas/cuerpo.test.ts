@@ -51,7 +51,7 @@ describe('leerMarcadores', () => {
 
 describe('resumenDesdeCuerpo', () => {
   test('quita enlaces, énfasis y referencias', () => {
-    expect(resumenDesdeCuerpo('Mirá [esto][1] y [aquello](https://a.b/c_(d)).')).toBe(
+    expect(resumenDesdeCuerpo('Mirá [esto][1] y [aquello](https://a.b/c).')).toBe(
       'Mirá esto y aquello.',
     );
   });

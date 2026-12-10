@@ -31,9 +31,55 @@ const ETIQUETAS_PERMITIDAS: Record<string, readonly string[]> = {
   span: ['class', 'style'],
 };
 
-const ETIQUETA =
-  /<\/?([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>/g;
-const ATRIBUTO = /([^\s=>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+const NOMBRE = /^(\/?)([a-zA-Z][a-zA-Z0-9-]{0,31})/;
+const ESPACIO = /\s/;
+
+interface Etiqueta {
+  nombre: string;
+  atributos: [string, string][];
+}
+
+/**
+ * Recorre las etiquetas del HTML con un lector lineal (sin expresiones regulares anidadas, que
+ * podrían retroceder de forma exponencial). Devuelve `undefined` si el marcado está mal formado.
+ */
+function leerEtiqueta(
+  html: string,
+  inicio: number,
+): { etiqueta: Etiqueta; fin: number } | undefined {
+  const nombre = NOMBRE.exec(html.slice(inicio + 1, inicio + 40));
+  if (!nombre) return undefined;
+  const etiqueta: Etiqueta = { nombre: nombre[2].toLowerCase(), atributos: [] };
+  let i = inicio + 1 + nombre[0].length;
+  while (i < html.length) {
+    while (ESPACIO.test(html[i] ?? '')) i++;
+    if (html[i] === '>') return { etiqueta, fin: i + 1 };
+    if (html[i] === '/' && html[i + 1] === '>') return { etiqueta, fin: i + 2 };
+    const desde = i;
+    while (i < html.length && !/[\s=>/]/.test(html[i])) i++;
+    if (i === desde) return undefined;
+    const atributo = html.slice(desde, i).toLowerCase();
+    while (ESPACIO.test(html[i] ?? '')) i++;
+    let valor = '';
+    if (html[i] === '=') {
+      i++;
+      while (ESPACIO.test(html[i] ?? '')) i++;
+      const comilla = html[i];
+      if (comilla === '"' || comilla === "'") {
+        const cierre = html.indexOf(comilla, i + 1);
+        if (cierre === -1) return undefined;
+        valor = html.slice(i + 1, cierre);
+        i = cierre + 1;
+      } else {
+        const comienzo = i;
+        while (i < html.length && !/[\s>]/.test(html[i])) i++;
+        valor = html.slice(comienzo, i);
+      }
+    }
+    etiqueta.atributos.push([atributo, valor]);
+  }
+  return undefined;
+}
 
 function decodificar(valor: string): string {
   return valor
@@ -53,29 +99,35 @@ export function enlacePermitido(href: string): boolean {
 
 /** Devuelve la descripción de cada elemento no permitido; vacío si el HTML es aceptable. */
 export function problemasDeHtml(html: string): string[] {
-  const problemas: string[] = [];
-  if (html.includes('<!--')) problemas.push('comentario HTML');
-
-  const sinEtiquetas = html.replace(ETIQUETA, (_completa, nombre: string, atributos: string) => {
-    const etiqueta = nombre.toLowerCase();
-    const permitidos = ETIQUETAS_PERMITIDAS[etiqueta];
-    if (!permitidos) {
-      problemas.push(`etiqueta <${etiqueta}> no permitida`);
-      return '';
+  const problemas = new Set<string>();
+  let i = html.indexOf('<');
+  while (i !== -1) {
+    if (html.startsWith('<!--', i)) {
+      problemas.add('comentario HTML');
+      const cierre = html.indexOf('-->', i + 4);
+      i = html.indexOf('<', cierre === -1 ? html.length : cierre + 3);
+      continue;
     }
-    for (const [, atributo, doble, simple, sinComillas] of atributos.matchAll(ATRIBUTO)) {
-      const nombreAtributo = atributo.toLowerCase();
-      const valor = doble ?? simple ?? sinComillas ?? '';
-      if (!permitidos.includes(nombreAtributo)) {
-        problemas.push(`atributo «${nombreAtributo}» no permitido en <${etiqueta}>`);
-      } else if (nombreAtributo === 'href' && !enlacePermitido(valor)) {
-        problemas.push(`enlace no permitido: ${valor.slice(0, 40)}`);
+    const lectura = leerEtiqueta(html, i);
+    if (!lectura) {
+      problemas.add('marcado HTML mal formado');
+      i = html.indexOf('<', i + 1);
+      continue;
+    }
+    const { nombre, atributos } = lectura.etiqueta;
+    const permitidos = ETIQUETAS_PERMITIDAS[nombre];
+    if (!permitidos) {
+      problemas.add(`etiqueta <${nombre}> no permitida`);
+    } else {
+      for (const [atributo, valor] of atributos) {
+        if (!permitidos.includes(atributo)) {
+          problemas.add(`atributo «${atributo}» no permitido en <${nombre}>`);
+        } else if (atributo === 'href' && !enlacePermitido(valor)) {
+          problemas.add(`enlace no permitido: ${valor.slice(0, 40)}`);
+        }
       }
     }
-    return '';
-  });
-
-  // Cualquier «<» que quede es una etiqueta mal formada o intentada.
-  if (/<[a-zA-Z!/?]/.test(sinEtiquetas)) problemas.push('marcado HTML mal formado');
-  return [...new Set(problemas)];
+    i = html.indexOf('<', lectura.fin);
+  }
+  return [...problemas];
 }

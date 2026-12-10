@@ -47,3 +47,12 @@ describe('problemasDeHtml', () => {
     }
   });
 });
+
+describe('problemasDeHtml con entradas hostiles', () => {
+  test('resuelve en tiempo lineal entradas que hacen retroceder a una regex', () => {
+    const hostil = `<a ${'" !='.repeat(20000)}`;
+    const inicio = performance.now();
+    expect(problemasDeHtml(hostil)).toContain('marcado HTML mal formado');
+    expect(performance.now() - inicio).toBeLessThan(500);
+  });
+});

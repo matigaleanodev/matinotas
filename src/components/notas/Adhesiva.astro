@@ -1,0 +1,60 @@
+---
+import type { RecursoNota } from '../../lib/notas/esquema';
+
+interface Props {
+  recurso: Extract<RecursoNota, { tipo: 'adhesiva' }>;
+}
+
+const { recurso } = Astro.props;
+---
+
+<aside
+  class="adhesiva"
+  data-recurso="adhesiva"
+  data-color={recurso.color}
+  data-tipografia={recurso.tipografia}
+  data-inclinacion={recurso.inclinacion}
+  data-tamano={recurso.tamano}
+  data-intencion={recurso.intencion}
+  data-ancla={recurso.ancla?.recurso}
+  data-posicion={recurso.ancla?.posicion}
+  data-movimiento={recurso.movimiento}
+>
+  <p>{recurso.texto}</p>
+</aside>
+
+<style>
+  .adhesiva {
+    display: inline-block;
+    max-width: 16rem;
+    padding: 0.75rem 1rem;
+    background: var(--matinotas-highlight);
+    box-shadow: 0 2px 6px rgb(37 33 30 / 0.2);
+    font-family: var(--font-hand);
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .adhesiva p {
+    margin: 0;
+  }
+  [data-color='rosa'] {
+    background: var(--matinotas-sticky-rose);
+  }
+  [data-color='salvia'] {
+    background: var(--matinotas-sticky-sage);
+  }
+  [data-tipografia='impresa'] {
+    font-family: var(--font-functional);
+    font-size: 1rem;
+  }
+  [data-tamano='chico'] {
+    max-width: 11rem;
+    font-size: 1.25rem;
+  }
+  [data-inclinacion='izquierda'] {
+    rotate: -2deg;
+  }
+  [data-inclinacion='derecha'] {
+    rotate: 2deg;
+  }
+</style>

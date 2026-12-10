@@ -1,0 +1,116 @@
+---
+import type { GetStaticPaths } from 'astro';
+import CuerpoNota from '../../components/notas/CuerpoNota.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  esPublica,
+  ordenarPorFecha,
+  resolverEtiquetas,
+  resolverRelacionadas,
+  resumenDe,
+} from '../../lib/notas/consultas';
+import { cargarColeccion } from '../../lib/notas/repositorio';
+
+/**
+ * Vista técnica para comprobar el contrato editorial. Solo existe en `astro dev` y en el
+ * build de verificación (`npm run build:verificacion`); el build de producción no la genera.
+ */
+export const getStaticPaths = (async () => {
+  const habilitada = import.meta.env.DEV || process.env.MATINOTAS_VERIFICACION === '1';
+  if (!habilitada) return [];
+  const { notas } = await cargarColeccion();
+  return [{ params: { id: undefined } }, ...notas.map((nota) => ({ params: { id: nota.id } }))];
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.params;
+const { notas, etiquetas } = await cargarColeccion();
+const nota = id ? notas.find((candidata) => candidata.id === id) : undefined;
+const ordenadas = ordenarPorFecha(notas);
+---
+
+{nota ? (
+  <BaseLayout title={`${nota.data.titulo} · verificación`} noindex>
+    <main class="mx-auto max-w-3xl px-8 py-12">
+      <p class="font-functional text-sm text-ink-muted">
+        <a href="/verificacion/" class="underline">
+          ← Verificación
+        </a>
+        {' · '}
+        <span data-estado={nota.data.estado}>{nota.data.estado}</span>
+        {nota.data.tipo && ` · ${nota.data.tipo}`}
+      </p>
+      <h1 class="mt-4 font-display text-5xl text-wine">{nota.data.titulo}</h1>
+      <p class="mt-2 text-lg" data-resumen>
+        {resumenDe(nota)}
+      </p>
+      <CuerpoNota nota={nota} />
+      <footer class="mt-12 border-t border-rule pt-6 font-functional text-sm">
+        <h2 class="font-semibold">Etiquetas</h2>
+        <ul data-etiquetas>
+          {resolverEtiquetas(nota, etiquetas).map((etiqueta) => (
+            <li data-etiqueta={etiqueta.id}>{etiqueta.nombre}</li>
+          ))}
+        </ul>
+        <h2 class="mt-4 font-semibold">Relacionadas</h2>
+        <ul data-relacionadas>
+          {resolverRelacionadas(nota, notas).map((relacionada) => (
+            <li>
+              <a class="underline" href={`/verificacion/${relacionada.id}/`}>
+                {relacionada.data.titulo}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </footer>
+    </main>
+  </BaseLayout>
+) : (
+  <BaseLayout title="Verificación del contrato editorial" noindex>
+    <main class="mx-auto max-w-4xl px-8 py-12">
+      <h1 class="font-display text-5xl text-wine">Verificación del contrato editorial</h1>
+      <p class="mt-4">
+        Vista técnica, no es una página del producto. Muestra lo que cargó el build con las reglas
+        de visibilidad vigentes.
+      </p>
+      <table class="mt-8 w-full border-collapse text-left font-functional text-sm">
+        <thead>
+          <tr class="border-b border-rule">
+            <th class="py-2 pr-4">Id</th>
+            <th class="py-2 pr-4">Estado</th>
+            <th class="py-2 pr-4">Pública</th>
+            <th class="py-2 pr-4">Etiquetas</th>
+            <th class="py-2 pr-4">Relaciones públicas</th>
+            <th class="py-2">Recursos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ordenadas.map((fila) => (
+            <tr class="border-b border-rule" data-nota={fila.id}>
+              <td class="py-2 pr-4">
+                <a class="underline" href={`/verificacion/${fila.id}/`}>
+                  {fila.id}
+                </a>
+              </td>
+              <td class="py-2 pr-4">{fila.data.estado}</td>
+              <td class="py-2 pr-4">{esPublica(fila) ? 'sí' : 'no'}</td>
+              <td class="py-2 pr-4">
+                {resolverEtiquetas(fila, etiquetas)
+                  .map((etiqueta) => etiqueta.id)
+                  .join(', ')}
+              </td>
+              <td class="py-2 pr-4">
+                {resolverRelacionadas(fila, notas)
+                  .map((relacionada) => relacionada.id)
+                  .join(', ')}
+              </td>
+              <td class="py-2">{fila.data.recursos.length}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="mt-6 text-sm" data-total={notas.length}>
+        Notas cargadas: {notas.length}. Un build de producción solo carga las publicadas.
+      </p>
+    </main>
+  </BaseLayout>
+)}

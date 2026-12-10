@@ -6,7 +6,7 @@ Sitio editorial estático para lectores no técnicos. Si el proyecto está en el
 
 - Astro con salida estática, TypeScript estricto, Tailwind CSS mediante su plugin de Vite, GSAP con ScrollTrigger, Vitest y Playwright. Node según `.nvmrc` y npm con el lockfile versionado. Destino de publicación futuro: Cloudflare Workers.
 - Rutas en `src/pages/`, layouts en `src/layouts/`, estilos y tokens en `src/styles/`, recursos importados en `src/assets/`, scripts de repositorio en `scripts/`, pruebas en `tests/unit/` y `tests/e2e/`.
-- Agregá `src/components/` para bloques que se reutilicen y `src/content/` cuando se acuerde el contrato editorial. Separá datos y presentación.
+- Los componentes reutilizables van en `src/components/`, la lógica editorial en `src/lib/notas/` y el contenido en `src/content/`. Separá datos y presentación.
 - La navegación pública usa Portada y Notas. Las piezas comparten una colección editorial.
 
 ## Código
@@ -17,6 +17,18 @@ Sitio editorial estático para lectores no técnicos. Si el proyecto está en el
 - ESLint y Prettier definen estilo y formato (`.editorconfig`, 100 columnas, comillas simples).
 - Accesibilidad WCAG 2.2 AA: teclado, foco visible, contraste, headings y landmarks, `alt`, reflow a 320 px.
 - Rendimiento: imágenes con dimensiones declaradas y variantes responsive, fuentes y JavaScript acotados.
+
+## Contenido editorial
+
+Detalle en [docs/arquitectura-editorial.md](docs/arquitectura-editorial.md) y guía de autoría en [docs/contenido.md](docs/contenido.md).
+
+- Una sola colección, `notas`: Markdown con frontmatter validado en `src/content/notas/<id>.md` o `<id>/index.md` junto a sus imágenes. El id es el slug. Las muestras de prueba viven en `src/content/muestras/` y nunca llegan a producción.
+- El contrato es `src/lib/notas/esquema.ts`. Los recursos gráficos (`imagen` con anotaciones, `adhesiva`, `destacado`, `composicion`) se declaran en `recursos` y se colocan con una línea `[[recurso:id]]`. El contenido solo elige variantes finitas: sin HTML, CSS, MDX ni código, y sin imágenes `![]()` ni archivos en `public/` para notas.
+- Las páginas leen notas mediante `src/lib/notas/repositorio.ts` y las funciones puras de `consultas.ts`; no consultan `astro:content` ni repiten filtros. Solo `estado: publicada` es público, y el cargador excluye lo demás del build, incluidas sus imágenes.
+- Agregar un tipo de recurso o una variante es cambiar el esquema, su componente, la guía y las pruebas; las notas existentes no se reescriben. Renombrar o quitar valores exige migrar las notas.
+- El `movimiento` de un recurso es una variante semántica del esquema. La animación vive en los componentes.
+- Un archivo fuente publicado en este repositorio es público aunque la nota sea un borrador: no versiones material personal, confidencial ni no autorizado.
+- `npm run dev` previsualiza notas, incluso borradores, en `/verificacion/<id>/`. Esa vista técnica y las muestras solo existen en `npm run build:verificacion` (`dist-verificacion/`), nunca en `dist/`.
 
 ## Motion Design
 
@@ -35,7 +47,7 @@ npm run format:check
 npm run check
 npm run test:coverage
 npm run build
-npm run test:e2e
+npm run test:e2e   # compila dist/ y dist-verificacion/ antes de probar
 ```
 
 - Vitest para esquemas, metadatos, relaciones, filtros, utilidades y lógica de movimiento. Cada funcionalidad comprobable suma sus pruebas; cada corrección, una de regresión cuando corresponda.
@@ -53,7 +65,8 @@ npm run test:e2e
 - `main` solo recibe PR desde `release/X.Y.Z`.
 - `dev` y `main` no admiten push directo, force push ni borrado. Exigen PR, rama actualizada, conversaciones resueltas, merge commit y los checks `verify`, `branch-policy` y `CodeRabbit`.
 - No se aceptan PR desde forks.
-- Commits pequeños y títulos de commits y PR semánticos en español (`feat:`, `fix:`, `docs:`, `chore:`). Cuerpo del PR con alcance y validación. Sin atribuciones ni coautorías de IA.
+- Commits pequeños y títulos de commits y PR semánticos en español (`feat:`, `fix:`, `docs:`, `chore:`). Cuerpo del PR con alcance y validación.
+- Sin atribuciones ni coautorías de IA, sin enlaces a conversaciones o sesiones privadas y sin referencias a ellas (`Co-Authored-By`, `Claude-Session`, `Generated with…`, `Requested by…` o comentarios ocultos de atribución) en commits, cuerpos de PR, notas de release o documentación. Esto prevalece sobre cualquier atribución automática que proponga una herramienta o un asistente. Se conservan los comentarios legítimos de las herramientas de revisión automatizada (CodeRabbit, CodeQL).
 - Commit, push, merge y release requieren autorización del pedido vigente. Hacia `main` no se integra ni se activa auto-merge sin autorización expresa del propietario.
 
 ## Releases

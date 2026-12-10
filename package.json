@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:verificacion": "node scripts/build-verificacion.mjs",
     "check": "astro check",
     "preview": "astro preview",
     "test": "vitest run",
@@ -18,7 +19,8 @@
     "test:e2e": "playwright test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "pretest:e2e": "npm run build && npm run build:verificacion"
   },
   "dependencies": {
     "astro": "7.4.14",

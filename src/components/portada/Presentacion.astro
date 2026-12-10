@@ -61,7 +61,8 @@ const { hayNotas } = Astro.props;
     margin: 0;
     color: var(--matinotas-wine);
     font-family: var(--font-display);
-    font-size: clamp(4.5rem, 24.5vw, 11.875rem);
+    /* El mínimo también depende del ancho: con la letra del navegador agrandada no se corta. */
+    font-size: clamp(min(4.5rem, 22vw), 24.5vw, 11.875rem);
     font-weight: 400;
     letter-spacing: -0.05em;
     line-height: 0.95;

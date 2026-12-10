@@ -119,3 +119,28 @@
 .recorte-papel :focus-visible {
   outline-color: var(--matinotas-paper);
 }
+
+/* Grano del papel de la identidad aprobada: textura fija, detrás de todo y sin eventos. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('../assets/portada/grano.svg');
+  opacity: 0.27;
+  pointer-events: none;
+}
+
+/* Al imprimir no hay recorrido que dispare las entradas: todo va en su estado final. */
+@media print {
+  [data-recurso],
+  [data-recurso] *,
+  li[data-movimiento],
+  [data-con-movimiento] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-trazo] {
+    stroke-dashoffset: 0 !important;
+  }
+}

@@ -1,4 +1,5 @@
 ---
+import escudo from '../assets/brand/escudo-m.svg';
 import '../styles/global.css';
 
 interface Props {
@@ -17,6 +18,7 @@ const { title, noindex = false, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href={escudo.src} />
     {description && <meta name="description" content={description} />}
     <script is:inline>
       // Solo con movimiento permitido y JavaScript: oculta lo que el script va a animar para

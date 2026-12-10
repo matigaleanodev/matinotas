@@ -28,7 +28,7 @@ const tratamientos = ['recorte', 'liviana', 'estampa'] as const;
 
 <div class="pagina" id="inicio">
   <Encabezado actual="portada" />
-  <main>
+  <main id="contenido">
     <div class="composicion-portada" data-total={total}>
       <div class="zona-apertura">
         <Presentacion hayNotas={total > 0} />
@@ -99,6 +99,7 @@ const tratamientos = ['recorte', 'liviana', 'estampa'] as const;
   .zona-boceto :global(.adhesiva) {
     max-width: min(17rem, 78vw);
     margin: 1rem 0 0;
+    rotate: var(--giro-marcado);
     text-align: center;
   }
   .zona-boceto img {
@@ -113,6 +114,7 @@ const tratamientos = ['recorte', 'liviana', 'estampa'] as const;
     font-size: clamp(2.75rem, 2rem + 2vw, 3.5rem);
     font-weight: 400;
     line-height: 1;
+    color: var(--matinotas-wine);
     scroll-margin-top: 1rem;
   }
   .zona-nota-1 {
@@ -150,7 +152,8 @@ const tratamientos = ['recorte', 'liviana', 'estampa'] as const;
 
   /* Tableta: la adhesiva sube al costado del texto de apertura. */
   @media (min-width: 40rem) and (max-width: 63.99rem) {
-    .zona-boceto {
+    /* Solo con notas: sin el enlace que sigue a la descripción, la taparía. */
+    .composicion-portada:not([data-total='0']) .zona-boceto {
       margin-top: -3rem;
     }
     .zona-nota-1 {
@@ -164,6 +167,8 @@ const tratamientos = ['recorte', 'liviana', 'estampa'] as const;
   /* Escritorio: dos columnas desiguales, la segunda nota cuelga debajo de la adhesiva. */
   @media (min-width: 64rem) {
     .composicion-portada {
+      /* La fila del título no crece si la segunda nota es alta. */
+      grid-template-rows: auto max-content auto auto;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: 1.5rem;
       align-items: start;
@@ -179,6 +184,8 @@ const tratamientos = ['recorte', 'liviana', 'estampa'] as const;
     .zona-titulo {
       grid-area: 2 / 2 / 3 / 7;
       margin-top: 4.5rem;
+      /* La segunda nota empieza más arriba que este título: el salto tiene que mostrarla. */
+      scroll-margin-top: 12rem;
     }
     .zona-nota-1 {
       grid-area: 3 / 1 / 4 / 9;

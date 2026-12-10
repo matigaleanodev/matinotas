@@ -93,6 +93,10 @@ test.describe('portada pública con la colección vacía', () => {
   test('se recorre con teclado y el foco se ve', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Tab');
+    const saltar = page.getByRole('link', { name: 'Saltar al contenido' });
+    await expect(saltar).toBeFocused();
+    await expect(saltar).toBeInViewport();
+    await page.keyboard.press('Tab');
     const primero = page.getByRole('link', { name: 'Portada' }).first();
     await expect(primero).toBeFocused();
     await expect(primero).toHaveCSS('outline-style', 'solid');
@@ -204,6 +208,42 @@ test.describe('responsive', () => {
     });
   }
 
+  test('ninguna adhesiva tapa la descripción, con ni sin notas', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const escenario of ESCENARIOS) {
+      for (const ancho of [...ANCHOS, 660, 680, 1280]) {
+        await page.setViewportSize({ width: ancho, height: 900 });
+        await page.goto(`${PREVIA}/${escenario}/`);
+        const intro = await page.locator('.intro').boundingBox();
+        const boceto = await page.locator('.zona-boceto .adhesiva').boundingBox();
+        const separadas =
+          boceto!.y >= intro!.y + intro!.height - 2 || boceto!.x >= intro!.x + intro!.width - 2;
+        expect(separadas, `${escenario} a ${ancho} px`).toBe(true);
+      }
+    }
+  });
+
+  test('con la letra del navegador agrandada el título no se corta', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const ancho of [320, 390]) {
+      await page.setViewportSize({ width: ancho, height: 900 });
+      await page.goto(`${PREVIA}/completa/`);
+      await page.addStyleTag({ content: 'html { font-size: 32px }' });
+      const titulo = await page.getByRole('heading', { level: 1 }).boundingBox();
+      expect(titulo!.x + titulo!.width, `${ancho} px`).toBeLessThanOrEqual(ancho);
+    }
+  });
+
+  test('«Recorrer las notas» deja a la vista las dos primeras', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${PREVIA}/completa/`);
+    await page.getByRole('link', { name: 'Recorrer las notas' }).click();
+    for (const posicion of [0, 1]) {
+      await expect(page.locator('article h3').nth(posicion)).toBeInViewport({ ratio: 0.99 });
+    }
+  });
+
   test('las adhesivas no tapan el texto de las notas', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const ancho of ANCHOS) {
@@ -249,13 +289,71 @@ test.describe('movimiento', () => {
     expect(errores).toEqual([]);
   });
 
-  test('al recargar a mitad de página no queda nada oculto', async ({ page }) => {
+  /** Elementos animables ocultos entre los que ya están dentro de la ventana o por encima. */
+  const ocultosYaVistos = (page: Page) =>
+    page
+      .locator('[data-recurso]')
+      .evaluateAll(
+        (nodos) =>
+          nodos.filter(
+            (n) =>
+              n.getBoundingClientRect().top < window.innerHeight * 0.7 &&
+              getComputedStyle(n).opacity !== '1',
+          ).length,
+      );
+
+  test('al recargar o volver a mitad de página no queda oculto lo ya visto', async ({ page }) => {
     await page.goto(`${PREVIA}/completa/`);
-    await recorrer(page);
+    await page.mouse.wheel(0, 900);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'activo');
-    await recorrer(page);
-    await expect.poll(() => ocultos(page)).toBe(0);
+    await expect.poll(() => ocultosYaVistos(page)).toBe(0);
+    await page.goto(`${VERIFICACION}/notas/`);
+    await page.goBack();
+    await expect.poll(() => ocultosYaVistos(page)).toBe(0);
+  });
+
+  test('la entrada ordena los gestos: subrayado, anotación y adhesiva', async ({ page }) => {
+    await page.goto(`${PREVIA}/completa/`);
+    await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'activo');
+    const retrasos = await page
+      .locator('.composicion-portada > :is(.zona-apertura, .zona-boceto) [data-recurso]')
+      .evaluateAll((nodos) =>
+        nodos.map((n) => [
+          n.getAttribute('data-recurso'),
+          Number(n.closest('[data-retraso]')?.getAttribute('data-retraso')),
+        ]),
+      );
+    expect(retrasos).toEqual([
+      ['comentario', 0.7],
+      ['subrayado', 0.15],
+      ['adhesiva', 1],
+    ]);
+    // A mitad de la secuencia el subrayado ya terminó y la adhesiva todavía no.
+    const boceto = page.locator('.zona-boceto .adhesiva');
+    await expect(page.locator('h1 .subrayado')).toHaveAttribute(
+      'data-movimiento-estado',
+      'completo',
+    );
+    await expect(boceto).toHaveAttribute('data-movimiento-estado', 'pendiente');
+    await expect(boceto).toHaveAttribute('data-movimiento-estado', 'completo');
+  });
+
+  test('al imprimir todo está visible aunque no se haya recorrido', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await page.goto(`${PREVIA}/completa/`);
+    await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'activo');
+    await page.emulateMedia({ media: 'print' });
+    expect(await ocultos(page)).toBe(0);
+  });
+
+  test('la adhesiva con dibujo está en el laboratorio', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`${VERIFICACION}/verificacion/laboratorio/`);
+    const adhesiva = page.locator('[data-rejilla="dibujo"] .adhesiva');
+    await expect(adhesiva.locator('.dibujo img')).toBeVisible();
+    await expect(adhesiva).toContainText('un boceto y una frase');
   });
 
   test('la línea de margen avanza con el desplazamiento', async ({ page }) => {

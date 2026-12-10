@@ -34,7 +34,7 @@ import Comentario from '../notas/Comentario.astro';
   <div class="margen" data-retraso="0.6">
     <Comentario
       texto="todavía hay lugar en la página"
-      flecha={{ direccion: 'izquierda' }}
+      flecha={{ direccion: 'arriba' }}
       movimiento="escribir"
     />
   </div>
@@ -106,9 +106,10 @@ import Comentario from '../notas/Comentario.astro';
       justify-self: start;
       margin: 1rem 0 0;
     }
+    /* Debajo de la hoja, para que la flecha la señale. */
     .margen {
-      grid-column: 2;
-      margin-left: 0;
+      grid-column: 1;
+      margin-left: 6rem;
     }
   }
 </style>

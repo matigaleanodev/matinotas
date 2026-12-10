@@ -16,6 +16,9 @@ const secciones = [
 ] as const;
 ---
 
+<a class="saltar-al-contenido" href="#contenido">
+  Saltar al contenido
+</a>
 <header class="encabezado">
   <nav aria-label="Principal">
     <ul>
@@ -35,6 +38,20 @@ const secciones = [
 </header>
 
 <style>
+  .saltar-al-contenido {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 10;
+    padding: 0.75rem 1rem;
+    background: var(--matinotas-ink);
+    color: var(--matinotas-paper);
+    font: 600 0.9375rem var(--font-functional);
+    translate: 0 -200%;
+  }
+  .saltar-al-contenido:focus-visible {
+    translate: none;
+  }
   .encabezado {
     display: flex;
     flex-wrap: wrap;

@@ -1,0 +1,41 @@
+---
+/**
+ * Subrayado irregular bicolor de la identidad: un trazo ancho de resaltador y uno fino de
+ * tinta. Decorativo; ocupa el ancho de su contenedor y se revela con `data-trazo`.
+ */
+---
+
+<svg
+  class="subrayado"
+  data-trazo
+  viewBox="0 0 300 18"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path class="resaltador" d="M3 11 C60 4 120 14 180 8 S270 6 297 10"></path>
+  <path class="tinta" d="M6 14 C70 9 130 16 200 12 S260 11 294 13"></path>
+</svg>
+
+<style>
+  .subrayado {
+    display: block;
+    width: 100%;
+    height: 0.8rem;
+    margin-top: 0.1rem;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+  }
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+  .resaltador {
+    stroke: var(--matinotas-highlight);
+    stroke-width: 7;
+  }
+  .tinta {
+    stroke: var(--matinotas-wine);
+    stroke-width: 2;
+  }
+</style>

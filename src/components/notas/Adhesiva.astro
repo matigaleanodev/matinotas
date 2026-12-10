@@ -3,13 +3,16 @@ import type { RecursoNota } from '../../lib/notas/esquema';
 
 interface Props {
   recurso: Extract<RecursoNota, { tipo: 'adhesiva' }>;
+  /** Dentro de una composición con su imagen: se coloca sobre ella según `ancla.posicion`. */
+  colocada?: boolean;
 }
 
-const { recurso } = Astro.props;
+const { recurso, colocada = false } = Astro.props;
 ---
 
-<aside
+<div
   class="adhesiva"
+  role="note"
   data-recurso="adhesiva"
   data-color={recurso.color}
   data-tipografia={recurso.tipografia}
@@ -18,24 +21,54 @@ const { recurso } = Astro.props;
   data-intencion={recurso.intencion}
   data-ancla={recurso.ancla?.recurso}
   data-posicion={recurso.ancla?.posicion}
+  data-colocada={colocada ? '' : undefined}
   data-movimiento={recurso.movimiento}
 >
   <p>{recurso.texto}</p>
-</aside>
+</div>
 
 <style>
   .adhesiva {
-    display: inline-block;
-    max-width: 16rem;
-    padding: 0.75rem 1rem;
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: min(16rem, 100%);
+    margin: 2rem 0.5rem;
+    padding: 1rem 1.1rem 0.9rem;
     background: var(--matinotas-highlight);
-    box-shadow: 0 2px 6px rgb(37 33 30 / 0.2);
+    box-shadow: var(--shadow-adhesiva);
+    border-bottom-right-radius: 1.4rem 0.35rem;
+    color: var(--matinotas-ink);
     font-family: var(--font-hand);
     font-size: 1.5rem;
-    line-height: 1.2;
+    line-height: 1.15;
+    z-index: 1;
   }
   .adhesiva p {
     margin: 0;
+  }
+  /* Cinta (comentario, pausa) o chinche (aclaración, idea). */
+  .adhesiva::before {
+    content: '';
+    position: absolute;
+    top: -0.65rem;
+    left: 50%;
+    width: 3.2rem;
+    height: 1.2rem;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: rgb(244 240 230 / 0.6);
+    box-shadow: 0 1px 2px rgb(37 33 30 / 0.15);
+  }
+  [data-intencion='aclaracion']::before,
+  [data-intencion='idea']::before {
+    top: -0.4rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    rotate: 0deg;
+    border-radius: 50%;
+    background: var(--matinotas-wine);
+    box-shadow: 0 2px 3px rgb(37 33 30 / 0.35);
   }
   [data-color='rosa'] {
     background: var(--matinotas-sticky-rose);
@@ -46,15 +79,73 @@ const { recurso } = Astro.props;
   [data-tipografia='impresa'] {
     font-family: var(--font-functional);
     font-size: 1rem;
+    line-height: 1.35;
   }
   [data-tamano='chico'] {
-    max-width: 11rem;
+    max-width: min(11rem, 100%);
+    padding: 0.8rem 0.9rem 0.7rem;
     font-size: 1.25rem;
   }
+  [data-tamano='chico'][data-tipografia='impresa'] {
+    font-size: 0.875rem;
+  }
+  [data-intencion='pausa'] {
+    margin-inline: auto;
+    max-width: min(22rem, 100%);
+    text-align: center;
+  }
+  [data-intencion='idea'] {
+    padding-block: 1.1rem 1rem;
+  }
+  /* Rotación con la propiedad `rotate`: GSAP escribe `transform` y no compite con ella. */
   [data-inclinacion='izquierda'] {
     rotate: -2deg;
   }
   [data-inclinacion='derecha'] {
     rotate: 2deg;
+  }
+
+  /* Sobre su imagen (dentro de una composición): se superpone a una esquina o borde. */
+  [data-colocada] {
+    margin: -1rem 0.5rem 0;
+    align-self: flex-start;
+  }
+  [data-colocada][data-posicion$='derecha'] {
+    align-self: flex-end;
+  }
+  @media (min-width: 40rem) {
+    [data-colocada] {
+      position: absolute;
+      margin: 0;
+      align-self: auto;
+    }
+    [data-colocada][data-posicion='arriba-izquierda'] {
+      top: -1rem;
+      left: -0.75rem;
+    }
+    [data-colocada][data-posicion='arriba-derecha'] {
+      top: -1rem;
+      right: -0.75rem;
+    }
+    [data-colocada][data-posicion='abajo-izquierda'] {
+      bottom: -1.25rem;
+      left: -0.75rem;
+    }
+    [data-colocada][data-posicion='abajo-derecha'] {
+      bottom: -1.25rem;
+      right: -0.75rem;
+    }
+    [data-colocada][data-posicion='izquierda'] {
+      top: 35%;
+      left: -1rem;
+    }
+    [data-colocada][data-posicion='derecha'] {
+      top: 35%;
+      right: -1rem;
+    }
+    [data-colocada]:not([data-posicion]) {
+      bottom: -1.25rem;
+      right: -0.75rem;
+    }
   }
 </style>

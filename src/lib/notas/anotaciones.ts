@@ -1,0 +1,114 @@
+import type { RecursoNota } from './esquema';
+
+type Imagen = Extract<RecursoNota, { tipo: 'imagen' }>;
+type Anotacion = Imagen['anotaciones'][number];
+
+/**
+ * Disposición de los comentarios al margen de una imagen. El CSS no conoce el alto de cada
+ * comentario, así que se estima en rem a partir del texto y se encadenan expresiones `max()`
+ * para que los comentarios del mismo lado se apilen sin superponerse.
+ */
+
+const REM_POR_CARACTER = 0.6;
+const ALTO_LINEA = 1.7;
+const RELLENO = 0.5;
+const SEPARACION = 0.75;
+/** Cuánto sale la flecha de la imagen hacia el comentario. */
+const SALIDA = 1.25;
+
+export const ANCHO_LATERAL = 12;
+export const ANCHO_VERTICAL = 16;
+
+/** Alto aproximado (rem) de un comentario manuscrito con corte de línea por palabras. */
+export function estimarAlto(texto: string, anchoRem: number): number {
+  const capacidad = Math.max(1, Math.floor(anchoRem / REM_POR_CARACTER));
+  let lineas = 1;
+  let actual = 0;
+  for (const palabra of texto.split(/\s+/).filter(Boolean)) {
+    if (actual === 0) actual = palabra.length;
+    else if (actual + 1 + palabra.length <= capacidad) actual += 1 + palabra.length;
+    else {
+      lineas += 1;
+      actual = palabra.length;
+    }
+    while (actual > capacidad) {
+      lineas += 1;
+      actual -= capacidad;
+    }
+  }
+  return lineas * ALTO_LINEA + RELLENO;
+}
+
+export interface AnotacionDispuesta extends Anotacion {
+  /** Posición en la lista original, base 0. */
+  indice: number;
+  /** Número visible (base 1) cuando hay más de una anotación. */
+  numero: number;
+  /** Variables CSS (`--x`, `--y`, `--top`, `--nivel`) que usa el componente. */
+  estilo: string;
+}
+
+export interface Disposicion {
+  anotaciones: AnotacionDispuesta[];
+  numerar: boolean;
+  /** Espacio (rem) que reservan los comentarios de arriba y abajo en escritorio. */
+  reservaArriba: number;
+  reservaAbajo: number;
+}
+
+const porcentaje = (valor: number) => `${Number((valor * 100).toFixed(2))}%`;
+const rem = (valor: number) => `${Number(valor.toFixed(2))}rem`;
+
+export function disponerAnotaciones(anotaciones: readonly Anotacion[]): Disposicion {
+  const estilos = new Map<number, Record<string, string>>();
+
+  for (const lado of ['izquierda', 'derecha'] as const) {
+    const delLado = anotaciones
+      .map((anotacion, indice) => ({ anotacion, indice }))
+      .filter(({ anotacion }) => anotacion.lado === lado)
+      .sort(
+        (a, b) => (a.anotacion.punto?.y ?? 0) - (b.anotacion.punto?.y ?? 0) || a.indice - b.indice,
+      );
+    let anterior: { top: string; alto: number } | undefined;
+    for (const { anotacion, indice } of delLado) {
+      const base = `${porcentaje(anotacion.punto?.y ?? 0)} - 0.5rem`;
+      const top = anterior
+        ? `max(${base}, calc(${anterior.top} + ${rem(anterior.alto + SEPARACION)}))`
+        : `max(${base}, 0rem)`;
+      estilos.set(indice, { '--top': top });
+      anterior = { top, alto: estimarAlto(anotacion.texto, ANCHO_LATERAL) };
+    }
+  }
+
+  const reservas = { arriba: 0, abajo: 0 };
+  for (const lado of ['arriba', 'abajo'] as const) {
+    let nivel = 0;
+    anotaciones.forEach((anotacion, indice) => {
+      if (anotacion.lado !== lado) return;
+      estilos.set(indice, { '--nivel': rem(nivel) });
+      nivel += estimarAlto(anotacion.texto, ANCHO_VERTICAL) + SEPARACION;
+    });
+    reservas[lado] = nivel > 0 ? nivel - SEPARACION + SALIDA + SEPARACION : 0;
+  }
+
+  return {
+    numerar: anotaciones.length > 1,
+    reservaArriba: reservas.arriba,
+    reservaAbajo: reservas.abajo,
+    anotaciones: anotaciones.map((anotacion, indice) => {
+      const variables: Record<string, string> = {
+        '--x': String(anotacion.punto?.x ?? 0.5),
+        '--y': String(anotacion.punto?.y ?? 0.5),
+        ...estilos.get(indice),
+      };
+      return {
+        ...anotacion,
+        indice,
+        numero: indice + 1,
+        estilo: Object.entries(variables)
+          .map(([nombre, valor]) => `${nombre}:${valor}`)
+          .join(';'),
+      };
+    }),
+  };
+}

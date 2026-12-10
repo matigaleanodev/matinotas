@@ -67,7 +67,7 @@ recursos:
   movimiento: asentar
 ```
 
-Todo salvo `id`, `tipo` y `texto` tiene un valor por defecto. `ancla` coloca la adhesiva respecto de una imagen de la nota. No se escribe CSS: solo se elige entre las variantes.
+Todo salvo `id`, `tipo` y `texto` tiene un valor por defecto. `ancla` coloca la adhesiva sobre una esquina o borde de una imagen, y solo tiene efecto dentro de una composición `captura-con-adhesiva` (la adhesiva y su imagen se declaran juntas). Una adhesiva suelta se lee como una nota más, sin importar su `ancla`. No se escribe CSS: solo se elige entre las variantes.
 
 ## Anotaciones sobre una captura
 
@@ -85,6 +85,8 @@ anotaciones:
 ```
 
 Una flecha necesita `punto`. Podés usar hasta cuatro anotaciones por imagen.
+
+En escritorio ancho (desde 76 rem) los comentarios `izquierda` y `derecha` salen al margen y se apilan solos sin superponerse; los de `arriba` y `abajo` reservan su espacio. En pantallas angostas pasan al flujo, bajo la imagen o sobre ella según `movil`, y se numeran cuando hay más de uno. La anotación aparece marcada en la imagen con un círculo y una flecha; la lista completa de comentarios queda asociada a la imagen para lectores de pantalla.
 
 ## Destacados y composiciones
 
@@ -104,7 +106,18 @@ Cada variante exige una combinación: `captura-con-adhesiva` es una imagen más 
 
 ## Movimiento
 
-`movimiento` es una variante semántica y opcional por recurso (`asentar`, `girar-suave`, `dibujar`, `despues`, `marcar`, `secuencia`); cada tipo admite las suyas. No se describen animaciones en el contenido.
+`movimiento` es una variante semántica y opcional por recurso; cada tipo admite las suyas. No se describen animaciones en el contenido.
+
+| Valor         | Recurso     | Qué hace al entrar en la ventana                                   |
+| ------------- | ----------- | ------------------------------------------------------------------ |
+| `girar-suave` | imagen      | Aparece con un leve giro y un desplazamiento corto                 |
+| `asentar`     | adhesiva    | Cae y se pega con un pequeño ajuste de tamaño                      |
+| `marcar`      | destacado   | El marcador barre la frase y se dibuja el subrayado (o el recorte) |
+| `secuencia`   | composición | Sus elementos entran uno tras otro, en orden de lectura            |
+| `dibujar`     | anotación   | Marca, flecha (desde la cola hacia la punta) y texto, en ese orden |
+| `despues`     | anotación   | El comentario completo aparece un instante después de la imagen    |
+
+El movimiento acompaña la lectura: ocurre una vez, no cambia el tamaño ni el lugar de nada y con `prefers-reduced-motion: reduce` no se ejecuta. Sin JavaScript, todo el contenido se ve igual.
 
 ## Etiquetas y relaciones
 
@@ -113,7 +126,7 @@ Cada variante exige una combinación: `captura-con-adhesiva` es una imagen más 
 
 ## Qué se ve hoy
 
-El esquema es el contrato; los componentes actuales (`src/components/notas/`) son una base mínima. Hoy se implementa visualmente el comentario al margen derecho o izquierdo en escritorio ancho y bajo la imagen en pantallas angostas. El resto del vocabulario (`arriba`, `abajo`, `sobre-imagen`, `flecha`, `variante`, `ancla`, variantes de composición y `movimiento`) se valida y se expone como atributos `data-*`; su presentación llega con los componentes gráficos.
+Todos los recursos y variantes del esquema tienen presentación: imagen con marco según `formato` (captura, fotografía, boceto, ilustración), anotaciones con flecha, adhesivas con cinta o chinche, destacados con marcador o recorte, y las dos composiciones. La muestra `muestra-catalogo` los reúne todos; se ve en `npm run dev` o en el build de verificación, en `/verificacion/muestra-catalogo/`.
 
 ## Estados y publicación
 

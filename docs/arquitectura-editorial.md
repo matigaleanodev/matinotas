@@ -88,7 +88,7 @@ Las imágenes viven junto a su nota y se declaran en `recursos` o en `portada`, 
 
 ## Motion Design
 
-Cada recurso admite un `movimiento` semántico (`asentar`, `girar-suave`, `dibujar`, `despues`, `marcar`, `secuencia`), limitado por tipo. Los componentes lo exponen como `data-movimiento`; ningún archivo de contenido define timelines, duraciones ni código. **Todavía no hay animación implementada**: la implementación con GSAP y ScrollTrigger queda para la sesión de componentes gráficos y Motion Design. Deberá vivir en los componentes, partir de un estado estático completo, respetar `prefers-reduced-motion` y revertirse al desmontar.
+Cada recurso admite un `movimiento` semántico, limitado por tipo. Los componentes lo exponen como `data-movimiento`; ningún archivo de contenido define timelines, duraciones ni código. Los presets viven en `src/lib/movimiento/presets.ts` (datos puros, con pruebas) y los ejecuta `src/scripts/movimiento.ts` con GSAP y ScrollTrigger, que se importa de forma dinámica solo en las páginas que tienen recursos animados. El HTML y el CSS ya muestran todo; el script parte de un estado anterior y vuelve a él una vez, al entrar en la ventana, animando únicamente `transform`, `opacity` y revelados con `clip-path`. Con `prefers-reduced-motion: reduce` no hace nada. El estado es observable en `html[data-movimiento="activo|reducido"]` y `data-movimiento-estado="pendiente|completo"`, y al desmontar (`astro:before-swap`) se revierten timelines, ScrollTriggers y estilos. Para agregar un movimiento: ampliar `MOVIMIENTOS` en el esquema, definir su preset, cubrirlo en las pruebas y documentarlo en la guía de contenido.
 
 ## Vista técnica y artefactos
 

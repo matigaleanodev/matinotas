@@ -35,6 +35,16 @@ Usá `##` para subtítulos. El cuerpo es Markdown puro: negrita, cursiva, listas
 
 El marcador solo funciona en su propia línea (un ejemplo escrito dentro de código se ignora). Un recurso declarado y no colocado en una nota publicada es un error, y cada recurso se coloca una sola vez.
 
+### Subrayar dentro de un párrafo
+
+Para subrayar un fragmento del texto, encerralo entre dobles signos igual:
+
+```md
+Soy Matías Galeano, hago aplicaciones y ==este es mi cuaderno==.
+```
+
+Se ve con el subrayado bicolor de la marca (franja amarilla y línea bordó) y, con movimiento, se dibuja al llegar a él. El fragmento es texto plano de un solo renglón del archivo y sin espacios en los bordes: `== así ==`, un fragmento con cursiva o con un enlace adentro quedan como están. Usalo poco, para dos o tres frases por nota: si todo está subrayado, nada lo está. En el resumen derivado las marcas desaparecen.
+
 ## Imágenes
 
 ```yaml
@@ -67,6 +77,8 @@ recursos:
   movimiento: asentar
 ```
 
+Para una adhesiva suelta, `lugar: margen-izquierdo` o `lugar: margen-derecho` la saca al margen en escritorio ancho (desde 76 rem), junto al párrafo que sigue, sin ocupar lugar en la columna. En pantallas más angostas queda en la columna, del lado elegido. Por omisión (`columna`) va en el flujo del texto. Una adhesiva con `ancla` no admite `lugar`: se queda junto a su imagen.
+
 Todo salvo `id`, `tipo` y `texto` tiene un valor por defecto. `ancla` coloca la adhesiva sobre una esquina o borde de una imagen, y solo tiene efecto dentro de una composición `captura-con-adhesiva` (la adhesiva y su imagen se declaran juntas). Una adhesiva suelta se lee como una nota más, sin importar su `ancla`. No se escribe CSS: solo se elige entre las variantes.
 
 ## Anotaciones sobre una captura
@@ -94,7 +106,13 @@ En escritorio ancho (desde 76 rem) los comentarios `izquierda` y `derecha` salen
 - id: frase-central
   tipo: destacado
   texto: Una sola canción deja espacio para escuchar.
-  tratamiento: marcador # marcador | recorte
+  tratamiento: marcador # marcador | recorte | manuscrito | rodeado
+
+- id: la-032
+  tipo: destacado
+  texto: La 032.
+  tratamiento: rodeado
+  rodea: '032' # la parte del texto que se encierra en un círculo
 
 - id: captura-con-nota
   tipo: composicion
@@ -102,7 +120,38 @@ En escritorio ancho (desde 76 rem) los comentarios `izquierda` y `derecha` salen
   elementos: [captura-principal, adhesiva-idea]
 ```
 
-Cada variante exige una combinación: `captura-con-adhesiva` es una imagen más una adhesiva; `imagenes-en-pareja` son dos imágenes. Los elementos se colocan colocando la composición, no por separado.
+- `marcador`: resaltador amarillo y subrayado bicolor.
+- `recorte`: la frase sobre un papel bordó recortado.
+- `manuscrito`: la frase escrita a mano, más grande, entre dos esquinas trazadas; en escritorio ancho se corre un poco hacia el margen. Para una frase que el autor dice en voz baja, fuera del renglón.
+- `rodeado`: una línea corta en grande con una parte encerrada en un círculo a mano. `rodea` es obligatorio con este tratamiento, tiene que aparecer en `texto` y no se usa con los demás.
+
+Cada variante de composición exige una combinación: `captura-con-adhesiva` es una imagen más una adhesiva; `imagenes-en-pareja` son dos imágenes. Los elementos se colocan colocando la composición, no por separado.
+
+## Dibujos
+
+Un dibujo es una ilustración manuscrita original del catálogo del sitio, en tinta sobre el papel de la página. El contenido elige cuál y escribe sus rótulos; el trazo vive en el componente.
+
+```yaml
+- id: la-caminata
+  tipo: dibujo
+  dibujo: caminata
+  descripcion: Dibujo a mano de una caminata que sale de una casa a las 18:00, se detiene media hora en una esquina y vuelve a las 19:00.
+  rotulos: ['18:00', 'media hora de charla', '19:00']
+  pie: Texto opcional bajo el dibujo
+  movimiento: recorrer # construir | recorrer
+```
+
+| Dibujo              | Qué muestra                                                         | Rótulos, en orden, con su largo máximo                    |
+| ------------------- | ------------------------------------------------------------------- | --------------------------------------------------------- |
+| `caminata`          | Casa, ida, dos personas charlando en una esquina rodeada, vuelta    | salida (12), pausa (24), regreso (12)                     |
+| `subrayado-bicolor` | Una palabra con el subrayado de la marca y sus medidas              | palabra (12), resaltador (24), tinta (16), medidas (40)   |
+| `descartes`         | Tres hojas con la misma estructura, unidas por una guía, tachadas   | primera (12), segunda (12), tercera (12), guía (40)       |
+| `disco`             | Un disco con un número en la etiqueta y tres flechas que lo señalan | etiqueta (4), izquierda (22), derecha (22), de abajo (40) |
+
+- `descripcion` es obligatoria: es lo que oye quien no ve el dibujo. Incluí los rótulos.
+- Cada lugar admite los caracteres que indica la tabla, para que el rótulo no pise el dibujo ni al de al lado; la validación lo comprueba. Un rótulo que falta deja su lugar vacío.
+- Un rótulo largo se achica con el dibujo en pantallas angostas: preferí dos o tres palabras.
+- Agregar un dibujo nuevo es sumar su componente en `src/components/notas/dibujos/`, su entrada en `DIBUJOS` del esquema, esta tabla, el laboratorio y las pruebas.
 
 ## Movimiento
 
@@ -116,8 +165,12 @@ Cada variante exige una combinación: `captura-con-adhesiva` es una imagen más 
 | `secuencia`   | composición | Sus elementos entran uno tras otro, en orden de lectura            |
 | `dibujar`     | anotación   | Marca, flecha (desde la cola hacia la punta) y texto, en ese orden |
 | `despues`     | anotación   | El comentario completo aparece un instante después de la imagen    |
+| `construir`   | dibujo      | Se dibuja trazo a trazo y escribe sus rótulos, una vez             |
+| `recorrer`    | dibujo      | Avanza y retrocede con el scroll, sin fijar la página              |
 
-El movimiento acompaña la lectura: ocurre una vez, no cambia el tamaño ni el lugar de nada y con `prefers-reduced-motion: reduce` no se ejecuta. Sin JavaScript, todo el contenido se ve igual.
+Con `marcar`, el destacado `manuscrito` se escribe de izquierda a derecha y después se trazan sus esquinas; el `rodeado` se apoya y el círculo se traza alrededor de la parte elegida. Los subrayados dentro de un párrafo (`==así==`) se dibujan solos al llegar a ellos: no llevan `movimiento`.
+
+El movimiento acompaña la lectura: ocurre una vez (salvo `recorrer`, que sigue al scroll), no cambia el tamaño ni el lugar de nada y con `prefers-reduced-motion: reduce` no se ejecuta. Sin JavaScript, todo el contenido se ve igual.
 
 Los subrayados, flechas y comentarios sueltos (`Subrayado`, `Flecha`, `Comentario`) no son recursos del contenido: son primitivas de los componentes del sitio y se ven en el laboratorio `/verificacion/laboratorio/` (solo en `npm run dev` y `npm run build:verificacion`). Las notas siguen usando únicamente los recursos descritos arriba.
 
@@ -128,7 +181,7 @@ Los subrayados, flechas y comentarios sueltos (`Subrayado`, `Flecha`, `Comentari
 
 ## Qué se ve hoy
 
-Todos los recursos y variantes del esquema tienen presentación: imagen con marco según `formato` (captura, fotografía, boceto, ilustración), anotaciones con flecha, adhesivas con cinta o chinche, destacados con marcador o recorte, y las dos composiciones. La muestra `muestra-catalogo` los reúne todos; se ve en `npm run dev` o en el build de verificación, en `/verificacion/muestra-catalogo/`.
+Todos los recursos y variantes del esquema tienen presentación: imagen con marco según `formato` (captura, fotografía, boceto, ilustración), anotaciones con flecha, adhesivas con cinta o chinche, en la columna o al margen, destacados con marcador, recorte, a mano o rodeados, los cuatro dibujos, los subrayados dentro del texto y las dos composiciones. La muestra `muestra-catalogo` los reúne todos; se ve en `npm run dev` o en el build de verificación, en `/verificacion/muestra-catalogo/`.
 
 ## En la portada
 

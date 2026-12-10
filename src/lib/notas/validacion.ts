@@ -3,6 +3,7 @@ import type { EtiquetaCargada, NotaCargada } from './consultas';
 import { esPublica } from './consultas';
 import { contarMarcadoresRenderizados, leerMarcadores, sinCodigo } from './cuerpo';
 import { problemasDeHtml } from './html';
+import { dobleIgualSuelto } from './subrayado';
 
 export interface Problema {
   /** Código estable, útil para pruebas y mensajes. */
@@ -97,6 +98,13 @@ function validarCuerpo(nota: NotaCargada): Problema[] {
 
   for (const problema of nota.html === undefined ? [] : problemasDeHtml(nota.html)) {
     agregar('html-no-permitido', `El cuerpo produce HTML no permitido (${problema}): usá Markdown`);
+  }
+  const sueltos = nota.html === undefined ? [] : dobleIgualSuelto(nota.html);
+  if (sueltos.length > 0) {
+    agregar(
+      'subrayado-mal-formado',
+      `Quedan «==» a la vista en «${sueltos.join(' … ').slice(0, 80)}»: un subrayado va pegado al texto (==así==), en un solo renglón y sin formato adentro`,
+    );
   }
   if (/!\[[^\]]*\]\(/.test(prosa)) {
     agregar(

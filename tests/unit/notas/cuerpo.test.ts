@@ -50,6 +50,12 @@ describe('leerMarcadores', () => {
 });
 
 describe('resumenDesdeCuerpo', () => {
+  test('quita las marcas de subrayado', () => {
+    expect(resumenDesdeCuerpo('Soy yo y ==este es mi cuaderno==.')).toBe(
+      'Soy yo y este es mi cuaderno.',
+    );
+  });
+
   test('quita enlaces, énfasis y referencias', () => {
     expect(resumenDesdeCuerpo('Mirá [esto][1] y [aquello](https://a.b/c).')).toBe(
       'Mirá esto y aquello.',

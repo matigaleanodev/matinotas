@@ -34,6 +34,9 @@ const Etiqueta = href ? 'a' : 'div';
   data-ancla={recurso.ancla?.recurso}
   data-posicion={recurso.ancla?.posicion}
   data-colocada={colocada ? '' : undefined}
+  data-lugar={
+    !colocada && !href && recurso.lugar && recurso.lugar !== 'columna' ? recurso.lugar : undefined
+  }
   data-enlace={href ? '' : undefined}
   data-movimiento={recurso.movimiento}
 >
@@ -184,6 +187,32 @@ const Etiqueta = href ? 'a' : 'div';
     [data-enlace]:hover,
     [data-enlace]:focus-visible {
       translate: none;
+    }
+  }
+
+  /* Al margen: en pantallas angostas se recuesta sobre su lado de la columna; en escritorio
+     ancho sale al margen junto al párrafo que sigue, sin ocupar lugar en la columna. */
+  [data-lugar='margen-derecho'] {
+    margin-left: auto;
+  }
+  @media (min-width: 76rem) {
+    [data-lugar] {
+      --ancho-margen: 12rem;
+      width: var(--ancho-margen);
+      max-width: none;
+      margin-block: 0.25rem 1rem;
+    }
+    [data-lugar='margen-derecho'] {
+      float: right;
+      clear: right;
+      margin-right: calc((var(--ancho-margen) + 2.5rem) * -1);
+      margin-left: 0;
+    }
+    [data-lugar='margen-izquierdo'] {
+      float: left;
+      clear: left;
+      margin-left: calc((var(--ancho-margen) + 2.5rem) * -1);
+      margin-right: 0;
     }
   }
 

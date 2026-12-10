@@ -42,6 +42,7 @@ export const UMBRALES = {
   elemento: 'top 85%',
   anotacion: 'top 70%',
   composicion: 'top 80%',
+  subrayado: 'top 78%',
 } as const;
 export const INICIO = UMBRALES.elemento;
 
@@ -124,6 +125,8 @@ export function presetDe(movimiento: string, tratamiento?: string): Preset | und
         ],
       };
     case 'marcar':
+      if (tratamiento === 'manuscrito') return MARCAR_MANUSCRITO;
+      if (tratamiento === 'rodeado') return MARCAR_RODEADO;
       return tratamiento === 'recorte'
         ? {
             inicio: UMBRALES.elemento,
@@ -148,6 +151,25 @@ export function presetDe(movimiento: string, tratamiento?: string): Preset | und
               ...trazosDelSubrayado(CATEGORIAS.trazo.duracion - 0.3),
             ],
           };
+    // Subrayado de un fragmento del texto (`==fragmento==`): el resaltador barre la frase y
+    // la tinta la sigue. Solo cambia el tamaño del fondo; el texto nunca se oculta.
+    case 'subrayar':
+      return {
+        inicio: UMBRALES.subrayado,
+        pasos: [
+          {
+            desde: { '--barrido': '0%' },
+            duracion: TIEMPOS.medio,
+            curva: CURVAS.trazo,
+          },
+          {
+            desde: { '--barrido-tinta': '0%' },
+            duracion: TIEMPOS.breve + 0.15,
+            curva: CURVAS.trazo,
+            posicion: TIEMPOS.medio - 0.35,
+          },
+        ],
+      };
     // Componentes sueltos: el subrayado que se dibuja y el comentario que se escribe.
     case 'trazar':
       return { inicio: UMBRALES.elemento, pasos: trazosDelSubrayado(0) };
@@ -185,6 +207,117 @@ function trazosDelSubrayado(desde: number): Paso[] {
       posicion: desde + 0.18,
     },
   ];
+}
+
+/**
+ * Frase manuscrita: se escribe de izquierda a derecha (un recorte que se abre) y después se
+ * trazan las dos esquinas que la enmarcan.
+ */
+const MARCAR_MANUSCRITO: Preset = {
+  inicio: UMBRALES.elemento,
+  pasos: [
+    {
+      objetivo: '[data-marca]',
+      desde: { clipPath: REVELADO_DESDE_LA_IZQUIERDA },
+      duracion: TIEMPOS.largo,
+      curva: CURVAS.trazo,
+    },
+    {
+      objetivo: '[data-trazo]',
+      desde: { strokeDashoffset: TRAZO_OCULTO },
+      duracion: TIEMPOS.breve,
+      curva: CURVAS.trazo,
+      posicion: TIEMPOS.largo - 0.2,
+    },
+  ],
+};
+
+/** Frase con una parte rodeada: la frase se apoya y el círculo se traza alrededor de la parte. */
+const MARCAR_RODEADO: Preset = {
+  inicio: UMBRALES.elemento,
+  pasos: [
+    {
+      objetivo: '[data-marca]',
+      desde: { opacity: 0, y: DESPLAZAMIENTOS.discreto },
+      duracion: CATEGORIAS.entrada.duracion,
+      curva: CATEGORIAS.entrada.curva,
+    },
+    {
+      objetivo: '[data-trazo]',
+      desde: { strokeDashoffset: TRAZO_OCULTO },
+      duracion: TIEMPOS.largo,
+      curva: CURVAS.trazo,
+      posicion: CATEGORIAS.entrada.duracion,
+    },
+  ],
+};
+
+/** Partes de un dibujo manuscrito, en el orden en que se construye (`data-paso`). */
+export type ParteDeDibujo = 'trazo' | 'rotulo' | 'relleno';
+
+const DURACION_PARTE: Record<ParteDeDibujo, number> = {
+  trazo: TIEMPOS.medio,
+  rotulo: TIEMPOS.breve,
+  relleno: TIEMPOS.breve,
+};
+
+const DESDE_PARTE: Record<ParteDeDibujo, Valores> = {
+  trazo: { strokeDashoffset: TRAZO_OCULTO },
+  rotulo: { opacity: 0, y: DESPLAZAMIENTOS.discreto },
+  relleno: { opacity: 0, scale: 0.9 },
+};
+
+/** Fracción de la parte anterior que tiene que pasar antes de que empiece la siguiente. */
+export const SOLAPE_DIBUJO = 0.55;
+
+export interface PasoDeDibujo extends Paso {
+  /** Índice, en orden del documento, de la parte del dibujo a la que pertenece el paso. */
+  parte: number;
+}
+
+/**
+ * Construye un dibujo parte por parte, en el orden del documento: un trazo se dibuja, un
+ * rótulo se escribe y un relleno se apoya. Cada parte empieza antes de que la anterior
+ * termine, como una mano que no se detiene. La misma planificación sirve para la entrada
+ * (`construir`) y para el progreso ligado al scroll (`recorrer`).
+ */
+export function planificarDibujo(partes: readonly string[]): PasoDeDibujo[] {
+  let posicion = 0;
+  const plan = partes.flatMap((nombre, indice) => {
+    if (!(nombre in DURACION_PARTE)) return [];
+    const tipo = nombre as ParteDeDibujo;
+    const paso: PasoDeDibujo = {
+      parte: indice,
+      desde: DESDE_PARTE[tipo],
+      duracion: DURACION_PARTE[tipo],
+      curva: tipo === 'trazo' ? CURVAS.trazo : CATEGORIAS.entrada.curva,
+      posicion,
+    };
+    posicion += DURACION_PARTE[tipo] * SOLAPE_DIBUJO;
+    return [paso];
+  });
+  // Un dibujo con muchas partes no puede hacer esperar al lector: se comprime entero, sin
+  // perder el orden ni el solape, para que termine dentro de DURACION_MAXIMA_DIBUJO.
+  const total = Math.max(0, ...plan.map((paso) => (paso.posicion ?? 0) + paso.duracion));
+  if (total <= DURACION_MAXIMA_DIBUJO) return plan;
+  const escala = DURACION_MAXIMA_DIBUJO / total;
+  return plan.map((paso) => ({
+    ...paso,
+    duracion: redondear(paso.duracion * escala),
+    posicion: redondear((paso.posicion ?? 0) * escala),
+  }));
+}
+
+/** Segundos que, como mucho, tarda en construirse un dibujo completo. */
+export const DURACION_MAXIMA_DIBUJO = 3;
+
+const redondear = (segundos: number) => Math.round(segundos * 1000) / 1000;
+
+/** Cuándo empieza y termina un dibujo: a la entrada, o mientras avanza el scroll. */
+export function disparoDeDibujo(movimiento: string): PresetScrub | { inicio: string } | undefined {
+  if (movimiento === 'construir') return { inicio: UMBRALES.elemento };
+  if (movimiento === 'recorrer') return { inicio: 'top 80%', fin: 'bottom 55%' };
+  return undefined;
 }
 
 /** Entrada discreta para los elementos de una secuencia que no declaran su propio movimiento. */

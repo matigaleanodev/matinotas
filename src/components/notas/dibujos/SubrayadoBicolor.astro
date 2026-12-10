@@ -1,0 +1,72 @@
+---
+/**
+ * El subrayado bicolor de la identidad, explicado a mano: la palabra subrayada, el trazo ancho
+ * de resaltador, el fino de tinta y las medidas que muestran que el resaltador empieza antes y
+ * termina después. Rótulos: palabra, resaltador, tinta y medidas.
+ */
+interface Props {
+  rotulos: readonly string[];
+}
+
+const { rotulos } = Astro.props;
+const [palabra, resaltador, tinta, medidas] = rotulos;
+---
+
+<svg viewBox="0 0 480 250" aria-hidden="true" focusable="false">
+  {palabra && (
+    <text class="rotulo palabra" data-paso="rotulo" x="240" y="108" text-anchor="middle">
+      {palabra}
+    </text>
+  )}
+  <path
+    class="trazo resaltador"
+    data-paso="trazo"
+    pathLength="1"
+    d="M92 132 C160 124 230 138 300 128 S380 126 392 130"
+  ></path>
+  <path
+    class="trazo tinta"
+    data-paso="trazo"
+    pathLength="1"
+    d="M126 142 C190 136 250 146 320 140 S352 139 360 141"
+  ></path>
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M64 56 C54 84 70 112 94 124 M80 122 L95 125 L89 111"
+  ></path>
+  {resaltador && (
+    <text class="rotulo" data-paso="rotulo" x="14" y="42">
+      {resaltador}
+    </text>
+  )}
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M432 56 C452 92 424 132 366 142 M380 134 L365 142 L379 150"
+  ></path>
+  {tinta && (
+    <text class="rotulo" data-paso="rotulo" x="470" y="42" text-anchor="end">
+      {tinta}
+    </text>
+  )}
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M92 160 L92 178 M126 160 L126 178 M95 169 L123 169 M360 160 L360 178 M392 160 L392 178 M363 169 L389 169"
+  ></path>
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M150 204 C122 200 112 194 109 182 M330 204 C358 200 372 194 376 182"
+  ></path>
+  {medidas && (
+    <text class="rotulo" data-paso="rotulo" x="240" y="214" text-anchor="middle">
+      {medidas}
+    </text>
+  )}
+</svg>

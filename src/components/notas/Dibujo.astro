@@ -1,0 +1,130 @@
+---
+import type { RecursoNota } from '../../lib/notas/esquema';
+import Caminata from './dibujos/Caminata.astro';
+import Descartes from './dibujos/Descartes.astro';
+import Disco from './dibujos/Disco.astro';
+import SubrayadoBicolor from './dibujos/SubrayadoBicolor.astro';
+
+/**
+ * Dibujo manuscrito del catálogo, en tinta sobre el papel de la página. Es una imagen con su
+ * descripción (`role="img"`): los rótulos forman parte del dibujo y la descripción los incluye.
+ * Sin JavaScript o con movimiento reducido se ve completo; con movimiento se construye trazo
+ * a trazo (`data-paso`, ver `planificarDibujo`).
+ */
+interface Props {
+  recurso: Extract<RecursoNota, { tipo: 'dibujo' }>;
+  ambito?: string;
+}
+
+const { recurso, ambito = 'nota' } = Astro.props;
+const Componente = {
+  caminata: Caminata,
+  'subrayado-bicolor': SubrayadoBicolor,
+  descartes: Descartes,
+  disco: Disco,
+}[recurso.dibujo];
+const idDescripcion = `${ambito}-${recurso.id}-descripcion`;
+---
+
+<figure
+  class="recurso-dibujo"
+  data-recurso="dibujo"
+  data-dibujo={recurso.dibujo}
+  data-movimiento={recurso.movimiento}
+>
+  <div class="lamina" role="img" aria-labelledby={idDescripcion}>
+    <span class="descripcion" id={idDescripcion}>
+      {recurso.descripcion}
+    </span>
+    <Componente rotulos={recurso.rotulos} />
+  </div>
+  {recurso.pie && <figcaption>{recurso.pie}</figcaption>}
+</figure>
+
+<style>
+  .recurso-dibujo {
+    max-width: 34rem;
+    margin: var(--respiro-recurso) auto;
+  }
+  .lamina :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  /* La descripción es el nombre accesible del dibujo; en pantalla lo cuentan los trazos. */
+  .descripcion {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .lamina :global(:is(path, circle)) {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* El recorrido completo mide 1 (`pathLength`): el movimiento lo revela con el offset. */
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 0;
+  }
+  .lamina :global(.trazo) {
+    stroke: var(--tinta-manuscrita);
+    stroke-width: 2.6;
+  }
+  .lamina :global(.trazo.fino) {
+    stroke-width: 1.8;
+  }
+  .lamina :global(.trazo.papel) {
+    fill: var(--matinotas-paper-light);
+    stroke: var(--matinotas-rule);
+    stroke-width: 1.6;
+  }
+  .lamina :global(.trazo.resaltador) {
+    stroke: var(--matinotas-highlight);
+    stroke-width: 14;
+  }
+  .lamina :global(.trazo.tinta) {
+    stroke: var(--matinotas-wine);
+    stroke-width: 3.4;
+  }
+  .lamina :global(.trazo.guia) {
+    stroke: var(--matinotas-highlight-suave);
+    stroke-width: 8;
+  }
+  .lamina :global(.trazo.tachado) {
+    stroke-width: 2.2;
+  }
+  .lamina :global(.relleno-resaltador) {
+    fill: var(--matinotas-highlight);
+    stroke: none;
+  }
+  .lamina :global(.relleno-tinta) {
+    fill: var(--matinotas-ink);
+    stroke: none;
+  }
+  .lamina :global(.rotulo) {
+    fill: var(--tinta-manuscrita);
+    font-family: var(--font-hand);
+    /* En 320 px el dibujo se reduce a poco más de la mitad: el rótulo queda cerca de 16 px. */
+    font-size: 28px;
+  }
+  .lamina :global(.rotulo.palabra) {
+    fill: var(--matinotas-ink);
+    font-family: var(--font-display);
+    font-size: 64px;
+  }
+  .lamina :global(.rotulo.etiqueta) {
+    fill: var(--matinotas-ink);
+    font-family: var(--font-display);
+    font-size: 26px;
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    font-family: var(--font-functional);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--matinotas-muted);
+  }
+</style>

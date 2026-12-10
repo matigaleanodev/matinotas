@@ -1,0 +1,75 @@
+---
+/**
+ * Un disco y tres maneras de escucharlo: tres flechas, cada una desde su rótulo, señalan el
+ * mismo disco. Rótulos: el de la etiqueta del disco y los tres que lo rodean. Los círculos
+ * trazados son caminos (`path`) y no `circle`, para que `pathLength` se respete en todos los
+ * navegadores.
+ */
+interface Props {
+  rotulos: readonly string[];
+}
+
+const { rotulos } = Astro.props;
+const [etiqueta, izquierda, derecha, abajo] = rotulos;
+---
+
+<svg viewBox="0 0 480 330" aria-hidden="true" focusable="false">
+  <path
+    class="trazo"
+    data-paso="trazo"
+    pathLength="1"
+    d="M148 185 a92 92 0 1 0 184 0 a92 92 0 1 0 -184 0"
+  ></path>
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M162 185 a78 78 0 1 0 156 0 a78 78 0 1 0 -156 0"
+  ></path>
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M178 185 a62 62 0 1 0 124 0 a62 62 0 1 0 -124 0"
+  ></path>
+  <circle class="relleno-resaltador" data-paso="relleno" cx="240" cy="185" r="34"></circle>
+  <circle class="relleno-tinta" data-paso="relleno" cx="240" cy="185" r="4"></circle>
+  {etiqueta && (
+    <text class="rotulo etiqueta" data-paso="rotulo" x="240" y="176" text-anchor="middle">
+      {etiqueta}
+    </text>
+  )}
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M70 54 C80 90 130 110 170 122 M157 112 L171 122 L156 127"
+  ></path>
+  {izquierda && (
+    <text class="rotulo" data-paso="rotulo" x="14" y="40">
+      {izquierda}
+    </text>
+  )}
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M410 54 C400 90 350 110 310 122 M323 112 L309 122 L324 127"
+  ></path>
+  {derecha && (
+    <text class="rotulo" data-paso="rotulo" x="466" y="40" text-anchor="end">
+      {derecha}
+    </text>
+  )}
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M392 290 C376 288 348 278 320 254 M318 268 L318 252 L332 256"
+  ></path>
+  {abajo && (
+    <text class="rotulo" data-paso="rotulo" x="466" y="314" text-anchor="end">
+      {abajo}
+    </text>
+  )}
+</svg>

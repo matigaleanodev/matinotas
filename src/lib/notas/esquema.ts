@@ -27,7 +27,28 @@ export const MOVIMIENTOS = {
   destacado: ['marcar'],
   composicion: ['secuencia'],
   anotacion: ['dibujar', 'despues'],
+  dibujo: ['construir', 'recorrer'],
 } as const;
+
+/**
+ * Catálogo de dibujos manuscritos. Cada dibujo es un SVG original de los componentes
+ * (`src/components/notas/dibujos/`) con lugares fijos para textos breves: `rotulos` dice,
+ * en orden, cuántos caracteres entran en cada lugar sin pisar el dibujo ni otro rótulo. El
+ * contenido solo elige el dibujo y escribe los rótulos.
+ */
+export const DIBUJOS = {
+  caminata: { rotulos: [12, 24, 12] },
+  'subrayado-bicolor': { rotulos: [12, 24, 16, 40] },
+  descartes: { rotulos: [12, 12, 12, 40] },
+  disco: { rotulos: [4, 22, 22, 40] },
+} as const satisfies Record<string, { rotulos: readonly number[] }>;
+
+export const NOMBRES_DE_DIBUJO = Object.keys(DIBUJOS) as [
+  keyof typeof DIBUJOS,
+  ...(keyof typeof DIBUJOS)[],
+];
+
+export const TRATAMIENTOS_DESTACADO = ['marcador', 'recorte', 'manuscrito', 'rodeado'] as const;
 
 export const identificador = z
   .string()
@@ -124,6 +145,8 @@ export function esquemaRecurso({ image }: Pick<Ayudantes, 'image'>) {
       inclinacion: z.enum(['izquierda', 'derecha', 'recta']).default('recta'),
       tamano: z.enum(['chico', 'medio']).default('medio'),
       intencion: z.enum(['comentario', 'aclaracion', 'pausa', 'idea']).default('comentario'),
+      /** `columna`: en el flujo del texto. `margen-*`: sale al margen en escritorio ancho. */
+      lugar: z.enum(['columna', 'margen-izquierdo', 'margen-derecho']).optional(),
       /** Posición semántica respecto de una imagen de la misma nota. */
       ancla: z
         .strictObject({ recurso: identificador, posicion: z.enum(POSICIONES_RELATIVAS) })
@@ -134,8 +157,20 @@ export function esquemaRecurso({ image }: Pick<Ayudantes, 'image'>) {
       id: identificador,
       tipo: z.literal('destacado'),
       texto: z.string().trim().min(1).max(280),
-      tratamiento: z.enum(['marcador', 'recorte']).default('marcador'),
+      tratamiento: z.enum(TRATAMIENTOS_DESTACADO).default('marcador'),
+      /** Solo con `rodeado`: la parte del texto que se encierra en un círculo a mano. */
+      rodea: z.string().trim().min(1).max(40).optional(),
       movimiento: z.enum(MOVIMIENTOS.destacado).optional(),
+    }),
+    z.strictObject({
+      id: identificador,
+      tipo: z.literal('dibujo'),
+      dibujo: z.enum(NOMBRES_DE_DIBUJO),
+      /** Describe el dibujo completo, rótulos incluidos, para quien no lo ve. */
+      descripcion: z.string().trim().min(1, 'Todo dibujo necesita una descripción'),
+      rotulos: z.array(z.string().trim().min(1).max(40)).max(4).default([]),
+      pie: z.string().trim().min(1).optional(),
+      movimiento: z.enum(MOVIMIENTOS.dibujo).optional(),
     }),
     z.strictObject({
       id: identificador,
@@ -211,6 +246,8 @@ function validarRecursos(recursos: Recurso[], ctx: z.RefinementCtx) {
 
   const enComposicion = new Set<string>();
   recursos.forEach((recurso, indice) => {
+    if (recurso.tipo === 'destacado') validarDestacado(recurso, indice, ctx);
+    if (recurso.tipo === 'dibujo') validarRotulos(recurso, indice, ctx);
     if (recurso.tipo === 'adhesiva' && recurso.ancla) {
       const destino = porId.get(recurso.ancla.recurso);
       if (destino?.tipo !== 'imagen') {
@@ -218,6 +255,13 @@ function validarRecursos(recursos: Recurso[], ctx: z.RefinementCtx) {
           code: 'custom',
           path: ['recursos', indice, 'ancla', 'recurso'],
           message: `El ancla «${recurso.ancla.recurso}» debe ser una imagen de esta nota`,
+        });
+      }
+      if (recurso.lugar && recurso.lugar !== 'columna') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['recursos', indice, 'lugar'],
+          message: 'Una adhesiva anclada a una imagen se queda junto a ella: no sale al margen',
         });
       }
     }
@@ -239,9 +283,71 @@ function validarRecursos(recursos: Recurso[], ctx: z.RefinementCtx) {
           message: problema,
         });
       }
+      if (destino?.tipo === 'adhesiva' && destino.lugar && destino.lugar !== 'columna') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['recursos', indice, 'elementos'],
+          message: `La adhesiva «${elemento}» es parte de la composición «${recurso.id}»: no sale al margen`,
+        });
+      }
       enComposicion.add(elemento);
     });
   });
+}
+
+function validarRotulos(
+  recurso: Extract<Recurso, { tipo: 'dibujo' }>,
+  indice: number,
+  ctx: z.RefinementCtx,
+) {
+  const lugares: readonly number[] = DIBUJOS[recurso.dibujo].rotulos;
+  if (recurso.rotulos.length > lugares.length) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['recursos', indice, 'rotulos'],
+      message: `El dibujo «${recurso.dibujo}» admite hasta ${lugares.length} rótulos`,
+    });
+    return;
+  }
+  recurso.rotulos.forEach((rotulo, lugar) => {
+    const maximo = lugares[lugar]!;
+    if (rotulo.length > maximo) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['recursos', indice, 'rotulos', lugar],
+        message: `En el dibujo «${recurso.dibujo}», el rótulo ${lugar + 1} admite hasta ${maximo} caracteres`,
+      });
+    }
+  });
+}
+
+function validarDestacado(
+  destacado: Extract<Recurso, { tipo: 'destacado' }>,
+  indice: number,
+  ctx: z.RefinementCtx,
+) {
+  const camino = ['recursos', indice, 'rodea'];
+  if (destacado.tratamiento === 'rodeado') {
+    if (!destacado.rodea) {
+      ctx.addIssue({
+        code: 'custom',
+        path: camino,
+        message: 'Un destacado «rodeado» necesita `rodea`: la parte del texto que se encierra',
+      });
+    } else if (!destacado.texto.includes(destacado.rodea)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: camino,
+        message: `«${destacado.rodea}» no aparece en el texto del destacado`,
+      });
+    }
+  } else if (destacado.rodea) {
+    ctx.addIssue({
+      code: 'custom',
+      path: camino,
+      message: '`rodea` solo se usa con el tratamiento «rodeado»',
+    });
+  }
 }
 
 function validarVariante(

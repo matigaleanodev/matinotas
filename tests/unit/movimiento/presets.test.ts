@@ -3,6 +3,11 @@ import { MOVIMIENTOS } from '../../../src/lib/notas/esquema';
 import {
   DESDE_LA_COLA,
   ENTRADA_BASICA,
+  SOLAPE_DIBUJO,
+  TRAZO_OCULTO,
+  disparoDeDibujo,
+  DURACION_MAXIMA_DIBUJO,
+  planificarDibujo,
   planificarSecuencia,
   presetAnotacion,
   CATEGORIAS,
@@ -21,6 +26,7 @@ const PROPIEDADES_PERMITIDAS = new Set([
   'rotation',
   'clipPath',
   '--barrido',
+  '--barrido-tinta',
   'strokeDashoffset',
 ]);
 
@@ -55,6 +61,10 @@ describe('seguridad del movimiento', () => {
     presetDe('asentar'),
     presetDe('marcar'),
     presetDe('marcar', 'recorte'),
+    presetDe('marcar', 'manuscrito'),
+    presetDe('marcar', 'rodeado'),
+    presetDe('subrayar'),
+    { inicio: '', pasos: planificarDibujo(['trazo', 'rotulo', 'relleno']) },
     presetAnotacion('dibujar', 2),
     presetAnotacion('despues', 2),
     ENTRADA_BASICA,
@@ -213,5 +223,105 @@ describe('tokens por categoría', () => {
 
   test('los umbrales de entrada son posiciones de ScrollTrigger', () => {
     for (const umbral of Object.values(UMBRALES)) expect(umbral).toMatch(/^top \d+%$/);
+  });
+});
+
+describe('destacados manuscrito y rodeado', () => {
+  test('la frase manuscrita se escribe y después se trazan las esquinas', () => {
+    const pasos = presetDe('marcar', 'manuscrito')!.pasos;
+    expect(pasos.map((p) => p.objetivo)).toEqual(['[data-marca]', '[data-trazo]']);
+    expect(pasos[0]!.desde.clipPath).toBe('inset(0 100% 0 0)');
+    expect(pasos[1]!.posicion).toBeGreaterThan(0);
+  });
+
+  test('la frase rodeada se apoya y el círculo la encierra después', () => {
+    const pasos = presetDe('marcar', 'rodeado')!.pasos;
+    expect(pasos.map((p) => p.objetivo)).toEqual(['[data-marca]', '[data-trazo]']);
+    expect(pasos[1]!.desde.strokeDashoffset).toBe(TRAZO_OCULTO);
+    expect(pasos[1]!.posicion).toBeGreaterThanOrEqual(pasos[0]!.duracion);
+  });
+});
+
+describe('subrayado de un fragmento del texto', () => {
+  test('el resaltador barre primero y la tinta lo sigue antes de que termine', () => {
+    const preset = presetDe('subrayar')!;
+    expect(preset.inicio).toBe(UMBRALES.subrayado);
+    expect(preset.pasos.map((p) => Object.keys(p.desde))).toEqual([
+      ['--barrido'],
+      ['--barrido-tinta'],
+    ]);
+    const [resaltador, tinta] = preset.pasos;
+    expect(tinta!.posicion).toBeGreaterThan(0);
+    expect(tinta!.posicion).toBeLessThan(resaltador!.duracion);
+  });
+
+  test('nunca oculta el texto', () => {
+    for (const paso of presetDe('subrayar')!.pasos) {
+      expect(paso.objetivo).toBeUndefined();
+      expect(paso.desde).not.toHaveProperty('opacity');
+    }
+  });
+});
+
+describe('planificarDibujo', () => {
+  test('construye las partes en el orden del documento, encadenadas con solape', () => {
+    const plan = planificarDibujo(['trazo', 'trazo', 'rotulo', 'relleno']);
+    expect(plan.map((paso) => paso.parte)).toEqual([0, 1, 2, 3]);
+    expect(plan[0]!.posicion).toBe(0);
+    for (let i = 1; i < plan.length; i++) {
+      const anterior = plan[i - 1]!;
+      expect(plan[i]!.posicion).toBeCloseTo(anterior.posicion! + anterior.duracion * SOLAPE_DIBUJO);
+      expect(plan[i]!.posicion).toBeLessThan(anterior.posicion! + anterior.duracion);
+    }
+  });
+
+  test('cada parte tiene su estado inicial', () => {
+    const [trazo, rotulo, relleno] = planificarDibujo(['trazo', 'rotulo', 'relleno']);
+    expect(trazo!.desde).toEqual({ strokeDashoffset: TRAZO_OCULTO });
+    expect(rotulo!.desde).toHaveProperty('opacity', 0);
+    expect(relleno!.desde).toHaveProperty('scale');
+  });
+
+  test('ignora las partes desconocidas sin perder el índice de las demás', () => {
+    const plan = planificarDibujo(['trazo', 'sombra', 'rotulo']);
+    expect(plan.map((paso) => paso.parte)).toEqual([0, 2]);
+  });
+
+  test('un dibujo con muchas partes se comprime para terminar a tiempo, sin cambiar el orden', () => {
+    const partes = Array.from({ length: 24 }, (_, i) => (i % 3 === 0 ? 'rotulo' : 'trazo'));
+    const plan = planificarDibujo(partes);
+    const fin = Math.max(...plan.map((paso) => paso.posicion! + paso.duracion));
+    expect(fin).toBeLessThanOrEqual(DURACION_MAXIMA_DIBUJO + 0.01);
+    expect(plan.map((paso) => paso.parte)).toEqual(partes.map((_, i) => i));
+    for (let i = 1; i < plan.length; i++) {
+      expect(plan[i]!.posicion).toBeGreaterThan(plan[i - 1]!.posicion!);
+      expect(plan[i]!.posicion).toBeLessThan(plan[i - 1]!.posicion! + plan[i - 1]!.duracion);
+    }
+  });
+
+  test('un dibujo corto conserva sus tiempos', () => {
+    const plan = planificarDibujo(['trazo', 'rotulo']);
+    expect(plan[1]!.posicion).toBeCloseTo(plan[0]!.duracion * SOLAPE_DIBUJO);
+  });
+
+  test('un dibujo sin partes no tiene pasos', () => {
+    expect(planificarDibujo([])).toEqual([]);
+  });
+});
+
+describe('disparoDeDibujo', () => {
+  test('construir se dispara una vez al entrar', () => {
+    expect(disparoDeDibujo('construir')).toEqual({ inicio: UMBRALES.elemento });
+  });
+
+  test('recorrer acompaña el scroll entre dos puntos', () => {
+    const disparo = disparoDeDibujo('recorrer');
+    expect(disparo).toHaveProperty('inicio');
+    expect(disparo).toHaveProperty('fin');
+  });
+
+  test('cubre todos los movimientos de dibujo del esquema y nada más', () => {
+    for (const movimiento of MOVIMIENTOS.dibujo) expect(disparoDeDibujo(movimiento)).toBeDefined();
+    expect(disparoDeDibujo('girar-suave')).toBeUndefined();
   });
 });

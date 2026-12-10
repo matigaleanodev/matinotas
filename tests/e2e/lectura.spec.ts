@@ -1,11 +1,23 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-// El build de verificación (4322) publica las muestras con las mismas rutas que el sitio real.
+// El build de verificación (4322) suma las muestras a las notas reales, con las mismas rutas.
 const VERIFICACION = 'http://127.0.0.1:4322';
-const PUBLICADAS = [
+/** Las notas reales del sitio público, en el orden del listado (fecha y, a igual fecha, id). */
+const REALES = ['disenar-tambien-es-descartar', 'un-lugar-para-mis-ideas', 'una-cancion-por-dia'];
+const MUESTRAS = [
   'muestra-catalogo',
   'muestra-reflexion-breve',
+  'muestra-daywave',
+  'muestra-ideas-a-medias',
+];
+/** Listado del build de verificación: reales y muestras ordenadas juntas. */
+const PUBLICADAS = [
+  'disenar-tambien-es-descartar',
+  'muestra-catalogo',
+  'muestra-reflexion-breve',
+  'un-lugar-para-mis-ideas',
+  'una-cancion-por-dia',
   'muestra-daywave',
   'muestra-ideas-a-medias',
 ];
@@ -52,21 +64,24 @@ test.describe('listado', () => {
     expect(errores).toEqual([]);
   });
 
-  test('sin publicaciones dice que la primera nota está en camino', async ({ page }) => {
+  test('el sitio público lista solo las notas reales, sin muestras', async ({ page }) => {
+    const errores = vigilarErrores(page);
     await page.goto('/notas/');
+    expect(await destinosDeLectura(page)).toEqual(REALES.map((id) => `/notas/${id}/`));
     await expect(
       page.getByRole('heading', { name: 'La primera nota se está escribiendo' }),
-    ).toBeVisible();
-    expect(await destinosDeLectura(page)).toEqual([]);
+    ).toHaveCount(0);
+    await sinSaltosDeEncabezado(page);
+    expect(errores).toEqual([]);
   });
 
-  test('desde la portada se llega a cada publicada', async ({ page }) => {
-    await page.goto(`${VERIFICACION}/`);
+  test('desde la portada se llega a cada nota real', async ({ page }) => {
+    await page.goto('/');
     expect((await destinosDeLectura(page)).sort()).toEqual(
-      PUBLICADAS.map((id) => `/notas/${id}/`).sort(),
+      REALES.map((id) => `/notas/${id}/`).sort(),
     );
-    await page.getByRole('link', { name: 'Daywave, una canción al día' }).click();
-    await expect(page).toHaveURL(/\/notas\/muestra-daywave\/$/);
+    await page.getByRole('link', { name: 'Una canción por día' }).click();
+    await expect(page).toHaveURL(/\/notas\/una-cancion-por-dia\/$/);
   });
 
   test('un clic en el título abre la nota y se puede volver al listado', async ({ page }) => {
@@ -124,7 +139,7 @@ test.describe('lectura', () => {
     await expect(page.getByRole('region', { name: 'Para seguir leyendo' })).toHaveCount(0);
   });
 
-  for (const id of PUBLICADAS) {
+  for (const id of [...REALES, ...MUESTRAS]) {
     test(`«${id}» se lee en cualquier ancho sin desbordar`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const ancho of ANCHOS) {
@@ -136,6 +151,39 @@ test.describe('lectura', () => {
       await expect(page.locator('img:not([alt])')).toHaveCount(0);
     });
   }
+
+  test('las notas reales muestran sus recursos gráficos y sus imágenes cargan', async ({
+    page,
+  }) => {
+    const errores = vigilarErrores(page);
+    const recursos: Record<string, string[]> = {
+      'un-lugar-para-mis-ideas': ['adhesiva'],
+      'una-cancion-por-dia': ['imagen'],
+      'disenar-tambien-es-descartar': ['composicion', 'imagen', 'imagen', 'destacado'],
+    };
+    for (const id of REALES) {
+      const respuesta = await page.goto(`/notas/${id}/`);
+      expect(respuesta?.ok(), id).toBe(true);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('.cuerpo-nota')).not.toContainText('[[recurso');
+      expect(
+        await page
+          .locator('.cuerpo-nota [data-recurso]')
+          .evaluateAll((nodos) => nodos.map((n) => n.getAttribute('data-recurso'))),
+        id,
+      ).toEqual(recursos[id]);
+      const imagenes = page.locator('.cuerpo-nota img');
+      for (let indice = 0; indice < (await imagenes.count()); indice++) {
+        const imagen = imagenes.nth(indice);
+        await imagen.scrollIntoViewIfNeeded();
+        await expect(imagen).not.toHaveAttribute('alt', '');
+        await expect
+          .poll(() => imagen.evaluate((img: HTMLImageElement) => img.naturalWidth), id)
+          .toBeGreaterThan(0);
+      }
+    }
+    expect(errores).toEqual([]);
+  });
 
   test('un borrador no tiene página de lectura', async ({ request }) => {
     for (const id of ['muestra-borrador', 'muestra-pendiente']) {

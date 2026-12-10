@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-// `dist/` (4321) es el sitio público: hoy la colección está vacía. `dist-verificacion/` (4322)
-// tiene las muestras y las vistas previas con contenido provisional.
+// `dist/` (4321) es el sitio público, con las notas reales. `dist-verificacion/` (4322) les suma
+// las muestras y las vistas previas con contenido provisional.
 const VERIFICACION = 'http://127.0.0.1:4322';
 const PREVIA = `${VERIFICACION}/verificacion/portada`;
 const ANCHOS = [320, 390, 640, 768, 900, 1024, 1440];
@@ -40,23 +40,40 @@ const trazoDelTitulo = (page: Page) =>
     .locator('h1 [data-trazo="tinta"]')
     .evaluate((trazo) => Number.parseFloat(getComputedStyle(trazo).strokeDashoffset));
 
-test.describe('portada pública con la colección vacía', () => {
-  test('presenta el cuaderno y su estado vacío, sin publicaciones inventadas', async ({ page }) => {
+test.describe('portada pública', () => {
+  test('presenta el cuaderno con las notas reales, sin muestras ni avisos', async ({ page }) => {
     const errores = vigilarErrores(page);
     const respuesta = await page.goto('/');
     expect(respuesta?.ok()).toBe(true);
     await expect(page).toHaveTitle(/Matinotas/);
     await expect(page.getByRole('heading', { level: 1, name: 'Matinotas' })).toBeVisible();
     await expect(page.getByText('Cuaderno creativo', { exact: true })).toBeVisible();
+    expect(await idsDe(page, 'article[data-nota]')).toEqual(['un-lugar-para-mis-ideas']);
+    expect(await idsDe(page, '[data-recientes] li')).toEqual([
+      'disenar-tambien-es-descartar',
+      'una-cancion-por-dia',
+    ]);
+    await expect(page.getByRole('link', { name: 'Ver todas las notas' })).toHaveAttribute(
+      'href',
+      '/notas/',
+    );
+    await expect(page.getByRole('link', { name: 'Recorrer las notas' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'La primera nota se está escribiendo' }),
+    ).toHaveCount(0);
+    await expect(page.locator('[data-aviso-provisional]')).toHaveCount(0);
+    await expect(page.locator('[data-nota^="muestra-"], [data-nota^="prueba-"]')).toHaveCount(0);
+    expect(errores).toEqual([]);
+  });
+
+  test('sin notas publicadas dice que la primera está en camino', async ({ page }) => {
+    await page.goto(`${PREVIA}/sin-notas/`);
     await expect(
       page.getByRole('heading', { name: 'La primera nota se está escribiendo' }),
     ).toBeVisible();
     await expect(page.locator('article, [data-recientes]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Ver todas las notas' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Recorrer las notas' })).toHaveCount(0);
-    await expect(page.locator('[data-aviso-provisional]')).toHaveCount(0);
-    await expect(page.locator('body')).not.toContainText(/registro|muestra|prueba|provisional/i);
-    expect(errores).toEqual([]);
   });
 
   test('la navegación tiene dos destinos válidos y marca el actual', async ({ page }) => {
@@ -167,9 +184,14 @@ test.describe('portada con publicaciones (vista previa)', () => {
   test('la portada real lee la colección y deja afuera los borradores', async ({ page }) => {
     const errores = vigilarErrores(page);
     await page.goto(`${VERIFICACION}/`);
-    await expect(page.locator('article[data-nota="muestra-daywave"]')).toHaveAttribute(
+    // Las destacadas más nuevas primero: la nota real (10/12) y después la muestra (9/12).
+    await expect(page.locator('article[data-nota="un-lugar-para-mis-ideas"]')).toHaveAttribute(
       'data-tratamiento',
       'recorte',
+    );
+    await expect(page.locator('article[data-nota="muestra-daywave"]')).toHaveAttribute(
+      'data-tratamiento',
+      'liviana',
     );
     await expect(page.locator('[data-nota*="borrador"], [data-nota*="pendiente"]')).toHaveCount(0);
     expect(errores).toEqual([]);

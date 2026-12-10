@@ -1,0 +1,40 @@
+---
+// Botones «Repetir movimiento» del laboratorio. Vive en un componente (no en la página) para que
+// su script solo se compile cuando la página se renderiza: así nunca llega a `dist/`.
+---
+
+<script>
+  import { iniciarMovimiento } from '../../scripts/movimiento';
+
+  /**
+   * Cada sección arranca por separado, así «Repetir movimiento» revierte solo lo suyo.
+   * Los botones se agregan acá: sin JavaScript el laboratorio es una página estática.
+   */
+  const activas = new Map<HTMLElement, Promise<() => void>>();
+
+  function arrancar(seccion: HTMLElement) {
+    activas.set(seccion, iniciarMovimiento(seccion));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-seccion]').forEach((seccion) => {
+    seccion.dataset.repeticiones = '0';
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.textContent = 'Repetir movimiento';
+    boton.dataset.repetir = seccion.dataset.seccion;
+    boton.className =
+      'mt-2 rounded border border-current px-3 py-1 font-functional text-sm text-wine hover:bg-wine hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2';
+    seccion.querySelector('h2')?.after(boton);
+    boton.addEventListener('click', async () => {
+      boton.disabled = true;
+      const revertir = await activas.get(seccion);
+      revertir?.();
+      seccion.scrollIntoView({ block: 'start' });
+      seccion.dataset.repeticiones = String(Number(seccion.dataset.repeticiones) + 1);
+      arrancar(seccion);
+      await activas.get(seccion)?.catch(() => {});
+      boton.disabled = false;
+    });
+    arrancar(seccion);
+  });
+</script>

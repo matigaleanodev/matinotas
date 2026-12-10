@@ -1,20 +1,53 @@
 ---
 /**
  * Subrayado irregular bicolor de la identidad: un trazo ancho de resaltador y uno fino de
- * tinta. Decorativo; ocupa el ancho de su contenedor y se revela con `data-trazo`.
+ * tinta. Decorativo (`aria-hidden`): el HTML ya muestra los dos trazos completos y el
+ * movimiento los dibuja de izquierda a derecha con `stroke-dashoffset` (`pathLength="1"`,
+ * así el recorrido no depende del largo real de cada trazo ni del ancho que ocupe).
+ *
+ * - `destacado`: el subrayado de un resaltado de texto (la forma por omisión).
+ * - `titulo`: el del título «Matinotas»; el resaltador sale por la izquierda de la tinta y
+ *   los dos trazos no terminan juntos, como una marca hecha a mano en dos pasadas.
+ *
+ * Ocupa el ancho de su contenedor: quien lo usa lo coloca (debajo del texto, `position`).
  */
+interface Props {
+  variante?: 'destacado' | 'titulo';
+  /**
+   * Solo para usos sueltos (el título de la portada): el subrayado se dibuja solo al entrar en
+   * la ventana. Dentro de un destacado lo dirige el preset `marcar` del propio destacado.
+   */
+  movimiento?: 'trazar';
+}
+
+const { variante = 'destacado', movimiento } = Astro.props;
+const formas = {
+  destacado: {
+    caja: '0 0 300 18',
+    resaltador: 'M3 11 C60 4 120 14 180 8 S270 6 297 10',
+    tinta: 'M6 14 C70 9 130 16 200 12 S260 11 294 13',
+  },
+  titulo: {
+    caja: '0 0 600 24',
+    resaltador: 'M2 15 C90 9 170 17 280 11 S470 8 596 12',
+    tinta: 'M60 18 C150 13 250 19 360 15 S500 14 560 16',
+  },
+} as const;
+const forma = formas[variante];
 ---
 
 <svg
   class="subrayado"
-  data-trazo
-  viewBox="0 0 300 18"
+  data-variante={variante}
+  data-recurso={movimiento ? 'subrayado' : undefined}
+  data-movimiento={movimiento}
+  viewBox={forma.caja}
   preserveAspectRatio="none"
   aria-hidden="true"
   focusable="false"
 >
-  <path class="resaltador" d="M3 11 C60 4 120 14 180 8 S270 6 297 10"></path>
-  <path class="tinta" d="M6 14 C70 9 130 16 200 12 S260 11 294 13"></path>
+  <path class="resaltador" data-trazo="resaltador" pathLength="1" d={forma.resaltador}></path>
+  <path class="tinta" data-trazo="tinta" pathLength="1" d={forma.tinta}></path>
 </svg>
 
 <style>
@@ -27,15 +60,27 @@
     fill: none;
     stroke-linecap: round;
   }
+  /* Sin `vector-effect`: el grosor depende del alto fijo del cuadro, no del ancho del texto. */
   path {
-    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
   }
   .resaltador {
     stroke: var(--matinotas-highlight);
-    stroke-width: 7;
+    stroke-width: 8;
   }
   .tinta {
     stroke: var(--matinotas-wine);
-    stroke-width: 2;
+    stroke-width: 2.4;
+  }
+  [data-variante='titulo'] {
+    height: 1.1rem;
+    margin-top: 0;
+  }
+  [data-variante='titulo'] .resaltador {
+    stroke-width: 11;
+  }
+  [data-variante='titulo'] .tinta {
+    stroke-width: 3;
   }
 </style>

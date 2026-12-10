@@ -4,11 +4,25 @@ import { defineConfig } from 'astro/config';
 // El build de verificación incluye la vista técnica y las muestras sin tocar `dist/`.
 const verificacion = process.env.MATINOTAS_VERIFICACION === '1';
 
+// Astro empaqueta los scripts de toda página, aunque no genere rutas. El script del laboratorio
+// se vacía fuera del build de verificación para que no quede ni un archivo suyo en `dist/`.
+const sinLaboratorio = {
+  name: 'matinotas:sin-laboratorio',
+  apply: 'build',
+  enforce: 'pre',
+  transform(_codigo, id) {
+    if (!verificacion && id.includes('ControlesLaboratorio.astro') && id.includes('type=script')) {
+      return { code: 'export {};', map: null };
+    }
+    return null;
+  },
+};
+
 export default defineConfig({
   output: 'static',
   outDir: process.env.MATINOTAS_OUT_DIR ?? (verificacion ? './dist-verificacion' : './dist'),
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), sinLaboratorio],
     build: {
       rolldownOptions: { output: { comments: { legal: true } } },
     },

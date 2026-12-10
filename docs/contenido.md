@@ -119,6 +119,8 @@ Cada variante exige una combinación: `captura-con-adhesiva` es una imagen más 
 
 El movimiento acompaña la lectura: ocurre una vez, no cambia el tamaño ni el lugar de nada y con `prefers-reduced-motion: reduce` no se ejecuta. Sin JavaScript, todo el contenido se ve igual.
 
+Los subrayados, flechas y comentarios sueltos (`Subrayado`, `Flecha`, `Comentario`) no son recursos del contenido: son primitivas de los componentes del sitio y se ven en el laboratorio `/verificacion/laboratorio/` (solo en `npm run dev` y `npm run build:verificacion`). Las notas siguen usando únicamente los recursos descritos arriba.
+
 ## Etiquetas y relaciones
 
 - Las etiquetas se registran en `src/content/etiquetas.json` (`"id": { "nombre": "Nombre visible" }`). Usá ids sin acentos y un nombre visible único. En la nota: `etiquetas: [diseno, ia]`.

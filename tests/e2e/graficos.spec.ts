@@ -25,7 +25,7 @@ test.describe('catálogo de recursos gráficos', () => {
     const errores = vigilarErrores(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(RUTA);
-    for (const tipo of ['imagen', 'adhesiva', 'destacado', 'composicion']) {
+    for (const tipo of ['imagen', 'adhesiva', 'destacado', 'composicion', 'dibujo']) {
       expect(await page.locator(`[data-recurso="${tipo}"]`).count(), tipo).toBeGreaterThan(0);
     }
     expect(await page.locator('[data-movimiento="girar-suave"]').count()).toBeGreaterThan(0);
@@ -317,5 +317,101 @@ test.describe('movimiento', () => {
     page.on('request', (peticion) => peticiones.push(peticion.url()));
     await page.goto('/verificacion/');
     expect(peticiones.filter((url) => /gsap/i.test(url))).toHaveLength(0);
+  });
+});
+
+test.describe('dibujos, subrayados y márgenes', () => {
+  test('cada dibujo es una imagen con su descripción y sus rótulos visibles', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(RUTA);
+    const dibujos = page.locator('[data-recurso="dibujo"]');
+    expect(await dibujos.count()).toBe(4);
+    for (const dibujo of await dibujos.all()) {
+      const lamina = dibujo.getByRole('img');
+      await expect(lamina).toHaveAccessibleName(/Dibujo de muestra/);
+      await expect(dibujo.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+    }
+    await expect(page.getByRole('img', { name: /disco con el número 001/ })).toBeVisible();
+    await expect(page.locator('[data-dibujo="disco"] text').first()).toHaveText('001');
+  });
+
+  test('con movimiento reducido los dibujos y subrayados se ven completos', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(RUTA);
+    await page.mouse.wheel(0, 6000);
+    const ocultos = await page.locator('[data-paso], [data-trazo]').evaluateAll((trazos) =>
+      trazos.filter((el) => {
+        const estilo = getComputedStyle(el);
+        return Number(estilo.opacity) < 1 || Number.parseFloat(estilo.strokeDashoffset) > 0;
+      }),
+    );
+    expect(ocultos).toHaveLength(0);
+    const marcas = page.locator('mark[data-subrayado]');
+    expect(await marcas.count()).toBe(2);
+    for (const marca of await marcas.all()) {
+      expect(await marca.evaluate((el) => getComputedStyle(el).getPropertyValue('--barrido'))).toBe(
+        '100%',
+      );
+    }
+  });
+
+  test('sin JavaScript los dibujos, subrayados y destacados nuevos se ven', async ({ browser }) => {
+    const contexto = await browser.newContext({ javaScriptEnabled: false });
+    const page = await contexto.newPage();
+    await page.goto(`http://127.0.0.1:4322${RUTA}`);
+    for (const selector of [
+      '[data-recurso="dibujo"]',
+      'mark[data-subrayado]',
+      '[data-tratamiento="manuscrito"]',
+      '[data-tratamiento="rodeado"]',
+      '.adhesiva[data-lugar]',
+    ]) {
+      for (const elemento of await page.locator(selector).all()) {
+        await expect(elemento, selector).toBeVisible();
+      }
+    }
+    await expect(page.locator('[data-tratamiento="rodeado"] .rodeado')).toHaveText('001');
+    await contexto.close();
+  });
+
+  test('con movimiento un dibujo «construir» termina completo', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(RUTA);
+    await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'activo');
+    const disco = page.locator('[data-dibujo="disco"]');
+    await disco.scrollIntoViewIfNeeded();
+    await expect(disco).toHaveAttribute('data-movimiento-estado', 'completo', { timeout: 8000 });
+    // GSAP puede dejar `transform-origin` en un SVG: se mira cómo quedó cada parte, no su estilo.
+    const pendientes = await disco.locator('[data-paso]').evaluateAll(
+      (partes) =>
+        partes.filter((el) => {
+          const estilo = getComputedStyle(el);
+          const oculto = Number(estilo.strokeDashoffset.replace('px', '')) > 0.001;
+          return (
+            estilo.opacity !== '1' ||
+            oculto ||
+            (estilo.transform !== 'none' && estilo.transform !== 'matrix(1, 0, 0, 1, 0, 0)')
+          );
+        }).length,
+    );
+    expect(pendientes).toBe(0);
+  });
+
+  test('las adhesivas al margen salen de la columna solo en escritorio ancho', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const derecha = page.locator('.adhesiva[data-lugar="margen-derecho"]');
+    const parrafo = page.locator('.cuerpo-nota > p', { hasText: 'sale al margen derecho' });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(RUTA);
+    const columna = (await parrafo.boundingBox())!;
+    expect((await derecha.boundingBox())!.x).toBeGreaterThan(columna.x + columna.width);
+    expect(await desborda(page)).toBe(false);
+
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto(RUTA);
+    const angosta = (await parrafo.boundingBox())!;
+    const caja = (await derecha.boundingBox())!;
+    expect(caja.x + caja.width).toBeLessThanOrEqual(angosta.x + angosta.width + 1);
   });
 });

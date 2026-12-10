@@ -98,6 +98,53 @@ recursos:
     texto: Otra frase, ahora sobre un recorte de papel.
     tratamiento: recorte
     movimiento: marcar
+  - id: frase-a-mano
+    tipo: destacado
+    texto: Una frase escrita a mano, fuera del renglón.
+    tratamiento: manuscrito
+    movimiento: marcar
+  - id: frase-rodeada
+    tipo: destacado
+    texto: La 001.
+    tratamiento: rodeado
+    rodea: '001'
+    movimiento: marcar
+  - id: adhesiva-margen-derecho
+    tipo: adhesiva
+    texto: al margen, junto al párrafo
+    color: salvia
+    inclinacion: izquierda
+    lugar: margen-derecho
+    movimiento: asentar
+  - id: adhesiva-margen-izquierdo
+    tipo: adhesiva
+    texto: del otro lado
+    color: rosa
+    inclinacion: derecha
+    lugar: margen-izquierdo
+  - id: dibujo-disco
+    tipo: dibujo
+    dibujo: disco
+    descripcion: Dibujo de muestra de un disco con el número 001 y tres flechas rotuladas.
+    rotulos: ['001', 'un rótulo', 'otro rótulo', 'el último rótulo']
+    pie: Un dibujo del catálogo con pie (muestra).
+    movimiento: construir
+  - id: dibujo-caminata
+    tipo: dibujo
+    dibujo: caminata
+    descripcion: Dibujo de muestra de una caminata con una pausa en una esquina.
+    rotulos: ['salida', 'la pausa', 'vuelta']
+    movimiento: recorrer
+  - id: dibujo-subrayado
+    tipo: dibujo
+    dibujo: subrayado-bicolor
+    descripcion: Dibujo de muestra del subrayado bicolor, sin rótulos.
+  - id: dibujo-descartes
+    tipo: dibujo
+    dibujo: descartes
+    descripcion: Dibujo de muestra de tres hojas tachadas.
+    rotulos: ['a', 'b', 'c', 'una guía']
+    movimiento: construir
   - id: captura-pareja-a
     tipo: imagen
     imagen: ./captura-hoy.png
@@ -168,6 +215,32 @@ Después una fotografía con un comentario arriba y otro abajo.
 [[recurso:marcado]]
 
 [[recurso:recortado]]
+
+[[recurso:frase-a-mano]]
+
+Un párrafo con ==un fragmento subrayado== y otro ==que sigue en el renglón de abajo cuando la columna es angosta==.
+
+[[recurso:frase-rodeada]]
+
+## Al margen
+
+[[recurso:adhesiva-margen-derecho]]
+
+En escritorio ancho la adhesiva sale al margen derecho, junto a este párrafo. En pantallas más angostas queda en la columna, alineada a la derecha.
+
+[[recurso:adhesiva-margen-izquierdo]]
+
+Y esta otra sale por la izquierda, sin movimiento declarado.
+
+## Dibujos
+
+[[recurso:dibujo-disco]]
+
+[[recurso:dibujo-caminata]]
+
+[[recurso:dibujo-subrayado]]
+
+[[recurso:dibujo-descartes]]
 
 ## Composiciones
 

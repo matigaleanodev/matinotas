@@ -66,6 +66,22 @@ export function destacado(
   return { id, tipo: 'destacado', texto, tratamiento: 'marcador', ...datos };
 }
 
+export function dibujo(
+  id: string,
+  nombre: De<'dibujo'>['dibujo'],
+  rotulos: string[],
+  datos: Partial<De<'dibujo'>> = {},
+): De<'dibujo'> {
+  return {
+    id,
+    tipo: 'dibujo',
+    dibujo: nombre,
+    descripcion: `Dibujo de muestra «${nombre}» con los rótulos ${rotulos.join(', ')}`,
+    rotulos,
+    ...datos,
+  };
+}
+
 /** Una composición y el mapa de recursos que necesita para resolver sus elementos. */
 export function componer(
   recurso: De<'composicion'>,

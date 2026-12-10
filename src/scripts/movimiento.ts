@@ -135,13 +135,19 @@ function limpiarEstados(raiz: ParentNode) {
   }
 }
 
+/** Quita la ocultación previa (ver `.espera-movimiento` en global.css). */
+const mostrar = () => document.documentElement.classList.remove('espera-movimiento');
+
 export async function iniciarMovimiento(raiz: ParentNode = document): Promise<() => void> {
   if (!raiz.querySelector('[data-movimiento]')) return () => {};
   // GSAP solo se descarga en páginas con movimiento declarado.
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([
     import('gsap'),
     import('gsap/ScrollTrigger'),
-  ]);
+  ]).catch((error: unknown) => {
+    mostrar();
+    throw error;
+  });
   gsap.registerPlugin(ScrollTrigger);
   const mm = gsap.matchMedia();
   mm.add(
@@ -150,6 +156,8 @@ export async function iniciarMovimiento(raiz: ParentNode = document): Promise<()
       reducir: '(prefers-reduced-motion: reduce)',
     },
     (contexto) => {
+      // Se muestra y se fija el estado inicial en la misma tarea, antes del siguiente pintado.
+      mostrar();
       if (!contexto.conditions?.animar) {
         document.documentElement.dataset.movimiento = 'reducido';
         return () => limpiarEstados(raiz);

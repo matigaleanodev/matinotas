@@ -48,3 +48,10 @@
   --font-hand: 'Caveat', 'Segoe Print', cursive;
   --font-functional: Arial, sans-serif;
 }
+
+/* Evita el destello antes de que GSAP fije el estado inicial. La clase la pone un script en
+   el <head> solo con movimiento permitido y la quita el script de movimiento (o un plazo). */
+.espera-movimiento
+  :is([data-recurso][data-movimiento], li[data-movimiento], [data-con-movimiento]) {
+  opacity: 0;
+}

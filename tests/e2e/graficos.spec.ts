@@ -92,6 +92,51 @@ test.describe('catálogo de recursos gráficos', () => {
     expect(await desborda(page)).toBe(false);
   });
 
+  test('la flecha de un comentario apilado baja del punto a su comentario', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(RUTA);
+    const flechas = page.locator('.caja-flecha.ancha[data-apilada]');
+    expect(await flechas.count()).toBeGreaterThan(0);
+    for (const flecha of await flechas.all()) {
+      await flecha.scrollIntoViewIfNeeded();
+      const indice = await flecha.getAttribute('data-anotacion');
+      const figura = flecha.locator('xpath=ancestor::figure[1]');
+      const marca = (await figura.locator(`.marca[data-anotacion="${indice}"]`).boundingBox())!;
+      const texto = (await figura.locator(`li[data-anotacion="${indice}"]`).boundingBox())!;
+      const caja = (await flecha.boundingBox())!;
+      // La punta nace en el punto y la cola llega a la altura de la primera línea del texto.
+      expect(Math.abs(caja.y - (marca.y + marca.height / 2))).toBeLessThanOrEqual(2);
+      expect(caja.y + caja.height).toBeGreaterThanOrEqual(texto.y);
+      expect(caja.y + caja.height).toBeLessThanOrEqual(texto.y + texto.height);
+      // La cola termina antes del texto y no pisa su numeración.
+      expect(caja.x + caja.width).toBeLessThanOrEqual(texto.x);
+    }
+  });
+
+  test('con una tipografía de reemplazo más ancha los comentarios laterales no se superponen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route(/\.(ttf|woff2?)(\?|$)/, (ruta) => ruta.abort());
+    await page.goto(RUTA);
+    await page.addStyleTag({
+      content: '.anotaciones li { font-family: "DejaVu Sans", sans-serif !important; }',
+    });
+    for (const lado of ['derecha', 'izquierda']) {
+      const cajas = await page
+        .locator(`figure[data-recurso="imagen"]:not([data-compacta]) li[data-lado="${lado}"]`)
+        .evaluateAll((lis) =>
+          lis.map((li) => li.getBoundingClientRect()).map((r) => [r.top, r.bottom]),
+        );
+      cajas.sort((a, b) => a[0]! - b[0]!);
+      for (let i = 1; i < cajas.length; i++) {
+        expect(cajas[i]![0]).toBeGreaterThanOrEqual(cajas[i - 1]![1]! - 1);
+      }
+    }
+  });
+
   for (const ancho of [320, 390, 768, 1024, 1440]) {
     test(`no desborda horizontalmente a ${ancho}px`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: 900 });
@@ -203,6 +248,31 @@ test.describe('movimiento', () => {
         expect(await elemento.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
       }
     }
+  });
+
+  test('mientras GSAP carga los recursos animados no se ven enteros y después sí', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.route(/_astro\/.*\.js/, async (ruta) => {
+      await new Promise((resolver) => setTimeout(resolver, 1200));
+      await ruta.continue();
+    });
+    await page.goto(RUTA, { waitUntil: 'commit' });
+    const adhesiva = page.locator('[data-recurso="adhesiva"][data-movimiento]').first();
+    await adhesiva.waitFor({ state: 'attached' });
+    await expect(page.locator('html')).toHaveClass(/espera-movimiento/);
+    expect(await adhesiva.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
+    await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'activo');
+    await expect(page.locator('html')).not.toHaveClass(/espera-movimiento/);
+    await adhesiva.scrollIntoViewIfNeeded();
+    await expect.poll(() => adhesiva.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  });
+
+  test('con movimiento reducido no se oculta nada mientras carga la página', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(RUTA);
+    await expect(page.locator('html')).not.toHaveClass(/espera-movimiento/);
   });
 
   test('con 4 anotaciones laterales ningún comentario pisa el pie ni el texto siguiente', async ({

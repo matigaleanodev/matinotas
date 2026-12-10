@@ -1,0 +1,93 @@
+---
+import Flecha from './Flecha.astro';
+
+/**
+ * Comentario manuscrito suelto: una frase escrita a mano en el margen de una composición,
+ * junto a una imagen, sobre un recorte o como comentario editorial independiente. Las
+ * anotaciones de una imagen tienen su propio marcado dentro de `Imagen.astro` (necesitan su
+ * punto de interés); este componente es para todo lo demás, también fuera de las notas.
+ *
+ * El texto es texto: conserva su significado aunque la flecha no se muestre. La flecha es
+ * decorativa (`aria-hidden`) y solo se dibuja desde 40 rem de ancho, cuando hay lugar.
+ */
+interface Props {
+  texto: string;
+  /** `manuscrita`: tinta bordó. `marcador`: sobre un trazo de resaltador. */
+  variante?: 'manuscrita' | 'marcador';
+  /** Flecha opcional; apunta hacia donde se indique (`direccion`). */
+  flecha?: { tipo?: 'curva' | 'recta'; direccion: 'izquierda' | 'derecha' | 'arriba' | 'abajo' };
+  /** Solo para usos sueltos: el comentario «se escribe» al entrar en la ventana. */
+  movimiento?: 'escribir';
+}
+
+const { texto, variante = 'manuscrita', flecha, movimiento } = Astro.props;
+---
+
+<p
+  class="comentario"
+  data-componente="comentario"
+  data-variante={variante}
+  data-flecha={flecha?.direccion}
+  data-recurso={movimiento ? 'comentario' : undefined}
+  data-movimiento={movimiento}
+>
+  <span class="texto">{texto}</span>
+  {flecha && (
+    <span class="guia">
+      <Flecha tipo={flecha.tipo ?? 'curva'} direccion={flecha.direccion} />
+    </span>
+  )}
+</p>
+
+<style>
+  .comentario {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: min(20rem, 100%);
+    margin: 0;
+    color: var(--tinta-manuscrita);
+    font-family: var(--font-hand);
+    font-size: 1.4rem;
+    line-height: 1.15;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  [data-variante='marcador'] .texto {
+    padding-inline: 0.2em;
+    background: linear-gradient(transparent 50%, var(--matinotas-highlight-suave) 50%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    color: var(--matinotas-ink);
+  }
+  .guia {
+    display: none;
+    flex: none;
+    width: 3.5rem;
+    height: 2.5rem;
+  }
+  [data-flecha='izquierda'] {
+    flex-direction: row;
+  }
+  [data-flecha='izquierda'] .guia {
+    order: -1;
+  }
+  [data-flecha='arriba'],
+  [data-flecha='abajo'] {
+    flex-direction: column;
+  }
+  [data-flecha='arriba'] .guia {
+    order: -1;
+    width: 2.5rem;
+    height: 3.5rem;
+  }
+  [data-flecha='abajo'] .guia {
+    width: 2.5rem;
+    height: 3.5rem;
+  }
+  @media (min-width: 40rem) {
+    .guia {
+      display: block;
+    }
+  }
+</style>

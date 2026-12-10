@@ -1,21 +1,50 @@
 /**
- * Presets de movimiento. Son datos puros: el contenido elige una variante semántica
- * (`movimiento`) y aquí se traduce a pasos; `src/scripts/movimiento.ts` los ejecuta con GSAP.
- * Solo se animan `transform`, `opacity` y revelados por `clip-path`, de modo que el diseño
- * no cambia de tamaño ni de posición. La única excepción es el barrido del marcador
+ * Lenguaje de movimiento. Los tokens y los presets son datos puros: el contenido elige una
+ * variante semántica (`movimiento`) y aquí se traduce a pasos; `src/scripts/movimiento.ts`
+ * los ejecuta con GSAP y ScrollTrigger. Solo se animan `transform`, `opacity`, revelados por
+ * `clip-path` y el recorrido de trazos SVG (`stroke-dashoffset`), de modo que el diseño no
+ * cambia de tamaño ni de posición. La única excepción es el barrido del marcador
  * (`--barrido`, el tamaño del fondo): solo repinta, no altera el diseño.
+ *
+ * Las duraciones no son iguales a propósito: un papel que se apoya, un trazo que se dibuja y
+ * un comentario que se escribe tienen ritmos distintos (ver `CATEGORIAS`).
  */
 
+/** Duraciones base, en segundos. */
 export const TIEMPOS = { instante: 0.25, breve: 0.45, medio: 0.8, largo: 1.1 } as const;
+
 export const CURVAS = {
   salida: 'power2.out',
   asentar: 'power3.out',
   trazo: 'power1.inOut',
 } as const;
+
+/**
+ * Tipos de movimiento y el ritmo de cada uno. Una microinteracción responde (se resuelve con
+ * CSS, no con GSAP); una entrada es breve; una animación editorial acompaña un gesto del
+ * autor; un trazo se dibuja; una secuencia reparte las entradas de una composición.
+ */
+export const CATEGORIAS = {
+  microinteraccion: { duracion: 0.2, curva: 'ease-out' },
+  entrada: { duracion: TIEMPOS.breve, curva: CURVAS.salida },
+  editorial: { duracion: TIEMPOS.medio, curva: CURVAS.salida },
+  asentar: { duracion: TIEMPOS.breve + 0.2, curva: CURVAS.asentar },
+  trazo: { duracion: TIEMPOS.medio, curva: CURVAS.trazo },
+  secuencia: { intervalo: 0.25 },
+} as const;
+
+/** Desplazamientos en px y giros en grados; pocos y chicos, para que el papel no «vuele». */
+export const DESPLAZAMIENTOS = { discreto: 6, entrada: 12, papel: 18, caida: 12 } as const;
+export const GIROS = { leve: 1.4, asentar: 2 } as const;
+
 /** Punto de la ventana donde un elemento empieza a animarse (ScrollTrigger `start`). */
-export const INICIO = 'top 85%';
-const INICIO_ANOTACION = 'top 70%';
-const INTERVALO_SECUENCIA = 0.25;
+export const UMBRALES = {
+  elemento: 'top 85%',
+  anotacion: 'top 70%',
+  composicion: 'top 80%',
+} as const;
+export const INICIO = UMBRALES.elemento;
+
 const REVELADO_DESDE_LA_IZQUIERDA = 'inset(0 100% 0 0)';
 
 /** Valor de `clipPath` que el script resuelve según el lado de la cola de cada flecha. */
@@ -55,81 +84,128 @@ export interface Preset {
   pasos: Paso[];
 }
 
+/** Movimientos que los componentes sueltos (fuera del contenido) pueden pedir. */
+export const MOVIMIENTOS_DE_COMPONENTE = ['trazar', 'escribir'] as const;
+export type MovimientoDeComponente = (typeof MOVIMIENTOS_DE_COMPONENTE)[number];
+
 export function presetDe(movimiento: string, tratamiento?: string): Preset | undefined {
   switch (movimiento) {
     case 'girar-suave':
       return {
-        inicio: INICIO,
+        inicio: UMBRALES.elemento,
         pasos: [
           {
-            desde: { opacity: 0, y: 18, rotation: 1.4 },
-            duracion: TIEMPOS.medio,
-            curva: CURVAS.salida,
+            desde: { opacity: 0, y: DESPLAZAMIENTOS.papel, rotation: GIROS.leve },
+            duracion: CATEGORIAS.editorial.duracion,
+            curva: CATEGORIAS.editorial.curva,
           },
         ],
       };
     case 'asentar':
       return {
-        inicio: INICIO,
+        inicio: UMBRALES.elemento,
         pasos: [
           {
-            desde: { opacity: 0, y: -12, scale: 1.05, rotation: -2 },
-            duracion: TIEMPOS.breve + 0.2,
-            curva: CURVAS.asentar,
+            desde: {
+              opacity: 0,
+              y: -DESPLAZAMIENTOS.caida,
+              scale: 1.05,
+              rotation: -GIROS.asentar,
+            },
+            duracion: CATEGORIAS.asentar.duracion,
+            curva: CATEGORIAS.asentar.curva,
           },
         ],
       };
     case 'marcar':
       return tratamiento === 'recorte'
         ? {
-            inicio: INICIO,
+            inicio: UMBRALES.elemento,
             pasos: [
               {
                 desde: { clipPath: REVELADO_DESDE_LA_IZQUIERDA },
-                duracion: TIEMPOS.medio,
-                curva: CURVAS.trazo,
+                duracion: CATEGORIAS.trazo.duracion,
+                curva: CATEGORIAS.trazo.curva,
               },
             ],
           }
         : {
-            inicio: INICIO,
+            inicio: UMBRALES.elemento,
             pasos: [
               {
                 objetivo: '[data-marca]',
                 desde: { '--barrido': '0%' },
-                duracion: TIEMPOS.medio,
-                curva: CURVAS.trazo,
+                duracion: CATEGORIAS.trazo.duracion,
+                curva: CATEGORIAS.trazo.curva,
               },
-              {
-                objetivo: '[data-trazo]',
-                desde: { clipPath: REVELADO_DESDE_LA_IZQUIERDA },
-                duracion: TIEMPOS.breve,
-                curva: CURVAS.trazo,
-                posicion: TIEMPOS.medio - 0.2,
-              },
+              // El resaltador y la tinta se dibujan en dos pasadas, la segunda un poco después.
+              ...trazosDelSubrayado(CATEGORIAS.trazo.duracion - 0.3),
             ],
           };
+    // Componentes sueltos: el subrayado que se dibuja y el comentario que se escribe.
+    case 'trazar':
+      return { inicio: UMBRALES.elemento, pasos: trazosDelSubrayado(0) };
+    case 'escribir':
+      return {
+        inicio: UMBRALES.elemento,
+        pasos: [
+          {
+            desde: { opacity: 0, y: DESPLAZAMIENTOS.discreto, rotation: -0.6 },
+            duracion: CATEGORIAS.entrada.duracion,
+            curva: CATEGORIAS.entrada.curva,
+          },
+        ],
+      };
     default:
       return undefined;
   }
 }
 
+/** Los dos trazos del subrayado, de izquierda a derecha, cada uno con su propio ritmo. */
+function trazosDelSubrayado(desde: number): Paso[] {
+  return [
+    {
+      objetivo: '[data-trazo="resaltador"]',
+      desde: { strokeDashoffset: 1 },
+      duracion: TIEMPOS.breve + 0.15,
+      curva: CURVAS.trazo,
+      posicion: desde,
+    },
+    {
+      objetivo: '[data-trazo="tinta"]',
+      desde: { strokeDashoffset: 1 },
+      duracion: TIEMPOS.breve,
+      curva: CURVAS.trazo,
+      posicion: desde + 0.18,
+    },
+  ];
+}
+
 /** Entrada discreta para los elementos de una secuencia que no declaran su propio movimiento. */
 export const ENTRADA_BASICA: Preset = {
-  inicio: INICIO,
-  pasos: [{ desde: { opacity: 0, y: 12 }, duracion: TIEMPOS.breve, curva: CURVAS.salida }],
+  inicio: UMBRALES.elemento,
+  pasos: [
+    {
+      desde: { opacity: 0, y: DESPLAZAMIENTOS.entrada },
+      duracion: CATEGORIAS.entrada.duracion,
+      curva: CATEGORIAS.entrada.curva,
+    },
+  ],
 };
 
 /**
  * Partes de una anotación (`data-anotacion` + `data-parte`): marca, flecha (hay una variante
  * por ancho de pantalla y CSS oculta una) y texto. La flecha se revela desde su cola hacia la
  * punta con un recorte; no usa trazos SVG con guiones.
+ *
+ * El caso coordinado de una captura comentada: aparece la marca, se dibuja la flecha desde
+ * el comentario hacia el punto y recién al llegar se escribe el texto.
  */
 export function presetAnotacion(movimiento: string, indice: number): Preset | undefined {
   const parte = (nombre: string) => `[data-anotacion="${indice}"][data-parte="${nombre}"]`;
   if (movimiento === 'dibujar') {
     return {
-      inicio: INICIO_ANOTACION,
+      inicio: UMBRALES.anotacion,
       pasos: [
         {
           objetivo: parte('marca'),
@@ -141,15 +217,15 @@ export function presetAnotacion(movimiento: string, indice: number): Preset | un
         {
           objetivo: parte('flecha'),
           desde: { clipPath: DESDE_LA_COLA, opacity: 0 },
-          duracion: TIEMPOS.medio,
-          curva: CURVAS.trazo,
+          duracion: CATEGORIAS.trazo.duracion,
+          curva: CATEGORIAS.trazo.curva,
           posicion: 0.5,
         },
         {
           objetivo: parte('texto'),
-          desde: { opacity: 0, y: 6 },
-          duracion: TIEMPOS.breve,
-          curva: CURVAS.salida,
+          desde: { opacity: 0, y: DESPLAZAMIENTOS.discreto },
+          duracion: CATEGORIAS.entrada.duracion,
+          curva: CATEGORIAS.entrada.curva,
           posicion: 1.05,
         },
       ],
@@ -157,13 +233,13 @@ export function presetAnotacion(movimiento: string, indice: number): Preset | un
   }
   if (movimiento === 'despues') {
     return {
-      inicio: INICIO_ANOTACION,
+      inicio: UMBRALES.anotacion,
       pasos: [
         {
           objetivo: `[data-anotacion="${indice}"]`,
           desde: { opacity: 0 },
-          duracion: TIEMPOS.medio,
-          curva: CURVAS.salida,
+          duracion: CATEGORIAS.editorial.duracion,
+          curva: CATEGORIAS.editorial.curva,
           posicion: 0.6,
         },
       ],
@@ -194,7 +270,37 @@ export function planificarSecuencia(elementos: readonly ElementoDeSecuencia[]): 
     return preset.pasos.map((paso) => ({
       ...paso,
       elemento: indice,
-      posicion: indice * INTERVALO_SECUENCIA + (paso.posicion ?? 0),
+      posicion: indice * CATEGORIAS.secuencia.intervalo + (paso.posicion ?? 0),
     }));
   });
+}
+
+/**
+ * Movimiento ligado al scroll: solo para demostraciones y recursos que lo piden de forma
+ * explícita con `data-scrub`. Nunca fija secciones ni altera la velocidad del desplazamiento.
+ * - `trazo`: el recorrido de los trazos avanza con el scroll.
+ * - `capas`: cada elemento con `data-profundidad` se desplaza un poco distinto del resto.
+ */
+export const SCRUB_TIPOS = ['trazo', 'capas'] as const;
+export type ScrubTipo = (typeof SCRUB_TIPOS)[number];
+
+export interface PresetScrub {
+  /** Cuándo empieza y termina a avanzar (ScrollTrigger `start`/`end`). */
+  inicio: string;
+  fin: string;
+}
+
+export function presetScrub(tipo: string): PresetScrub | undefined {
+  if (tipo === 'trazo') return { inicio: 'top 85%', fin: 'top 40%' };
+  if (tipo === 'capas') return { inicio: 'top bottom', fin: 'bottom top' };
+  return undefined;
+}
+
+/** Desplazamiento máximo, en px, de una capa a profundidad 1 (positivo: más cerca). */
+export const PARALLAX_PX = 14;
+
+/** Convierte una profundidad (−3…3) en el desplazamiento vertical de ida y vuelta. */
+export function desplazamientoDeCapa(profundidad: number): number {
+  if (!Number.isFinite(profundidad)) return 0;
+  return Math.max(-3, Math.min(3, profundidad)) * PARALLAX_PX;
 }

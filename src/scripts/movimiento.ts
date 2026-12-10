@@ -1,8 +1,11 @@
 import {
   DESDE_LA_COLA,
+  UMBRALES,
+  desplazamientoDeCapa,
   planificarSecuencia,
   presetAnotacion,
   presetDe,
+  presetScrub,
   recorteDesdeCola,
 } from '../lib/movimiento/presets';
 import type { Lado, Paso, Preset } from '../lib/movimiento/presets';
@@ -26,18 +29,18 @@ function resolver(desde: Paso['desde'], objetivo: HTMLElement): Paso['desde'] {
   return { ...desde, clipPath: recorteDesdeCola(cola ?? 'izquierda') };
 }
 
-function linea(gsap: Gsap, elemento: HTMLElement, preset: Preset, estado: HTMLElement = elemento) {
-  const objetivosDe = (paso: Paso) =>
-    paso.objetivo ? [...elemento.querySelectorAll<HTMLElement>(paso.objetivo)] : [elemento];
-  estado.dataset[ESTADO] = 'pendiente';
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: elemento, start: preset.inicio, once: true },
-    onComplete: () => {
-      estado.dataset[ESTADO] = 'completo';
-    },
-  });
-  for (const paso of preset.pasos) {
-    for (const objetivo of objetivosDe(paso)) {
+/** Agrega los pasos de un preset a una línea de tiempo, `desfase` segundos más tarde. */
+function agregarPasos(
+  tl: ReturnType<Gsap['timeline']>,
+  elemento: HTMLElement,
+  pasos: readonly Paso[],
+  desfase = 0,
+) {
+  for (const paso of pasos) {
+    const objetivos = paso.objetivo
+      ? [...elemento.querySelectorAll<HTMLElement>(paso.objetivo)]
+      : [elemento];
+    for (const objetivo of objetivos) {
       const desde = resolver(paso.desde, objetivo);
       tl.from(
         objetivo,
@@ -47,10 +50,33 @@ function linea(gsap: Gsap, elemento: HTMLElement, preset: Preset, estado: HTMLEl
           ease: paso.curva,
           clearProps: Object.keys(desde).join(','),
         },
-        paso.posicion ?? 0,
+        desfase + (paso.posicion ?? 0),
       );
     }
   }
+}
+
+function linea(gsap: Gsap, elemento: HTMLElement, preset: Preset, estado: HTMLElement = elemento) {
+  estado.dataset[ESTADO] = 'pendiente';
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: elemento, start: preset.inicio, once: true },
+    onComplete: () => {
+      estado.dataset[ESTADO] = 'completo';
+    },
+  });
+  agregarPasos(tl, elemento, preset.pasos);
+}
+
+/** Presets de las anotaciones de una imagen, en el orden en que se declaran. */
+function presetsDeAnotaciones(figura: HTMLElement) {
+  const declaradas = new Map<number, string>();
+  for (const comentario of figura.querySelectorAll<HTMLElement>('li[data-movimiento]')) {
+    declaradas.set(Number(comentario.dataset.anotacion), comentario.dataset.movimiento ?? '');
+  }
+  return [...declaradas].flatMap(([indice, movimiento]) => {
+    const preset = presetAnotacion(movimiento, indice);
+    return preset ? [{ indice, preset }] : [];
+  });
 }
 
 function recurso(gsap: Gsap, elemento: HTMLElement) {
@@ -68,45 +94,62 @@ function secuencia(gsap: Gsap, composicion: HTMLElement) {
   );
   composicion.dataset[ESTADO] = 'pendiente';
   const tl = gsap.timeline({
-    scrollTrigger: { trigger: composicion, start: 'top 80%', once: true },
+    scrollTrigger: { trigger: composicion, start: UMBRALES.composicion, once: true },
     onComplete: () => {
       composicion.dataset[ESTADO] = 'completo';
     },
   });
-  for (const paso of plan) {
-    const hijo = hijos[paso.elemento];
-    const objetivos = paso.objetivo
-      ? [...hijo.querySelectorAll<HTMLElement>(paso.objetivo)]
-      : [hijo];
-    for (const objetivo of objetivos) {
-      tl.from(
-        objetivo,
-        {
-          ...paso.desde,
-          duration: paso.duracion,
-          ease: paso.curva,
-          clearProps: Object.keys(paso.desde).join(','),
-        },
-        paso.posicion ?? 0,
-      );
+  for (const paso of plan) agregarPasos(tl, hijos[paso.elemento], [paso]);
+  // Caso principal: aparece la captura, se dibuja la flecha y luego se escribe el comentario.
+  // Las anotaciones de una imagen de la composición entran en la misma línea, cuando la
+  // imagen ya está en su lugar, y no con un disparador propio.
+  hijos.forEach((hijo, indice) => {
+    if (hijo.dataset.recurso !== 'imagen') return;
+    const entrada = plan
+      .filter((paso) => paso.elemento === indice)
+      .reduce((fin, paso) => Math.max(fin, (paso.posicion ?? 0) + paso.duracion), 0);
+    const foto = hijo.querySelector<HTMLElement>('.foto') ?? hijo;
+    for (const { preset } of presetsDeAnotaciones(hijo)) {
+      agregarPasos(tl, foto, preset.pasos, entrada - 0.2);
     }
-  }
+  });
 }
 
 function anotaciones(gsap: Gsap, figura: HTMLElement) {
-  const declaradas = new Map<number, string>();
-  for (const comentario of figura.querySelectorAll<HTMLElement>('li[data-movimiento]')) {
-    declaradas.set(Number(comentario.dataset.anotacion), comentario.dataset.movimiento ?? '');
-  }
-  for (const [indice, movimiento] of declaradas) {
-    const preset = presetAnotacion(movimiento, indice);
-    if (!preset) continue;
+  for (const { indice, preset } of presetsDeAnotaciones(figura)) {
     const comentario = figura.querySelector<HTMLElement>(`li[data-anotacion="${indice}"]`);
     linea(gsap, figura.querySelector<HTMLElement>('.foto') ?? figura, preset, comentario ?? figura);
   }
 }
 
+/**
+ * Movimiento ligado al scroll, solo donde el marcado lo pide (`data-scrub`). El progreso
+ * sigue al desplazamiento nativo: no se fija ninguna sección ni se cambia su velocidad.
+ */
+function scrub(gsap: Gsap, elemento: HTMLElement) {
+  const tipo = elemento.dataset.scrub ?? '';
+  const preset = presetScrub(tipo);
+  if (!preset) return;
+  const scrollTrigger = { trigger: elemento, start: preset.inicio, end: preset.fin, scrub: true };
+  if (tipo === 'trazo') {
+    for (const trazo of elemento.querySelectorAll<SVGElement>('[data-trazo]')) {
+      gsap.fromTo(
+        trazo,
+        { strokeDashoffset: 1 },
+        { strokeDashoffset: 0, ease: 'none', scrollTrigger },
+      );
+    }
+  }
+  if (tipo === 'capas') {
+    for (const capa of elemento.querySelectorAll<HTMLElement>('[data-profundidad]')) {
+      const desplazamiento = desplazamientoDeCapa(Number(capa.dataset.profundidad));
+      gsap.fromTo(capa, { y: -desplazamiento }, { y: desplazamiento, ease: 'none', scrollTrigger });
+    }
+  }
+}
+
 function armar(gsap: Gsap, raiz: ParentNode) {
+  for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-scrub]')) scrub(gsap, elemento);
   for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-recurso][data-movimiento]')) {
     // Los elementos de una composición con secuencia los dirige la composición.
     if (elemento.parentElement?.closest(COMPOSICION_CON_SECUENCIA)) continue;
@@ -114,11 +157,21 @@ function armar(gsap: Gsap, raiz: ParentNode) {
     else recurso(gsap, elemento);
   }
   for (const figura of raiz.querySelectorAll<HTMLElement>('figure[data-recurso="imagen"]')) {
+    // Si la imagen está en una secuencia, la composición ya incluye sus anotaciones.
+    if (figura.parentElement?.closest(COMPOSICION_CON_SECUENCIA)) continue;
     anotaciones(gsap, figura);
   }
 }
 
-const PROPIEDADES_ANIMADAS = ['transform', 'translate', 'rotate', 'scale', 'opacity', 'clip-path'];
+const PROPIEDADES_ANIMADAS = [
+  'transform',
+  'translate',
+  'rotate',
+  'scale',
+  'opacity',
+  'clip-path',
+  'stroke-dashoffset',
+];
 
 /**
  * Quita los estados observables y los estilos en línea que deja GSAP, incluidos los que
@@ -130,7 +183,8 @@ function limpiarEstados(raiz: ParentNode) {
   for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-movimiento-estado]')) {
     delete elemento.dataset[ESTADO];
   }
-  for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-recurso], [data-recurso] *')) {
+  const animables = '[data-recurso], [data-recurso] *, [data-scrub] *, [data-profundidad]';
+  for (const elemento of raiz.querySelectorAll<HTMLElement>(animables)) {
     for (const propiedad of PROPIEDADES_ANIMADAS) elemento.style.removeProperty(propiedad);
   }
 }
@@ -139,7 +193,7 @@ function limpiarEstados(raiz: ParentNode) {
 const mostrar = () => document.documentElement.classList.remove('espera-movimiento');
 
 export async function iniciarMovimiento(raiz: ParentNode = document): Promise<() => void> {
-  if (!raiz.querySelector('[data-movimiento]')) return () => {};
+  if (!raiz.querySelector('[data-movimiento], [data-scrub]')) return () => {};
   // GSAP solo se descarga en páginas con movimiento declarado.
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([
     import('gsap'),

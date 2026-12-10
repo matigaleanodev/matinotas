@@ -5,7 +5,11 @@ import {
   ENTRADA_BASICA,
   planificarSecuencia,
   presetAnotacion,
+  CATEGORIAS,
+  UMBRALES,
+  desplazamientoDeCapa,
   presetDe,
+  presetScrub,
   recorteDesdeCola,
 } from '../../../src/lib/movimiento/presets';
 
@@ -17,6 +21,7 @@ const PROPIEDADES_PERMITIDAS = new Set([
   'rotation',
   'clipPath',
   '--barrido',
+  'strokeDashoffset',
 ]);
 
 describe('cobertura del esquema', () => {
@@ -86,7 +91,11 @@ describe('seguridad del movimiento', () => {
 describe('marcar', () => {
   test('el marcador barre la frase y luego dibuja el subrayado', () => {
     const pasos = presetDe('marcar')!.pasos;
-    expect(pasos.map((p) => p.objetivo)).toEqual(['[data-marca]', '[data-trazo]']);
+    expect(pasos.map((p) => p.objetivo)).toEqual([
+      '[data-marca]',
+      '[data-trazo="resaltador"]',
+      '[data-trazo="tinta"]',
+    ]);
     expect(pasos[1]!.posicion).toBeGreaterThan(0);
   });
 
@@ -149,8 +158,60 @@ describe('planificarSecuencia', () => {
   test('conserva varios pasos de un mismo elemento con su desplazamiento', () => {
     const pasos = planificarSecuencia([{}, { movimiento: 'marcar' }]);
     const delMarcador = pasos.filter((p) => p.elemento === 1);
-    expect(delMarcador).toHaveLength(2);
+    expect(delMarcador).toHaveLength(3);
     expect(delMarcador[0]!.posicion).toBe(0.25);
     expect(delMarcador[1]!.posicion).toBeGreaterThan(0.25);
+  });
+});
+
+describe('movimientos de componente suelto', () => {
+  test.each(['trazar', 'escribir'])('%s tiene preset con pasos válidos', (movimiento) => {
+    const preset = presetDe(movimiento);
+    expect(preset).toBeDefined();
+    for (const paso of preset!.pasos) {
+      for (const propiedad of Object.keys(paso.desde)) {
+        expect(PROPIEDADES_PERMITIDAS.has(propiedad)).toBe(true);
+      }
+    }
+  });
+
+  test('trazar dibuja los dos trazos del subrayado', () => {
+    const objetivos = presetDe('trazar')!.pasos.map((p) => p.objetivo);
+    expect(objetivos).toEqual(['[data-trazo="resaltador"]', '[data-trazo="tinta"]']);
+  });
+});
+
+describe('movimiento ligado al scroll', () => {
+  test('el trazo se dibuja entre dos umbrales del viewport', () => {
+    const { inicio, fin } = presetScrub('trazo')!;
+    expect(inicio).toMatch(/^top \d+%$/);
+    expect(fin).toMatch(/^top \d+%$/);
+  });
+
+  test('las capas recorren toda la altura del viewport', () => {
+    expect(presetScrub('capas')).toEqual({ inicio: 'top bottom', fin: 'bottom top' });
+  });
+
+  test('el desplazamiento de capa es proporcional y se acota', () => {
+    expect(desplazamientoDeCapa(0)).toBe(0);
+    expect(desplazamientoDeCapa(2)).toBe(-desplazamientoDeCapa(-2));
+    expect(desplazamientoDeCapa(99)).toBe(desplazamientoDeCapa(3));
+    expect(desplazamientoDeCapa(-99)).toBe(desplazamientoDeCapa(-3));
+  });
+
+  test('un valor inválido no desplaza', () => {
+    expect(desplazamientoDeCapa(Number.NaN)).toBe(0);
+  });
+});
+
+describe('tokens por categoría', () => {
+  test('cada categoría con duración la declara positiva', () => {
+    for (const categoria of Object.values(CATEGORIAS)) {
+      if ('duracion' in categoria) expect(categoria.duracion).toBeGreaterThan(0);
+    }
+  });
+
+  test('los umbrales de entrada son posiciones de ScrollTrigger', () => {
+    for (const umbral of Object.values(UMBRALES)) expect(umbral).toMatch(/^top \d+%$/);
   });
 });

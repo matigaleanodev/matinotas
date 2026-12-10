@@ -74,10 +74,10 @@ const abajo = adhesiva?.ancla?.posicion.startsWith('abajo') ?? !adhesiva?.ancla;
     /* La segunda baja y se tuerce al revés, como dos papeles apoyados sin alinear. */
     [data-variante='imagenes-en-pareja'] > :global(.recurso-imagen:nth-child(2)) {
       margin-top: 2.5rem;
-      rotate: 0.8deg;
+      rotate: var(--giro-leve);
     }
     [data-variante='imagenes-en-pareja'] > :global(.recurso-imagen:nth-child(1)) {
-      rotate: -0.8deg;
+      rotate: calc(var(--giro-leve) * -1);
     }
   }
 </style>

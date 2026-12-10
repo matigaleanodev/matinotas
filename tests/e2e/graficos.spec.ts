@@ -239,7 +239,7 @@ test.describe('movimiento', () => {
   });
 
   test('si el script de movimiento no carga, el contenido se lee igual', async ({ page }) => {
-    await page.route(/gsap|movimiento/i, (ruta) => ruta.abort());
+    await page.route(/gsap|scrolltrigger/i, (ruta) => ruta.abort());
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(RUTA);
     for (const selector of ['figure[data-recurso="imagen"]', '[data-recurso="adhesiva"]']) {

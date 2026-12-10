@@ -1,0 +1,211 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+// Build de verificación: la muestra de catálogo solo existe ahí.
+test.use({ baseURL: 'http://127.0.0.1:4322' });
+const RUTA = '/verificacion/muestra-catalogo/';
+
+function vigilarErrores(page: Page) {
+  const errores: string[] = [];
+  page.on('pageerror', (error) => errores.push(error.message));
+  page.on('console', (mensaje) => {
+    if (mensaje.type() === 'error' || mensaje.type() === 'warning') errores.push(mensaje.text());
+  });
+  return errores;
+}
+
+async function desborda(page: Page) {
+  return page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+}
+
+test.describe('catálogo de recursos gráficos', () => {
+  test('muestra todos los tipos de recurso con su movimiento declarado', async ({ page }) => {
+    const errores = vigilarErrores(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(RUTA);
+    for (const tipo of ['imagen', 'adhesiva', 'destacado', 'composicion']) {
+      expect(await page.locator(`[data-recurso="${tipo}"]`).count(), tipo).toBeGreaterThan(0);
+    }
+    expect(await page.locator('[data-movimiento="girar-suave"]').count()).toBeGreaterThan(0);
+    expect(await page.locator('[data-movimiento="asentar"]').count()).toBeGreaterThan(0);
+    expect(await page.locator('[data-movimiento="marcar"]').count()).toBeGreaterThan(0);
+    expect(await page.locator('[data-movimiento="secuencia"]').count()).toBeGreaterThan(0);
+    expect(errores).toEqual([]);
+  });
+
+  test('las notas adhesivas y los destacados son notas, no complementos', async ({ page }) => {
+    await page.goto(RUTA);
+    const roles = await page
+      .locator('[data-recurso="adhesiva"], [data-recurso="destacado"]')
+      .evaluateAll((elementos) => elementos.map((elemento) => elemento.getAttribute('role')));
+    expect(roles.length).toBeGreaterThan(0);
+    expect(roles.every((rol) => rol === 'note')).toBe(true);
+    expect(await page.locator('main aside').count()).toBe(0);
+  });
+
+  test('cada imagen con anotaciones se describe con su lista de comentarios', async ({ page }) => {
+    await page.goto(RUTA);
+    const imagenes = page.locator('img[aria-describedby]');
+    expect(await imagenes.count()).toBeGreaterThan(0);
+    for (const imagen of await imagenes.all()) {
+      const id = await imagen.getAttribute('aria-describedby');
+      const lista = page.locator(`[id="${id}"]`);
+      await expect(lista).toHaveCount(1);
+      expect(await lista.locator('li').count()).toBeGreaterThan(0);
+    }
+  });
+
+  test('solo la primera imagen se carga sin diferir', async ({ page }) => {
+    await page.goto(RUTA);
+    const cargas = await page
+      .locator('main img')
+      .evaluateAll((imgs) => imgs.map((img) => img.getAttribute('loading')));
+    expect(cargas[0]).toBe('eager');
+    expect(cargas.slice(1).every((carga) => carga === 'lazy')).toBe(true);
+  });
+
+  test('los comentarios al margen no se superponen y quedan dentro de la ventana', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(RUTA);
+    const figura = page.locator('figure[data-recurso="imagen"]', {
+      has: page.locator('li[data-lado="derecha"]'),
+    });
+    const lista = figura.first().locator('li[data-lado="derecha"]');
+    const cajas = [];
+    for (const comentario of await lista.all()) {
+      await comentario.scrollIntoViewIfNeeded();
+      cajas.push(await comentario.boundingBox());
+    }
+    expect(cajas.length).toBeGreaterThan(1);
+    const ordenadas = cajas.filter(Boolean).sort((a, b) => a!.y - b!.y);
+    for (let i = 1; i < ordenadas.length; i++) {
+      expect(ordenadas[i]!.y).toBeGreaterThanOrEqual(
+        ordenadas[i - 1]!.y + ordenadas[i - 1]!.height,
+      );
+    }
+    for (const caja of ordenadas) expect(caja!.x + caja!.width).toBeLessThanOrEqual(1440);
+    expect(await desborda(page)).toBe(false);
+  });
+
+  for (const ancho of [320, 390, 768, 1024, 1440]) {
+    test(`no desborda horizontalmente a ${ancho}px`, async ({ page }) => {
+      await page.setViewportSize({ width: ancho, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(RUTA);
+      expect(await desborda(page)).toBe(false);
+    });
+  }
+
+  test('en pantallas angostas los comentarios múltiples se numeran y siguen el flujo', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto(RUTA);
+    const numeros = page.locator('li[data-numero]');
+    expect(await numeros.count()).toBeGreaterThan(1);
+    const posicion = await numeros.first().evaluate((li) => getComputedStyle(li).position);
+    expect(['static', 'relative']).toContain(posicion);
+  });
+
+  test('sin JavaScript se lee todo el contenido', async ({ browser }) => {
+    const contexto = await browser.newContext({ javaScriptEnabled: false });
+    const page = await contexto.newPage();
+    await page.goto(`http://127.0.0.1:4322${RUTA}`);
+    for (const selector of [
+      '.anotaciones li',
+      '[data-recurso="adhesiva"]',
+      '[data-recurso="destacado"]',
+    ]) {
+      for (const elemento of await page.locator(selector).all()) {
+        await expect(elemento).toBeVisible();
+        expect(await elemento.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+      }
+    }
+    await contexto.close();
+  });
+});
+
+test.describe('movimiento', () => {
+  test('con movimiento reducido no anima ni deja estilos en línea', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(RUTA);
+    await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'reducido');
+    await page.mouse.wheel(0, 4000);
+    expect(await page.locator('[data-movimiento-estado]').count()).toBe(0);
+    const enLinea = await page
+      .locator('[data-recurso][data-movimiento]')
+      .evaluateAll((elementos) =>
+        elementos.filter((el) =>
+          /opacity|transform|clip-path/.test(el.getAttribute('style') ?? ''),
+        ),
+      );
+    expect(enLinea).toHaveLength(0);
+  });
+
+  test('con movimiento activo los elementos llegan a su posición final sin mover el diseño', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(RUTA);
+    await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'activo');
+
+    const alturaAntes = await page.evaluate(() => document.documentElement.scrollHeight);
+    const total = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < total; y += 500) {
+      await page.mouse.wheel(0, 500);
+      await page.waitForTimeout(120);
+    }
+    await expect
+      .poll(() => page.locator('[data-movimiento-estado="pendiente"]').count(), { timeout: 8000 })
+      .toBe(0);
+    expect(await page.locator('[data-movimiento-estado="completo"]').count()).toBeGreaterThan(0);
+    const alturaDespues = await page.evaluate(() => document.documentElement.scrollHeight);
+    expect(alturaDespues).toBe(alturaAntes);
+    expect(await desborda(page)).toBe(false);
+
+    const residuos = await page
+      .locator('[data-recurso][data-movimiento]')
+      .evaluateAll((elementos) =>
+        elementos.filter((el) =>
+          /opacity|transform|clip-path/.test(el.getAttribute('style') ?? ''),
+        ),
+      );
+    expect(residuos).toHaveLength(0);
+  });
+
+  test('al desmontar la página se revierten estados y estilos', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(RUTA);
+    await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'activo');
+    await page.evaluate(() => document.dispatchEvent(new Event('astro:before-swap')));
+    await expect(page.locator('html')).not.toHaveAttribute('data-movimiento', /.+/);
+    expect(await page.locator('[data-movimiento-estado]').count()).toBe(0);
+    expect(await page.locator('[style*="clip-path"]').count()).toBe(0);
+  });
+
+  test('el desplazamiento nativo y el teclado siguen funcionando', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(RUTA);
+    await page.keyboard.press('PageDown');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    const trampas = await page.evaluate(
+      () => document.querySelectorAll('[tabindex]:not([tabindex="-1"])').length,
+    );
+    expect(trampas).toBe(0);
+  });
+
+  test('los recursos con GSAP no cargan el script en páginas sin recursos animados', async ({
+    page,
+  }) => {
+    const peticiones: string[] = [];
+    page.on('request', (peticion) => peticiones.push(peticion.url()));
+    await page.goto('/verificacion/');
+    expect(peticiones.filter((url) => /gsap/i.test(url))).toHaveLength(0);
+  });
+});

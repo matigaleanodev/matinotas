@@ -30,3 +30,5 @@ npm run test:e2e
 Playwright compila y sirve la salida estática para probarla con Chromium. En Linux, si faltan bibliotecas del navegador, usá `npx playwright install --with-deps chromium`.
 
 La página de comprobación usa GSAP y su plugin ScrollTrigger desde un script nativo de Astro. GSAP se rige por su [licencia estándar](https://gsap.com/community/standard-license/). Vitest y su proveedor V8 usan MIT. Playwright usa Apache 2.0.
+
+<!-- prueba -->

@@ -1,0 +1,108 @@
+---
+import { Image } from 'astro:assets';
+import type { RecursoNota } from '../../lib/notas/esquema';
+
+interface Props {
+  recurso: Extract<RecursoNota, { tipo: 'imagen' }>;
+}
+
+const { recurso } = Astro.props;
+---
+
+<figure
+  class="recurso-imagen"
+  data-recurso="imagen"
+  data-formato={recurso.formato}
+  data-movimiento={recurso.movimiento}
+>
+  <div class="lienzo">
+    <Image
+      src={recurso.imagen}
+      alt={recurso.alt}
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 76rem) 40rem, 100vw"
+    />
+    {recurso.anotaciones.map(
+      (anotacion) =>
+        anotacion.punto && (
+          <span
+            class="punto"
+            aria-hidden="true"
+            style={`--x:${anotacion.punto.x};--y:${anotacion.punto.y}`}
+          />
+        ),
+    )}
+  </div>
+  {recurso.pie && <figcaption>{recurso.pie}</figcaption>}
+  {recurso.anotaciones.length > 0 && (
+    <ul class="anotaciones">
+      {recurso.anotaciones.map((anotacion) => (
+        <li
+          data-lado={anotacion.lado}
+          data-movil={anotacion.movil}
+          data-flecha={anotacion.flecha}
+          data-variante={anotacion.variante}
+          data-movimiento={anotacion.movimiento}
+        >
+          {anotacion.texto}
+        </li>
+      ))}
+    </ul>
+  )}
+</figure>
+
+<style>
+  .recurso-imagen {
+    margin-block: 2rem;
+  }
+  .lienzo {
+    position: relative;
+  }
+  .lienzo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .punto {
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    top: calc(var(--y) * 100%);
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: -0.375rem 0 0 -0.375rem;
+    border-radius: 50%;
+    background: var(--matinotas-wine);
+  }
+  figcaption {
+    margin-top: 0.5rem;
+    font-family: var(--font-functional);
+    font-size: 0.875rem;
+    color: var(--matinotas-muted);
+  }
+  .anotaciones {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-hand);
+    font-size: 1.5rem;
+    color: var(--matinotas-wine);
+  }
+  /* En escritorio el comentario puede salir al margen; en móvil siempre queda en el flujo. */
+  @media (min-width: 76rem) {
+    .recurso-imagen {
+      position: relative;
+    }
+    .anotaciones li[data-lado='derecha'] {
+      position: absolute;
+      left: calc(100% + 1rem);
+      top: 20%;
+      width: 12rem;
+    }
+    .anotaciones li[data-lado='izquierda'] {
+      position: absolute;
+      right: calc(100% + 1rem);
+      top: 20%;
+      width: 12rem;
+    }
+  }
+</style>

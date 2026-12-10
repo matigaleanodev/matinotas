@@ -1,0 +1,19 @@
+---
+import type { RecursoNota } from '../../lib/notas/esquema';
+import Adhesiva from './Adhesiva.astro';
+import Composicion from './Composicion.astro';
+import Destacado from './Destacado.astro';
+import Imagen from './Imagen.astro';
+
+interface Props {
+  recurso: RecursoNota;
+  recursos: Map<string, RecursoNota>;
+}
+
+const { recurso, recursos } = Astro.props;
+---
+
+{recurso.tipo === 'imagen' && <Imagen recurso={recurso} />}
+{recurso.tipo === 'adhesiva' && <Adhesiva recurso={recurso} />}
+{recurso.tipo === 'destacado' && <Destacado recurso={recurso} />}
+{recurso.tipo === 'composicion' && <Composicion recurso={recurso} recursos={recursos} />}

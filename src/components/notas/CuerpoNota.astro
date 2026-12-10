@@ -1,0 +1,24 @@
+---
+import { recursosPorId } from '../../lib/notas/consultas';
+import { partirCuerpo } from '../../lib/notas/cuerpo';
+import type { Nota } from '../../lib/notas/repositorio';
+import Recurso from './Recurso.astro';
+
+interface Props {
+  nota: Nota;
+}
+
+const { nota } = Astro.props;
+const recursos = recursosPorId(nota);
+const segmentos = partirCuerpo(nota.rendered?.html ?? '');
+---
+
+<div class="cuerpo-nota" data-nota={nota.id}>
+  {segmentos.map((segmento) => {
+    if (segmento.tipo === 'html') return <Fragment set:html={segmento.html} />;
+    const recurso = recursos.get(segmento.id);
+    if (!recurso)
+      throw new Error(`La nota «${nota.id}» coloca el recurso inexistente «${segmento.id}»`);
+    return <Recurso recurso={recurso} recursos={recursos} />;
+  })}
+</div>

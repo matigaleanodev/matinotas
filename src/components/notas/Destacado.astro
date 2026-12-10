@@ -1,0 +1,40 @@
+---
+import type { RecursoNota } from '../../lib/notas/esquema';
+
+interface Props {
+  recurso: Extract<RecursoNota, { tipo: 'destacado' }>;
+}
+
+const { recurso } = Astro.props;
+---
+
+<aside
+  class="destacado"
+  data-recurso="destacado"
+  data-tratamiento={recurso.tratamiento}
+  data-movimiento={recurso.movimiento}
+>
+  <p>{recurso.texto}</p>
+</aside>
+
+<style>
+  .destacado {
+    margin-block: 2rem;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+  .destacado p {
+    margin: 0;
+    display: inline;
+    background: linear-gradient(transparent 55%, var(--matinotas-highlight) 55%);
+  }
+  [data-tratamiento='recorte'] {
+    padding: 1.5rem 2rem;
+    background: var(--matinotas-wine);
+    color: var(--matinotas-paper);
+  }
+  [data-tratamiento='recorte'] p {
+    background: none;
+  }
+</style>

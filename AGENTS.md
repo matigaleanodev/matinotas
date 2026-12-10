@@ -26,6 +26,7 @@ Detalle en [docs/arquitectura-editorial.md](docs/arquitectura-editorial.md) y gu
 - El contrato es `src/lib/notas/esquema.ts`. Los recursos gráficos (`imagen` con anotaciones, `adhesiva`, `destacado`, `composicion`) se declaran en `recursos` y se colocan con una línea `[[recurso:id]]`. El contenido solo elige variantes finitas: sin HTML, CSS, MDX ni código, y sin imágenes `![]()` ni archivos en `public/` para notas.
 - Las páginas leen notas mediante `src/lib/notas/repositorio.ts` y las funciones puras de `consultas.ts`; no consultan `astro:content` ni repiten filtros. Solo `estado: publicada` es público, y el cargador excluye lo demás del build, incluidas sus imágenes.
 - Agregar un tipo de recurso o una variante es cambiar el esquema, su componente, la guía y las pruebas; las notas existentes no se reescriben. Renombrar o quitar valores exige migrar las notas.
+- El laboratorio `/verificacion/laboratorio/` usa los componentes reales; todo componente gráfico nuevo se agrega ahí y nunca debe dejar archivos en `dist/` (lo comprueba `tests/e2e/laboratorio.spec.ts`).
 - El `movimiento` de un recurso es una variante semántica del esquema. La animación vive en los componentes.
 - Un archivo fuente publicado en este repositorio es público aunque la nota sea un borrador: no versiones material personal, confidencial ni no autorizado.
 - `npm run dev` previsualiza notas, incluso borradores, en `/verificacion/<id>/`. Esa vista técnica y las muestras solo existen en `npm run build:verificacion` (`dist-verificacion/`), nunca en `dist/`.

@@ -41,7 +41,7 @@ export function buscarPublica<T extends NotaCargada>(
   notas: readonly T[],
   id: string,
 ): T | undefined {
-  return publicadas(notas).find((nota) => nota.id === id);
+  return notas.find((nota) => nota.id === id);
 }
 
 export function resolverEtiquetas(
@@ -77,4 +77,9 @@ export function resumenDe(nota: NotaCargada): string {
 
 export function recursosPorId(nota: NotaCargada): Map<string, RecursoNota> {
   return new Map(nota.data.recursos.map((recurso) => [recurso.id, recurso]));
+}
+
+/** Notas de una página del listado; `pagina` empieza en 1. */
+export function paginar<T>(notas: readonly T[], pagina: number, porPagina: number): T[] {
+  return notas.slice(pagina * porPagina, (pagina + 1) * porPagina);
 }

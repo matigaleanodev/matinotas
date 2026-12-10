@@ -8,12 +8,20 @@ const MARCADOR_HTML = /<p>\[\[recurso:([a-z0-9]+(?:-[a-z0-9]+)*)\]\]<\/p>/g;
 
 export type Segmento = { tipo: 'html'; html: string } | { tipo: 'recurso'; id: string };
 
-/** Vacía los bloques y fragmentos de código conservando los números de línea. */
-export function sinCodigo(markdown: string): string {
+/**
+ * Vacía los bloques de código (con cercos o sangrados) y, salvo que se pida conservarlo, también
+ * el código en línea. Mantiene los números de línea.
+ */
+export function sinCodigo(markdown: string, enLinea: 'vaciar' | 'conservar' = 'vaciar'): string {
   let cerco: { caracter: string; largo: number } | undefined;
+  let anteriorEnBlanco = true;
+  let sangrado = false;
   return markdown
     .split('\n')
     .map((linea) => {
+      const enBlanco = linea.trim() === '';
+      const eraEnBlanco = anteriorEnBlanco;
+      anteriorEnBlanco = enBlanco;
       const abre = /^\s{0,3}(`{3,}|~{3,})/.exec(linea);
       if (!cerco && abre) {
         cerco = { caracter: abre[1][0], largo: abre[1].length };
@@ -25,7 +33,14 @@ export function sinCodigo(markdown: string): string {
         if (cierra) cerco = undefined;
         return '';
       }
-      return linea.replace(/`+[^`]*`+/g, '');
+      // Un bloque sangrado (4 espacios o tabulación) empieza tras una línea en blanco y no
+      // puede interrumpir un párrafo.
+      if (!enBlanco && /^( {4}|\t)/.test(linea) && (eraEnBlanco || sangrado)) {
+        sangrado = true;
+        return '';
+      }
+      if (!enBlanco) sangrado = false;
+      return linea.replace(/(`+)([^`]*)\1/g, enLinea === 'conservar' ? '$2' : '');
     })
     .join('\n');
 }
@@ -84,10 +99,17 @@ export function partirCuerpo(html: string): Segmento[] {
 
 /** Primer párrafo de prosa del Markdown, sin sintaxis, acotado a `maximo` caracteres. */
 export function resumenDesdeCuerpo(markdown: string, maximo = 160): string {
-  const parrafo = sinCodigo(markdown)
+  const parrafo = sinCodigo(markdown, 'conservar')
     .split(/\n\s*\n/)
     .map((bloque) => bloque.trim())
-    .find((bloque) => bloque && !/^(#|>|[-*+]\s|\d+\.\s|\[\[|!\[)/.test(bloque));
+    .find(
+      (bloque) =>
+        bloque &&
+        !/^(#|>|[-*+]\s|\d+\.\s|\[\[|!\[)/.test(bloque) &&
+        // Encabezado Setext (subrayado con = o -) y línea horizontal.
+        !/\n\s{0,3}(=+|-+)\s*$/.test(bloque) &&
+        !/^(-{3,}|\*{3,}|_{3,})$/.test(bloque),
+    );
   if (!parrafo) return '';
   const limpio = parrafo
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')

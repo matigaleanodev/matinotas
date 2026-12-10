@@ -2,7 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import type { Loader } from 'astro/loaders';
 import { readdirSync, readFileSync } from 'node:fs';
-import { isAbsolute, join, sep } from 'node:path';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { EtiquetaCargada, NotaCargada } from './lib/notas/consultas';
 import { esquemaEtiqueta, esquemaNota } from './lib/notas/esquema';
@@ -11,6 +11,7 @@ import type { Problema } from './lib/notas/validacion';
 import {
   describirProblemas,
   idDeArchivo,
+  imagenFueraDeLaNota,
   validarArchivos,
   validarNotas,
 } from './lib/notas/validacion';
@@ -64,7 +65,7 @@ function validarColeccion(contexto: Contexto, carpetas: string[]) {
   ];
   for (const entrada of entradas) {
     for (const imagen of entrada.assetImports ?? []) {
-      if (imagen.startsWith('..') || isAbsolute(imagen)) {
+      if (imagenFueraDeLaNota(imagen)) {
         problemas.push({
           codigo: 'imagen-fuera-de-la-nota',
           nota: entrada.id,

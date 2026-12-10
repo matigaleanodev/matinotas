@@ -57,7 +57,7 @@ El id y el slug son el nombre del archivo o de la carpeta. Si una nota se renomb
 
 `recursos` es una unión discriminada por `tipo`. Cada recurso tiene un `id` único dentro de la nota y solo elige entre variantes finitas.
 
-- `imagen`: `imagen`, `alt`, `pie`, `formato` (captura, fotografía, boceto, ilustración) y hasta cuatro `anotaciones`. Una anotación tiene `texto`, un `punto` normalizado `{ x, y }` entre 0 y 1 relativo a la imagen, `lado` del margen en escritorio, `movil` (bajo o sobre la imagen), `flecha` y `variante`.
+- `imagen`: `imagen`, `alt`, `pie`, `formato` (`captura`, `fotografia`, `boceto` o `ilustracion`, sin tildes) y hasta cuatro `anotaciones`. Una anotación tiene `texto`, un `punto` normalizado `{ x, y }` entre 0 y 1 relativo a la imagen, `lado` del margen en escritorio, `movil` (bajo o sobre la imagen), `flecha` y `variante`.
 - `adhesiva`: `texto`, `color` de la paleta, `tipografia`, `inclinacion`, `tamano`, `intencion` y un `ancla` semántica respecto de otro recurso.
 - `destacado`: `texto` y `tratamiento` (marcador o recorte).
 - `composicion`: una `variante` finita que agrupa de 2 a 4 recursos en orden de lectura. No se anidan ni se comparten.
@@ -88,7 +88,7 @@ Las imágenes viven junto a su nota y se declaran en `recursos` o en `portada`, 
 
 ## Motion Design
 
-Cada recurso admite un `movimiento` semántico (`asentar`, `girar-suave`, `dibujar`, `despues`, `marcar`, `secuencia`), limitado por tipo. Los componentes lo exponen como `data-movimiento`; ningún archivo de contenido define timelines, duraciones ni código. La implementación con GSAP y ScrollTrigger vive en los componentes, parte de un estado estático completo, respeta `prefers-reduced-motion` y se revierte al desmontar.
+Cada recurso admite un `movimiento` semántico (`asentar`, `girar-suave`, `dibujar`, `despues`, `marcar`, `secuencia`), limitado por tipo. Los componentes lo exponen como `data-movimiento`; ningún archivo de contenido define timelines, duraciones ni código. **Todavía no hay animación implementada**: la implementación con GSAP y ScrollTrigger queda para la sesión de componentes gráficos y Motion Design. Deberá vivir en los componentes, partir de un estado estático completo, respetar `prefers-reduced-motion` y revertirse al desmontar.
 
 ## Vista técnica y artefactos
 

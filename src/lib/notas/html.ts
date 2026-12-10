@@ -35,6 +35,7 @@ const NOMBRE = /^(\/?)([a-zA-Z][a-zA-Z0-9-]{0,31})/;
 const ESPACIO = /\s/;
 
 interface Etiqueta {
+  cierre: boolean;
   nombre: string;
   atributos: [string, string][];
 }
@@ -49,7 +50,11 @@ function leerEtiqueta(
 ): { etiqueta: Etiqueta; fin: number } | undefined {
   const nombre = NOMBRE.exec(html.slice(inicio + 1, inicio + 40));
   if (!nombre) return undefined;
-  const etiqueta: Etiqueta = { nombre: nombre[2].toLowerCase(), atributos: [] };
+  const etiqueta: Etiqueta = {
+    cierre: nombre[1] === '/',
+    nombre: nombre[2].toLowerCase(),
+    atributos: [],
+  };
   let i = inicio + 1 + nombre[0].length;
   while (i < html.length) {
     while (ESPACIO.test(html[i] ?? '')) i++;
@@ -156,6 +161,7 @@ function estiloValido(valor: string): boolean {
 /** Devuelve la descripción de cada elemento no permitido; vacío si el HTML es aceptable. */
 export function problemasDeHtml(html: string): string[] {
   const problemas = new Set<string>();
+  let dentroDePre = false;
   let i = html.indexOf('<');
   while (i !== -1) {
     if (html.startsWith('<!--', i)) {
@@ -170,7 +176,13 @@ export function problemasDeHtml(html: string): string[] {
       i = html.indexOf('<', i + 1);
       continue;
     }
-    const { nombre, atributos } = lectura.etiqueta;
+    const { nombre, atributos, cierre } = lectura.etiqueta;
+    if (nombre === 'pre') dentroDePre = !cierre;
+    // Los `span` solo los genera el resaltado de sintaxis, dentro de un bloque de código; uno
+    // escrito a mano en el cuerpo sería HTML de autor.
+    if (nombre === 'span' && !dentroDePre) {
+      problemas.add('<span> fuera de un bloque de código: el cuerpo no admite HTML');
+    }
     const permitidos = Object.hasOwn(ETIQUETAS_PERMITIDAS, nombre)
       ? ETIQUETAS_PERMITIDAS[nombre]
       : undefined;

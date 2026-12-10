@@ -1,3 +1,4 @@
+import { isAbsolute, posix } from 'node:path';
 import type { EtiquetaCargada, NotaCargada } from './consultas';
 import { esPublica } from './consultas';
 import { contarMarcadoresRenderizados, leerMarcadores, sinCodigo } from './cuerpo';
@@ -160,6 +161,12 @@ export function asegurarColeccionValida(
   if (problemas.length > 0) {
     throw new Error(`Contenido de Notas inválido:\n${describirProblemas(problemas)}`);
   }
+}
+
+/** Una imagen debe vivir junto a su nota: no puede subir de carpeta, ni siquiera tras normalizar. */
+export function imagenFueraDeLaNota(ruta: string): boolean {
+  const normalizada = posix.normalize(ruta.replaceAll('\\', '/'));
+  return normalizada.startsWith('..') || isAbsolute(normalizada);
 }
 
 /** Id de nota a partir de la ruta del archivo dentro de `src/content` (p. ej. `notas/x/index.md`). */

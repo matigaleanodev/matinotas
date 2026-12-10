@@ -7,6 +7,14 @@ interface Props {
 }
 
 const { recurso } = Astro.props;
+
+// Las anotaciones del mismo lado se apilan en el margen en lugar de superponerse.
+const porLado = new Map<string, number>();
+const anotaciones = recurso.anotaciones.map((anotacion) => {
+  const orden = porLado.get(anotacion.lado) ?? 0;
+  porLado.set(anotacion.lado, orden + 1);
+  return { ...anotacion, orden };
+});
 ---
 
 <figure
@@ -22,7 +30,7 @@ const { recurso } = Astro.props;
       widths={[480, 800, 1200]}
       sizes="(min-width: 76rem) 40rem, 100vw"
     />
-    {recurso.anotaciones.map(
+    {anotaciones.map(
       (anotacion) =>
         anotacion.punto && (
           <span
@@ -36,8 +44,9 @@ const { recurso } = Astro.props;
   {recurso.pie && <figcaption>{recurso.pie}</figcaption>}
   {recurso.anotaciones.length > 0 && (
     <ul class="anotaciones">
-      {recurso.anotaciones.map((anotacion) => (
+      {anotaciones.map((anotacion) => (
         <li
+          style={`--orden:${anotacion.orden}`}
           data-lado={anotacion.lado}
           data-movil={anotacion.movil}
           data-flecha={anotacion.flecha}
@@ -95,13 +104,13 @@ const { recurso } = Astro.props;
     .anotaciones li[data-lado='derecha'] {
       position: absolute;
       left: calc(100% + 1rem);
-      top: 20%;
+      top: calc(20% + var(--orden, 0) * 5rem);
       width: 12rem;
     }
     .anotaciones li[data-lado='izquierda'] {
       position: absolute;
       right: calc(100% + 1rem);
-      top: 20%;
+      top: calc(20% + var(--orden, 0) * 5rem);
       width: 12rem;
     }
   }

@@ -138,6 +138,8 @@ npm run test:e2e      # compila y prueba los artefactos en el navegador
 
 Si el contenido es inválido, el build indica la nota y el problema (también ante un id mal formado, una imagen fuera de la carpeta de la nota o HTML en el cuerpo). Los errores comunes son un campo con un valor fuera de la lista, un marcador sin recurso, una relación hacia una nota inexistente o no publicada, y HTML o imágenes `![]()` en el cuerpo.
 
+El build solo valida las notas **publicadas**: descarta las demás antes de revisar su cuerpo, de modo que un marcador roto en un borrador no lo detiene. Los errores de los borradores se ven con `npm run dev`: el servidor los registra en la terminal al editar, sin bloquear la previsualización de las otras notas. Al publicar una nota, el build la valida completa.
+
 ## Contenido de muestra
 
 `src/content/muestras/` contiene notas de prueba. Solo se cargan en `npm run dev` y en `npm run build:verificacion`; nunca en el sitio. No son contenido de lanzamiento.

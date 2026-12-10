@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   asegurarColeccionValida,
   idDeArchivo,
+  imagenFueraDeLaNota,
   validarArchivos,
   validarEtiquetas,
   validarNotas,
@@ -155,6 +156,19 @@ describe('asegurarColeccionValida', () => {
     expect(() => asegurarColeccionValida(lista, registro)).toThrow(
       /relacion-inexistente[\s\S]*etiqueta-inexistente|etiqueta-inexistente[\s\S]*relacion-inexistente/,
     );
+  });
+});
+
+describe('imágenes junto a la nota', () => {
+  test.each(['../otra/foto.png', './../otra/foto.png', 'a/../../foto.png', '/tmp/foto.png'])(
+    'rechaza %s',
+    (ruta) => {
+      expect(imagenFueraDeLaNota(ruta)).toBe(true);
+    },
+  );
+
+  test.each(['./foto.png', 'foto.png', './img/foto.png', 'a/../foto.png'])('admite %s', (ruta) => {
+    expect(imagenFueraDeLaNota(ruta)).toBe(false);
   });
 });
 

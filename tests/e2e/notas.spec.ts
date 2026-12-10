@@ -32,13 +32,17 @@ test.describe('colección', () => {
     expect(respuesta?.ok()).toBe(true);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 
+    // Las tres muestras publicadas están; el resto de las filas pueden ser notas reales
+    // publicadas, pero ninguna puede ser un borrador ni una pendiente.
     const filas = page.locator('tbody tr');
-    await expect(filas).toHaveCount(3);
-    await expect(page.locator('[data-nota]')).toHaveText([
-      /muestra-reflexion-breve/,
-      /muestra-daywave/,
-      /muestra-ideas-a-medias/,
-    ]);
+    const ids = await page.locator('[data-nota]').allTextContents();
+    for (const id of ['muestra-reflexion-breve', 'muestra-daywave', 'muestra-ideas-a-medias']) {
+      expect(
+        ids.some((texto) => texto.includes(id)),
+        id,
+      ).toBe(true);
+    }
+    expect(ids.some((texto) => /muestra-borrador|muestra-pendiente/.test(texto))).toBe(false);
     for (const fila of await filas.all()) {
       await expect(fila.locator('td').nth(2)).toHaveText('sí');
     }

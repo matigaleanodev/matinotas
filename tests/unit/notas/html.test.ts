@@ -58,6 +58,20 @@ describe('problemasDeHtml', () => {
   });
 });
 
+describe('problemasDeHtml: HTML de autor', () => {
+  test('rechaza un span escrito a mano fuera de un bloque de código', () => {
+    const html = '<p><span style="color:#ff0000">texto</span></p>';
+    expect(problemasDeHtml(html).join(' ')).toContain('<span> fuera de un bloque de código');
+    expect(problemasDeHtml('<p><span>x</span></p>')).not.toEqual([]);
+  });
+
+  test('admite los span del resaltado dentro de pre y vuelve a rechazarlos después', () => {
+    const codigo = '<pre class="astro-code"><code><span style="color:#fff">x</span></code></pre>';
+    expect(problemasDeHtml(codigo)).toEqual([]);
+    expect(problemasDeHtml(`${codigo}<p><span>y</span></p>`)).not.toEqual([]);
+  });
+});
+
 describe('problemasDeHtml: robustez y estilos', () => {
   test('las entidades numéricas fuera de rango no lanzan excepciones', () => {
     for (const href of ['&#99999999999;', '&#x110000;', `&#${'9'.repeat(400)};`, '&#xD800;x']) {

@@ -37,17 +37,25 @@ test.describe('artefacto de producción (dist/)', () => {
 });
 
 test.describe('artefacto de verificación (dist-verificacion/)', () => {
-  test('genera exactamente las rutas de las notas publicadas', () => {
+  test('genera las rutas de las notas publicadas y de ninguna otra', () => {
     const paginas = archivos('dist-verificacion').filter((ruta) => ruta.endsWith('.html'));
-    expect(paginas.sort()).toEqual(
-      [
-        'index.html',
-        'verificacion/index.html',
-        'verificacion/muestra-daywave/index.html',
-        'verificacion/muestra-ideas-a-medias/index.html',
-        'verificacion/muestra-reflexion-breve/index.html',
-      ].sort(),
-    );
+    // Las notas reales que se publiquen se suman a las muestras; los borradores y las
+    // pendientes no tienen ruta.
+    for (const ruta of [
+      'index.html',
+      'verificacion/index.html',
+      'verificacion/muestra-daywave/index.html',
+      'verificacion/muestra-ideas-a-medias/index.html',
+      'verificacion/muestra-reflexion-breve/index.html',
+    ]) {
+      expect(paginas, ruta).toContain(ruta);
+    }
+    expect(paginas.filter((ruta) => /muestra-(borrador|pendiente)/.test(ruta))).toEqual([]);
+    expect(
+      paginas.filter(
+        (ruta) => !/^(index|verificacion\/.+\/index)\.html$|^verificacion\/index\.html$/.test(ruta),
+      ),
+    ).toEqual([]);
   });
 
   test('no contiene borradores ni pendientes: ni texto, ni rutas, ni imágenes exclusivas', () => {

@@ -32,6 +32,20 @@ test.describe('artefacto de producción (dist/)', () => {
     ).toEqual([]);
   });
 
+  test('publica exactamente las páginas de las notas reales', () => {
+    expect(
+      archivos('dist')
+        .filter((ruta) => ruta.endsWith('.html'))
+        .sort(),
+    ).toEqual([
+      'index.html',
+      'notas/disenar-tambien-es-descartar/index.html',
+      'notas/index.html',
+      'notas/un-lugar-para-mis-ideas/index.html',
+      'notas/una-cancion-por-dia/index.html',
+    ]);
+  });
+
   test('no copia las imágenes de prueba de las vistas internas', () => {
     expect(
       archivos('dist').filter((ruta) =>
@@ -56,6 +70,9 @@ test.describe('artefacto de verificación (dist-verificacion/)', () => {
     for (const ruta of [
       'index.html',
       'notas/index.html',
+      'notas/un-lugar-para-mis-ideas/index.html',
+      'notas/una-cancion-por-dia/index.html',
+      'notas/disenar-tambien-es-descartar/index.html',
       'notas/muestra-daywave/index.html',
       'notas/muestra-ideas-a-medias/index.html',
       'notas/muestra-reflexion-breve/index.html',

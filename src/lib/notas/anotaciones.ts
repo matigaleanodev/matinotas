@@ -59,8 +59,17 @@ export interface Disposicion {
 const porcentaje = (valor: number) => `${Number((valor * 100).toFixed(2))}%`;
 const rem = (valor: number) => `${Number(valor.toFixed(2))}rem`;
 
-export function disponerAnotaciones(anotaciones: readonly Anotacion[]): Disposicion {
+/**
+ * `altoImagenRem` es el alto estimado de la imagen en escritorio. Con él se calcula cuánto
+ * se pasa de la imagen la pila de comentarios laterales, y ese exceso se suma a la reserva
+ * inferior para que no pise el pie ni el texto siguiente.
+ */
+export function disponerAnotaciones(
+  anotaciones: readonly Anotacion[],
+  altoImagenRem?: number,
+): Disposicion {
   const estilos = new Map<number, Record<string, string>>();
+  let finLateral = 0;
 
   for (const lado of ['izquierda', 'derecha'] as const) {
     const delLado = anotaciones
@@ -69,14 +78,20 @@ export function disponerAnotaciones(anotaciones: readonly Anotacion[]): Disposic
       .sort(
         (a, b) => (a.anotacion.punto?.y ?? 0) - (b.anotacion.punto?.y ?? 0) || a.indice - b.indice,
       );
-    let anterior: { top: string; alto: number } | undefined;
+    let anterior: { top: string; alto: number; topRem: number } | undefined;
     for (const { anotacion, indice } of delLado) {
       const base = `${porcentaje(anotacion.punto?.y ?? 0)} - 0.5rem`;
       const top = anterior
         ? `max(${base}, calc(${anterior.top} + ${rem(anterior.alto + SEPARACION)}))`
         : `max(${base}, 0rem)`;
       estilos.set(indice, { '--top': top });
-      anterior = { top, alto: estimarAlto(anotacion.texto, ANCHO_LATERAL) };
+      const alto = estimarAlto(anotacion.texto, ANCHO_LATERAL);
+      const topRem = Math.max(
+        (anotacion.punto?.y ?? 0) * (altoImagenRem ?? 0) - 0.5,
+        anterior ? anterior.topRem + anterior.alto + SEPARACION : 0,
+      );
+      finLateral = Math.max(finLateral, topRem + alto);
+      anterior = { top, alto, topRem };
     }
   }
 
@@ -94,7 +109,10 @@ export function disponerAnotaciones(anotaciones: readonly Anotacion[]): Disposic
   return {
     numerar: anotaciones.length > 1,
     reservaArriba: reservas.arriba,
-    reservaAbajo: reservas.abajo,
+    reservaAbajo: Math.max(
+      reservas.abajo,
+      altoImagenRem ? Math.max(0, finLateral - altoImagenRem) : 0,
+    ),
     anotaciones: anotaciones.map((anotacion, indice) => {
       const variables: Record<string, string> = {
         '--x': String(anotacion.punto?.x ?? 0.5),

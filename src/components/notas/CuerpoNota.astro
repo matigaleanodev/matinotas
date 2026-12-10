@@ -33,10 +33,14 @@ const prioritaria = primeraImagen(
 <script>
   import { iniciarMovimiento } from '../../scripts/movimiento';
 
-  let detener: (() => void) | undefined;
-  void iniciarMovimiento().then((revertir) => {
-    detener = revertir;
-  });
+  // Si la navegación llega antes de que GSAP termine de cargar, se revierte al resolverse.
+  const iniciado = iniciarMovimiento();
   // Con las transiciones de Astro, la navegación revierte timelines y ScrollTriggers.
-  document.addEventListener('astro:before-swap', () => detener?.(), { once: true });
+  document.addEventListener(
+    'astro:before-swap',
+    () => void iniciado.then((revertir) => revertir()),
+    {
+      once: true,
+    },
+  );
 </script>

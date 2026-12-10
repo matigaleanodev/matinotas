@@ -118,10 +118,20 @@ function armar(gsap: Gsap, raiz: ParentNode) {
   }
 }
 
+const PROPIEDADES_ANIMADAS = ['transform', 'translate', 'rotate', 'scale', 'opacity', 'clip-path'];
+
+/**
+ * Quita los estados observables y los estilos en línea que deja GSAP, incluidos los que
+ * escribe al revertir cuando el CSS ya declara un `rotate` estático. El aspecto en reposo
+ * es el del CSS, que vuelve a aplicarse solo.
+ */
 function limpiarEstados(raiz: ParentNode) {
   delete document.documentElement.dataset.movimiento;
   for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-movimiento-estado]')) {
     delete elemento.dataset[ESTADO];
+  }
+  for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-recurso], [data-recurso] *')) {
+    for (const propiedad of PROPIEDADES_ANIMADAS) elemento.style.removeProperty(propiedad);
   }
 }
 

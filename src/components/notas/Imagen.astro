@@ -24,7 +24,10 @@ const {
   holgura = false,
 } = Astro.props;
 
-const disposicion = disponerAnotaciones(recurso.anotaciones);
+// Ancho de la columna de lectura en escritorio (ver `sizes`), para estimar el alto de la imagen.
+const ANCHO_COLUMNA_REM = 40;
+const altoEstimado = (recurso.imagen.height / recurso.imagen.width) * ANCHO_COLUMNA_REM;
+const disposicion = disponerAnotaciones(recurso.anotaciones, altoEstimado);
 const idComentarios = `${ambito}-${recurso.id}-comentarios`;
 const reservas = `--reserva-arriba:${disposicion.reservaArriba}rem;--reserva-abajo:${
   disposicion.reservaAbajo + (holgura ? 1.5 : 0)
@@ -259,16 +262,10 @@ const colaDe = {
   .anotaciones li[data-variante='marcador'] {
     width: fit-content;
     padding: 0.1rem 0.5rem;
-    background: rgb(234 201 93 / 0.6);
+    background: var(--matinotas-highlight-suave);
     color: var(--matinotas-ink);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-  }
-
-  @media (max-width: 75.99rem) {
-    .recurso-imagen {
-      overflow-x: clip;
-    }
   }
 
   /* Escritorio ancho: los comentarios salen al margen, a la altura de su punto. */

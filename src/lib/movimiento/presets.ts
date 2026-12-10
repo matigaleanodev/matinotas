@@ -2,7 +2,8 @@
  * Presets de movimiento. Son datos puros: el contenido elige una variante semántica
  * (`movimiento`) y aquí se traduce a pasos; `src/scripts/movimiento.ts` los ejecuta con GSAP.
  * Solo se animan `transform`, `opacity` y revelados por `clip-path`, de modo que el diseño
- * no cambia de tamaño ni de posición.
+ * no cambia de tamaño ni de posición. La única excepción es el barrido del marcador
+ * (`--barrido`, el tamaño del fondo): solo repinta, no altera el diseño.
  */
 
 export const TIEMPOS = { instante: 0.25, breve: 0.45, medio: 0.8, largo: 1.1 } as const;

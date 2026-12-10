@@ -88,4 +88,18 @@ describe('disponerAnotaciones', () => {
     expect(resultado.anotaciones[0]!.estilo).toContain('--x:0.5');
     expect(resultado.anotaciones[0]!.estilo).toContain('--y:0.5');
   });
+
+  test('una pila lateral que se pasa de la imagen reserva espacio inferior', () => {
+    const largo = 'un comentario bastante largo que ocupa varias líneas en la columna angosta';
+    const anotaciones = [0.8, 0.85, 0.9, 0.95].map((y) => nota(largo, 'derecha', y));
+    const sinAlto = disponerAnotaciones(anotaciones);
+    const conAlto = disponerAnotaciones(anotaciones, 12);
+    expect(sinAlto.reservaAbajo).toBe(0);
+    expect(conAlto.reservaAbajo).toBeGreaterThan(10);
+  });
+
+  test('una pila que cabe en la imagen no reserva nada', () => {
+    const resultado = disponerAnotaciones([nota('corto', 'derecha', 0.1)], 30);
+    expect(resultado.reservaAbajo).toBe(0);
+  });
 });

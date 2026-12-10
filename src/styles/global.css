@@ -28,6 +28,7 @@
   --matinotas-sticky-sage: #d9dec5;
   /* Papel de los marcos de fotografía y capturas. */
   --matinotas-paper-light: #fbf8f1;
+  --matinotas-highlight-suave: color-mix(in srgb, var(--matinotas-highlight) 60%, transparent);
   --shadow-papel: 0 0.25rem 1rem rgb(37 33 30 / 0.18);
   --shadow-adhesiva: 0 1px 2px rgb(37 33 30 / 0.2), 0 0.6rem 1rem -0.4rem rgb(37 33 30 / 0.3);
 }

@@ -117,6 +117,8 @@ test.describe('catálogo de recursos gráficos', () => {
     const page = await contexto.newPage();
     await page.goto(`http://127.0.0.1:4322${RUTA}`);
     for (const selector of [
+      'figure[data-recurso="imagen"]',
+      '[data-recurso="composicion"]',
       '.anotaciones li',
       '[data-recurso="adhesiva"]',
       '[data-recurso="destacado"]',
@@ -187,6 +189,44 @@ test.describe('movimiento', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-movimiento', /.+/);
     expect(await page.locator('[data-movimiento-estado]').count()).toBe(0);
     expect(await page.locator('[style*="clip-path"]').count()).toBe(0);
+    expect(await page.locator('[data-recurso][style*="opacity"]').count()).toBe(0);
+    expect(await page.locator('[data-recurso][style*="transform"]').count()).toBe(0);
+  });
+
+  test('si el script de movimiento no carga, el contenido se lee igual', async ({ page }) => {
+    await page.route(/gsap|movimiento/i, (ruta) => ruta.abort());
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(RUTA);
+    for (const selector of ['figure[data-recurso="imagen"]', '[data-recurso="adhesiva"]']) {
+      for (const elemento of await page.locator(selector).all()) {
+        await elemento.scrollIntoViewIfNeeded();
+        expect(await elemento.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+      }
+    }
+  });
+
+  test('con 4 anotaciones laterales ningún comentario pisa el pie ni el texto siguiente', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(RUTA);
+    for (const figura of await page
+      .locator('figure[data-recurso="imagen"]:not([data-compacta])')
+      .all()) {
+      const comentarios = figura.locator('li');
+      const pie = figura.locator('figcaption');
+      if ((await comentarios.count()) === 0 || (await pie.count()) === 0) continue;
+      const cajaPie = await pie.boundingBox();
+      for (const li of await comentarios.all()) {
+        if ((await li.evaluate((el) => getComputedStyle(el).position)) !== 'absolute') continue;
+        const caja = await li.boundingBox();
+        const lado = await li.getAttribute('data-lado');
+        if (lado === 'derecha' || lado === 'izquierda') {
+          expect(caja!.y + caja!.height).toBeLessThanOrEqual(cajaPie!.y + 1);
+        }
+      }
+    }
   });
 
   test('el desplazamiento nativo y el teclado siguen funcionando', async ({ page }) => {

@@ -2,7 +2,7 @@
 
 Cuaderno creativo de Matías Galeano. Su colección de Notas reúne proyectos, ideas, reflexiones y experimentos.
 
-El proyecto genera un sitio estático con Astro, TypeScript y Tailwind CSS. La [portada](docs/portada.md) se arma a partir de las notas publicadas.
+El proyecto genera un sitio estático con Astro, TypeScript y Tailwind CSS. La [portada](docs/portada.md), el listado y las [páginas de lectura](docs/lectura.md) se arman a partir de las notas publicadas.
 
 ## Desarrollo local
 

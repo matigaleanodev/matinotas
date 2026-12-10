@@ -17,7 +17,7 @@ import SinNotas from './SinNotas.astro';
 interface Props {
   notas: readonly NotaCargada[];
   etiquetas: readonly EtiquetaCargada[];
-  /** Destino de lectura de cada nota. Se conecta cuando existan las páginas de lectura. */
+  /** Destino de lectura de cada nota. Las vistas previas no lo pasan: no tienen páginas. */
   enlaceDe?: (nota: NotaCargada) => string | undefined;
 }
 

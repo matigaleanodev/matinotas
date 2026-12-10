@@ -4,6 +4,7 @@ import {
   destacadas,
   ordenarPorFecha,
   publicadas,
+  rutaDeNota,
   recursosPorId,
   resolverEtiquetas,
   resolverRelacionadas,
@@ -125,5 +126,11 @@ describe('recursos', () => {
   test('indexa los recursos por id', () => {
     const n = publicada('x', { recursos: [adhesiva('uno'), adhesiva('dos')] });
     expect([...recursosPorId(n).keys()]).toEqual(['uno', 'dos']);
+  });
+});
+
+describe('rutaDeNota', () => {
+  test('usa el id como slug bajo /notas/', () => {
+    expect(rutaDeNota({ id: 'una-cancion-por-dia' })).toBe('/notas/una-cancion-por-dia/');
   });
 });

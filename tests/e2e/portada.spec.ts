@@ -147,7 +147,7 @@ test.describe('portada con publicaciones (vista previa)', () => {
     );
   });
 
-  test('sin páginas de lectura, los títulos no son enlaces rotos', async ({ page }) => {
+  test('las notas provisionales no tienen página: sus títulos no son enlaces', async ({ page }) => {
     await page.goto(`${PREVIA}/completa/`);
     await expect(page.locator('h3 a')).toHaveCount(0);
   });

@@ -1,6 +1,7 @@
 ---
 import Portada from '../components/portada/Portada.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { rutaDeNota } from '../lib/notas/consultas';
 import { cargarColeccion, notasPublicas } from '../lib/notas/repositorio';
 
 const notas = await notasPublicas();
@@ -11,5 +12,5 @@ const { etiquetas } = await cargarColeccion();
   title="Matinotas · cuaderno creativo de Matías Galeano"
   description="Ideas, proyectos y otras cosas que vale la pena mirar de cerca."
 >
-  <Portada notas={notas} etiquetas={etiquetas} />
+  <Portada notas={notas} etiquetas={etiquetas} enlaceDe={rutaDeNota} />
 </BaseLayout>

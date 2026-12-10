@@ -102,4 +102,21 @@ describe('disponerAnotaciones', () => {
     const resultado = disponerAnotaciones([nota('corto', 'derecha', 0.1)], 30);
     expect(resultado.reservaAbajo).toBe(0);
   });
+
+  test('solo marca como apiladas las anotaciones con otra antes en su lado', () => {
+    const resultado = disponerAnotaciones([
+      nota('uno', 'derecha', 0.2),
+      nota('dos', 'derecha', 0.3),
+      nota('tres', 'izquierda', 0.3),
+      nota('cuatro', 'arriba'),
+    ]);
+    expect(resultado.anotaciones.map((a) => a.apilada)).toEqual([false, true, false, false]);
+  });
+
+  test('la estimación de alto es conservadora ante una letra manuscrita más ancha', () => {
+    // 12 rem de columna: con Caveat caben unos 28 caracteres por línea, con una tipografía
+    // de reemplazo más ancha menos; la estimación parte de la hipótesis más ancha.
+    const texto = 'abcdefghi '.repeat(6).trim();
+    expect(estimarAlto(texto, 12)).toBeGreaterThanOrEqual(estimarAlto('abcdefghi', 12) * 2);
+  });
 });

@@ -78,6 +78,7 @@ const colaDe = {
                 aria-hidden="true"
                 data-anotacion={anotacion.indice}
                 data-parte="marca"
+                data-con-movimiento={anotacion.movimiento ? '' : undefined}
                 style={anotacion.estilo}
               >
                 {disposicion.numerar ? anotacion.numero : ''}
@@ -89,17 +90,24 @@ const colaDe = {
                     aria-hidden="true"
                     data-anotacion={anotacion.indice}
                     data-parte="flecha"
+                    data-con-movimiento={anotacion.movimiento ? '' : undefined}
                     data-lado={anotacion.lado}
+                    data-apilada={anotacion.apilada ? '' : undefined}
                     data-cola={colaDe[haciaElPuntoAncho[anotacion.lado]]}
                     style={anotacion.estilo}
                   >
-                    <Flecha tipo={anotacion.flecha} direccion={haciaElPuntoAncho[anotacion.lado]} />
+                    <Flecha
+                      tipo={anotacion.flecha}
+                      direccion={haciaElPuntoAncho[anotacion.lado]}
+                      caida={anotacion.apilada}
+                    />
                   </span>
                   <span
                     class="caja-flecha movil"
                     aria-hidden="true"
                     data-anotacion={anotacion.indice}
                     data-parte="flecha"
+                    data-con-movimiento={anotacion.movimiento ? '' : undefined}
                     data-movil={anotacion.movil}
                     data-cola={colaDe[haciaElPuntoMovil[anotacion.movil]]}
                     style={anotacion.estilo}
@@ -284,15 +292,20 @@ const colaDe = {
     }
     .ancha[data-lado='derecha'] {
       left: calc(var(--x) * 100% + 0.8rem);
-      width: calc((1 - var(--x)) * 100% + 0.45rem + 1.25rem);
+      width: calc((1 - var(--x)) * 100% + 0.4rem);
       top: calc(var(--y) * 100% - 1.25rem);
       height: 2.5rem;
     }
     .ancha[data-lado='izquierda'] {
       right: calc((1 - var(--x)) * 100% + 0.8rem);
-      width: calc(var(--x) * 100% + 0.45rem + 1.25rem);
+      width: calc(var(--x) * 100% + 0.4rem);
       top: calc(var(--y) * 100% - 1.25rem);
       height: 2.5rem;
+    }
+    /* Comentario apilado: la flecha baja desde el punto hasta la primera línea de su texto. */
+    .ancha[data-apilada] {
+      top: calc(var(--y) * 100%);
+      height: max(1.5rem, calc(var(--top) + 0.85rem - var(--y) * 100%));
     }
     .ancha[data-lado='arriba'],
     .ancha[data-lado='abajo'] {

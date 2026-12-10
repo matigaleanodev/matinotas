@@ -8,19 +8,34 @@ interface Props {
   tipo?: 'curva' | 'recta';
   /** Hacia dónde apunta la punta. */
   direccion: 'izquierda' | 'derecha' | 'arriba' | 'abajo';
+  /**
+   * Solo en horizontal: la cola queda más abajo que la punta. Es la flecha de un comentario
+   * que el apilado de su lado desplazó hacia abajo; la punta se ancla en la esquina superior.
+   */
+  caida?: boolean;
 }
 
-const { tipo = 'curva', direccion } = Astro.props;
+const { tipo = 'curva', direccion, caida = false } = Astro.props;
 const horizontal = direccion === 'izquierda' || direccion === 'derecha';
 // La figura base apunta a la izquierda (horizontal) o arriba (vertical); CSS la refleja.
 const trazos = {
   horizontal: { curva: 'M100 22 C78 92 42 6 0 55', recta: 'M100 30 Q50 40 0 55' },
   vertical: { curva: 'M22 100 C92 78 6 42 55 0', recta: 'M30 100 Q40 50 55 0' },
 } as const;
-const d = trazos[horizontal ? 'horizontal' : 'vertical'][tipo];
+const trazosCaida = {
+  curva: 'M100 100 C70 100 30 0 0 0',
+  recta: 'M100 100 Q50 90 0 0',
+} as const;
+const d =
+  caida && horizontal ? trazosCaida[tipo] : trazos[horizontal ? 'horizontal' : 'vertical'][tipo];
 ---
 
-<span class="flecha" data-direccion={direccion} aria-hidden="true">
+<span
+  class="flecha"
+  data-direccion={direccion}
+  data-caida={caida && horizontal ? '' : undefined}
+  aria-hidden="true"
+>
   <svg class="linea" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
     <path d={d}></path>
   </svg>
@@ -76,6 +91,10 @@ const d = trazos[horizontal ? 'horizontal' : 'vertical'][tipo];
     right: 0;
     top: 55%;
     transform: translate(19%, -50%) rotate(180deg);
+  }
+  [data-caida][data-direccion='izquierda'] .punta,
+  [data-caida][data-direccion='derecha'] .punta {
+    top: 0;
   }
   [data-direccion='arriba'] .punta {
     top: 0;

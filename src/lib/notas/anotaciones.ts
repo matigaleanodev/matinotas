@@ -9,7 +9,7 @@ type Anotacion = Imagen['anotaciones'][number];
  * para que los comentarios del mismo lado se apilen sin superponerse.
  */
 
-const REM_POR_CARACTER = 0.6;
+const REM_POR_CARACTER = 0.7;
 const ALTO_LINEA = 1.7;
 const RELLENO = 0.5;
 const SEPARACION = 0.75;
@@ -44,6 +44,8 @@ export interface AnotacionDispuesta extends Anotacion {
   indice: number;
   /** Número visible (base 1) cuando hay más de una anotación. */
   numero: number;
+  /** Hay otro comentario antes en su lado: puede quedar desplazado de su punto. */
+  apilada: boolean;
   /** Variables CSS (`--x`, `--y`, `--top`, `--nivel`) que usa el componente. */
   estilo: string;
 }
@@ -69,6 +71,7 @@ export function disponerAnotaciones(
   altoImagenRem?: number,
 ): Disposicion {
   const estilos = new Map<number, Record<string, string>>();
+  const apiladas = new Set<number>();
   let finLateral = 0;
 
   for (const lado of ['izquierda', 'derecha'] as const) {
@@ -85,6 +88,7 @@ export function disponerAnotaciones(
         ? `max(${base}, calc(${anterior.top} + ${rem(anterior.alto + SEPARACION)}))`
         : `max(${base}, 0rem)`;
       estilos.set(indice, { '--top': top });
+      if (anterior) apiladas.add(indice);
       const alto = estimarAlto(anotacion.texto, ANCHO_LATERAL);
       const topRem = Math.max(
         (anotacion.punto?.y ?? 0) * (altoImagenRem ?? 0) - 0.5,
@@ -123,6 +127,7 @@ export function disponerAnotaciones(
         ...anotacion,
         indice,
         numero: indice + 1,
+        apilada: apiladas.has(indice),
         estilo: Object.entries(variables)
           .map(([nombre, valor]) => `${nombre}:${valor}`)
           .join(';'),

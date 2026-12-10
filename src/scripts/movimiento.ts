@@ -184,13 +184,16 @@ function dibujo(gsap: Gsap, figura: HTMLElement) {
         },
   });
   for (const paso of plan) {
+    // Ligado al scroll el dibujo tiene que poder volver atrás: no se limpian los estilos. Y
+    // `clearProps` no puede ir presente con valor `undefined`, porque GSAP lo lee al terminar.
+    const limpiar = conScroll ? {} : { clearProps: Object.keys(paso.desde).join(',') };
     tl.from(
       partes[paso.parte],
       {
         ...paso.desde,
         duration: paso.duracion,
         ease: conScroll ? 'none' : paso.curva,
-        clearProps: conScroll ? undefined : Object.keys(paso.desde).join(','),
+        ...limpiar,
       },
       paso.posicion,
     );

@@ -374,6 +374,32 @@ test.describe('dibujos, subrayados y márgenes', () => {
     await contexto.close();
   });
 
+  test('con movimiento un dibujo «recorrer» llega al final sin errores y vuelve atrás', async ({
+    page,
+  }) => {
+    const errores = vigilarErrores(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(RUTA);
+    await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'activo');
+    const caminata = page.locator('[data-dibujo="caminata"]');
+    const ultimoTrazo = caminata.locator('[data-paso="trazo"]').last();
+    const desplazamiento = () =>
+      ultimoTrazo.evaluate((el) => Number(getComputedStyle(el).strokeDashoffset.replace('px', '')));
+    await caminata.scrollIntoViewIfNeeded();
+    // Pasar de largo el dibujo completa la línea de tiempo: ahí GSAP termina sus tweens.
+    await page.evaluate(() =>
+      window.scrollTo(
+        0,
+        document.querySelector('[data-dibujo="caminata"]')!.getBoundingClientRect().bottom +
+          window.scrollY,
+      ),
+    );
+    await expect.poll(desplazamiento, { timeout: 5000 }).toBeLessThan(0.001);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(desplazamiento, { timeout: 5000 }).toBeGreaterThan(0.5);
+    expect(errores).toEqual([]);
+  });
+
   test('con movimiento un dibujo «construir» termina completo', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(RUTA);

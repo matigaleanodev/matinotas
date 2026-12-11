@@ -1,0 +1,27 @@
+# Registro de cambios
+
+Cada release toma sus notas de la sección `## X.Y.Z` correspondiente.
+
+## 1.0.0
+
+Primera versión de **Matinotas**, el cuaderno creativo de Matías Galeano: un lugar para contar ideas, proyectos y procesos, pensado para leerse sin saber nada de programación. Está en [notas.matiasgaleano.dev](https://notas.matiasgaleano.dev).
+
+### Qué trae
+
+- **Un cuaderno editorial personal.** Papel color crema, tipografía manuscrita y notas que conviven sin categorías rígidas.
+- **Portada y listado.** La portada presenta las notas destacadas y recientes; en Notas están todas.
+- **Lectura cómoda en cualquier pantalla.** Del teléfono al escritorio, con las anotaciones acomodadas a cada ancho.
+- **Recursos gráficos y anotaciones a mano.** Dibujos originales, notas adhesivas, subrayados, frases rodeadas y capturas comentadas con flechas.
+- **Animaciones editoriales.** Los trazos se dibujan y los papeles se asientan a medida que avanzás, sin interrumpir la lectura.
+- **Accesibilidad.** Navegación por teclado, textos alternativos, contenido legible sin JavaScript y respeto por la preferencia de movimiento reducido.
+- **Para seguirlo y compartirlo.** Feed RSS, mapa del sitio y vista previa con imagen al compartir un enlace.
+
+### Las tres primeras notas
+
+- **Un lugar para mis ideas**: una caminata, media hora de charla y qué tipo de cosas quiero contar acá.
+- **Una canción por día**: la historia detrás de Daywave y su regla de una canción compartida por fecha.
+- **Diseñar también es descartar**: de dónde salen las dos rayas que están debajo de Matinotas.
+
+### Debajo del capó
+
+Sitio estático hecho con Astro, publicado en Cloudflare Workers con despliegue automático y verificado. Sin cuentas, cookies ni analítica.

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-verificacion/
+coverage/
+.astro/
+playwright-report/
+test-results/
+.wrangler/
+package-lock.json

@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Portada from '../../components/portada/Portada.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../estilos.css';
+import { ESCENARIOS, ETIQUETAS } from './_datos';
+import type { Escenario } from './_datos';
+
+/**
+ * Vista previa de la portada con contenido provisional. `astro.config.mjs` registra esta ruta
+ * solo en `astro dev` y en el build de verificación.
+ */
+export const getStaticPaths = (() => {
+  return Object.keys(ESCENARIOS).map((escenario) => ({ params: { escenario } }));
+}) satisfies GetStaticPaths;
+
+const escenario = Astro.params.escenario as Escenario;
+---
+
+<BaseLayout title={`Portada · vista previa (${escenario})`} noindex>
+  <p class="bg-ink px-4 py-1 text-center font-functional text-sm text-paper" data-aviso-provisional>
+    Vista previa con contenido provisional de prueba ({escenario}). No se publica.
+  </p>
+  <Portada notas={ESCENARIOS[escenario]} etiquetas={ETIQUETAS} />
+</BaseLayout>

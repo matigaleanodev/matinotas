@@ -1,0 +1,28 @@
+---
+import type { RecursoNota } from '../../lib/notas/esquema';
+import Adhesiva from './Adhesiva.astro';
+import Composicion from './Composicion.astro';
+import Destacado from './Destacado.astro';
+import Dibujo from './Dibujo.astro';
+import Imagen from './Imagen.astro';
+
+interface Props {
+  recurso: RecursoNota;
+  recursos: Map<string, RecursoNota>;
+  ambito?: string;
+  /** Id de la imagen de la página que se carga sin diferir. */
+  prioritaria?: string;
+}
+
+const { recurso, recursos, ambito, prioritaria } = Astro.props;
+---
+
+{recurso.tipo === 'imagen' && (
+  <Imagen recurso={recurso} ambito={ambito} prioritaria={prioritaria === recurso.id} />
+)}
+{recurso.tipo === 'adhesiva' && <Adhesiva recurso={recurso} />}
+{recurso.tipo === 'destacado' && <Destacado recurso={recurso} />}
+{recurso.tipo === 'composicion' && (
+  <Composicion recurso={recurso} recursos={recursos} ambito={ambito} prioritaria={prioritaria} />
+)}
+{recurso.tipo === 'dibujo' && <Dibujo recurso={recurso} ambito={ambito} />}

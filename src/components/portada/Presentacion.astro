@@ -1,0 +1,99 @@
+---
+import Comentario from '../notas/Comentario.astro';
+import Subrayado from '../notas/Subrayado.astro';
+
+/**
+ * Apertura de la portada: el título es la pieza dominante, con el subrayado bicolor y la
+ * anotación «Cuaderno creativo». El título nunca se oculta para animarlo; se mueven los
+ * gestos manuscritos que lo acompañan (`data-retraso` ordena la secuencia de entrada).
+ */
+interface Props {
+  /** Enlace a las notas de la misma página; se omite cuando todavía no hay ninguna. */
+  hayNotas: boolean;
+}
+
+const { hayNotas } = Astro.props;
+---
+
+<div class="apertura">
+  <div class="rotulo" data-retraso="0.7">
+    <Comentario texto="Cuaderno creativo" movimiento="escribir" />
+  </div>
+  <h1>
+    Matinotas
+    <span class="trazo" data-retraso="0.15">
+      <Subrayado variante="titulo" movimiento="trazar" />
+    </span>
+  </h1>
+  <p class="intro">Ideas, proyectos y otras cosas que vale la pena mirar de cerca.</p>
+  {hayNotas && (
+    <p class="saltar">
+      <a href="#notas">Recorrer las notas</a>
+    </p>
+  )}
+</div>
+
+<style>
+  .apertura {
+    position: relative;
+    padding-left: clamp(0.9rem, 4vw, 3rem);
+  }
+  /* El corchete trazado en el margen: la marca con la que se aparta un párrafo en un cuaderno. */
+  .apertura::before {
+    content: '';
+    position: absolute;
+    top: 1.5rem;
+    left: 0;
+    width: clamp(0.5rem, 1.5vw, 1.2rem);
+    height: min(13rem, 65%);
+    border: solid var(--matinotas-wine);
+    border-width: 1px 0 1px 1px;
+    rotate: -3deg;
+  }
+  .rotulo :global(.comentario) {
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 1.9rem);
+    rotate: -5deg;
+  }
+  h1 {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    color: var(--matinotas-wine);
+    font-family: var(--font-display);
+    /* El mínimo también depende del ancho: con la letra del navegador agrandada no se corta. */
+    font-size: clamp(min(4.5rem, 22vw), 24.5vw, 11.875rem);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+  .trazo {
+    position: absolute;
+    bottom: -0.04em;
+    left: 36%;
+    display: block;
+    width: 54%;
+    rotate: -2deg;
+  }
+  .intro {
+    max-width: 24rem;
+    margin: 1.75rem 0 0;
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.4375rem);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .saltar {
+    margin: 0.75rem 0 0;
+  }
+  .saltar a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    color: var(--matinotas-wine);
+    font: 600 0.9375rem var(--font-functional);
+    text-decoration-line: underline;
+    text-underline-offset: 0.3em;
+  }
+  .saltar a:hover {
+    text-decoration-thickness: 2px;
+  }
+</style>

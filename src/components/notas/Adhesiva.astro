@@ -1,0 +1,262 @@
+---
+import type { RecursoNota } from '../../lib/notas/esquema';
+
+interface Props {
+  recurso: Extract<RecursoNota, { tipo: 'adhesiva' }>;
+  /** Dentro de una composición con su imagen: se coloca sobre ella según `ancla.posicion`. */
+  colocada?: boolean;
+  /**
+   * Solo para usos fuera de una nota (portada, listados): convierte la adhesiva en un enlace
+   * que se levanta al pasar el cursor o recibir el foco. Una adhesiva sin `href` es papel.
+   */
+  href?: string;
+}
+
+/*
+ * Slot opcional `dibujo`: un boceto sobre el mismo papel, encima del texto. El dibujo es
+ * decorativo o trae su propio texto alternativo; la adhesiva no cambia de forma ni de color.
+ */
+
+const { recurso, colocada = false, href } = Astro.props;
+const Etiqueta = href ? 'a' : 'div';
+---
+
+<Etiqueta
+  class="adhesiva"
+  href={href}
+  role={href ? undefined : 'note'}
+  data-recurso="adhesiva"
+  data-color={recurso.color}
+  data-tipografia={recurso.tipografia}
+  data-inclinacion={recurso.inclinacion}
+  data-tamano={recurso.tamano}
+  data-intencion={recurso.intencion}
+  data-ancla={recurso.ancla?.recurso}
+  data-posicion={recurso.ancla?.posicion}
+  data-colocada={colocada ? '' : undefined}
+  data-lugar={
+    !colocada && !href && recurso.lugar && recurso.lugar !== 'columna' ? recurso.lugar : undefined
+  }
+  data-enlace={href ? '' : undefined}
+  data-movimiento={recurso.movimiento}
+>
+  {Astro.slots.has('dibujo') && (
+    <div class="dibujo">
+      <slot name="dibujo" />
+    </div>
+  )}
+  <p>{recurso.texto}</p>
+</Etiqueta>
+
+<style>
+  .adhesiva {
+    --adhesiva-base: var(--matinotas-highlight);
+    --franja: color-mix(
+      in srgb,
+      var(--adhesiva-base) var(--adhesiva-franja-mezcla),
+      var(--matinotas-ink)
+    );
+    --doblez: color-mix(
+      in srgb,
+      var(--adhesiva-base) var(--adhesiva-doblez-mezcla),
+      var(--matinotas-paper-light)
+    );
+    --corte: 1rem;
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: min(16rem, calc(100% - 1rem));
+    margin: 2rem 0.5rem;
+    padding: 1.15rem 1.6rem 1.05rem 1.1rem;
+    /* La franja del borde pegado y la esquina levantada: el papel no es un rectángulo. */
+    background:
+      linear-gradient(to bottom, var(--franja) 0 0.4rem, transparent 0.4rem),
+      linear-gradient(315deg, transparent var(--corte), var(--adhesiva-base) var(--corte));
+    border-radius: 0.1rem 0.2rem 0 0.15rem;
+    /* `drop-shadow` sigue el contorno recortado; `box-shadow` mostraría el rectángulo. */
+    filter: var(--sombra-recorte);
+    color: var(--tinta-manuscrita);
+    font-family: var(--font-hand);
+    font-size: 1.5rem;
+    line-height: 1.15;
+    text-decoration: none;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    z-index: var(--capa-adhesiva);
+  }
+  .adhesiva p {
+    margin: 0;
+  }
+  .dibujo :global(:is(img, svg)) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  /* El doblez: la mitad levantada de la esquina que el fondo dejó transparente. */
+  .adhesiva::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc(var(--corte) * 1.42);
+    height: calc(var(--corte) * 1.42);
+    background: linear-gradient(315deg, transparent 50%, var(--doblez) 50%);
+    box-shadow: -1px -1px 2px -1px rgb(37 33 30 / 0.25);
+  }
+  /* Cinta (comentario, pausa) o chinche (aclaración, idea). */
+  .adhesiva::before {
+    content: '';
+    position: absolute;
+    top: -0.65rem;
+    left: 50%;
+    width: 3.2rem;
+    height: 1.2rem;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: color-mix(in srgb, var(--matinotas-paper) 62%, transparent);
+    box-shadow: 0 1px 2px rgb(37 33 30 / 0.15);
+    z-index: var(--capa-sujecion);
+  }
+  [data-intencion='aclaracion']::before,
+  [data-intencion='idea']::before {
+    top: -0.4rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    rotate: 0deg;
+    border-radius: 50%;
+    background: var(--matinotas-wine);
+    box-shadow: 0 2px 3px rgb(37 33 30 / 0.35);
+  }
+  [data-color='rosa'] {
+    --adhesiva-base: var(--matinotas-sticky-rose);
+  }
+  [data-color='salvia'] {
+    --adhesiva-base: var(--matinotas-sticky-sage);
+  }
+  /* La tipografía impresa es de lectura: tinta oscura, sin firma manuscrita. */
+  [data-tipografia='impresa'] {
+    color: var(--matinotas-ink);
+    font-family: var(--font-functional);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  [data-tamano='chico'] {
+    --corte: 0.8rem;
+    max-width: min(11rem, 100%);
+    padding: 1rem 1.5rem 0.9rem 0.9rem;
+    font-size: 1.25rem;
+  }
+  [data-tamano='chico'][data-tipografia='impresa'] {
+    font-size: 0.875rem;
+  }
+  [data-intencion='pausa'] {
+    margin-inline: auto;
+    max-width: min(22rem, 100%);
+    text-align: center;
+  }
+  [data-intencion='idea'] {
+    padding-block: 1.25rem 1rem;
+  }
+  /* Rotación con la propiedad `rotate`: GSAP escribe `transform` y no compite con ella. */
+  [data-inclinacion='izquierda'] {
+    rotate: calc(var(--giro-medio) * -1);
+  }
+  [data-inclinacion='derecha'] {
+    rotate: var(--giro-medio);
+  }
+
+  /* Microinteracción: solo una adhesiva que es enlace se levanta y responde al teclado. */
+  [data-enlace] {
+    cursor: pointer;
+    transition:
+      translate 0.2s ease-out,
+      filter 0.2s ease-out;
+  }
+  [data-enlace]:hover,
+  [data-enlace]:focus-visible {
+    translate: 0 -0.2rem;
+  }
+  [data-enlace]:focus-visible {
+    outline: 2px solid var(--matinotas-ink);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-enlace] {
+      transition: none;
+    }
+    [data-enlace]:hover,
+    [data-enlace]:focus-visible {
+      translate: none;
+    }
+  }
+
+  /* Al margen: en pantallas angostas se recuesta sobre su lado de la columna; en escritorio
+     ancho sale al margen junto al párrafo que sigue, sin ocupar lugar en la columna. */
+  [data-lugar='margen-derecho'] {
+    margin-left: auto;
+  }
+  @media (min-width: 76rem) {
+    [data-lugar] {
+      --ancho-margen: 12rem;
+      width: var(--ancho-margen);
+      max-width: none;
+      margin-block: 0.25rem 1rem;
+    }
+    [data-lugar='margen-derecho'] {
+      float: right;
+      clear: right;
+      margin-right: calc((var(--ancho-margen) + 2.5rem) * -1);
+      margin-left: 0;
+    }
+    [data-lugar='margen-izquierdo'] {
+      float: left;
+      clear: left;
+      margin-left: calc((var(--ancho-margen) + 2.5rem) * -1);
+      margin-right: 0;
+    }
+  }
+
+  /* Sobre su imagen (dentro de una composición): se superpone a una esquina o borde. */
+  [data-colocada] {
+    margin: -1rem 0.5rem 0;
+    align-self: flex-start;
+  }
+  [data-colocada][data-posicion$='derecha'] {
+    align-self: flex-end;
+  }
+  @media (min-width: 40rem) {
+    [data-colocada] {
+      position: absolute;
+      margin: 0;
+      align-self: auto;
+    }
+    [data-colocada][data-posicion='arriba-izquierda'] {
+      top: -1rem;
+      left: -0.75rem;
+    }
+    [data-colocada][data-posicion='arriba-derecha'] {
+      top: -1rem;
+      right: -0.75rem;
+    }
+    [data-colocada][data-posicion='abajo-izquierda'] {
+      bottom: -1.25rem;
+      left: -0.75rem;
+    }
+    [data-colocada][data-posicion='abajo-derecha'] {
+      bottom: -1.25rem;
+      right: -0.75rem;
+    }
+    [data-colocada][data-posicion='izquierda'] {
+      top: 35%;
+      left: -1rem;
+    }
+    [data-colocada][data-posicion='derecha'] {
+      top: 35%;
+      right: -1rem;
+    }
+    [data-colocada]:not([data-posicion]) {
+      bottom: -1.25rem;
+      right: -0.75rem;
+    }
+  }
+</style>

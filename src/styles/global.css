@@ -1,16 +1,23 @@
-@import "tailwindcss";
+/* Las utilidades salen solo de lo que se publica. Las vistas internas suman las suyas desde
+   `src/verificacion/estilos.css`. */
+@import 'tailwindcss' source(none);
+@source '../components/notas';
+@source '../components/portada';
+@source '../components/sitio';
+@source '../layouts';
+@source '../pages';
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("../assets/fonts/instrument-serif-regular.ttf") format("truetype");
+  font-family: 'Instrument Serif';
+  src: url('../assets/fonts/instrument-serif-regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Caveat";
-  src: url("../assets/fonts/caveat.ttf") format("truetype");
+  font-family: 'Caveat';
+  src: url('../assets/fonts/caveat.woff2') format('woff2');
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -26,6 +33,27 @@
   --matinotas-rose: #d7a3a4;
   --matinotas-sticky-rose: #e5babc;
   --matinotas-sticky-sage: #d9dec5;
+  /* Papel de los marcos de fotografía y capturas. */
+  --matinotas-paper-light: #fbf8f1;
+  --matinotas-highlight-suave: color-mix(in srgb, var(--matinotas-highlight) 60%, transparent);
+  --shadow-papel: 0 0.25rem 1rem rgb(37 33 30 / 0.18);
+  /* Para papeles recortados con `clip-path`: `box-shadow` se recortaría, `drop-shadow` no. */
+  --sombra-recorte: drop-shadow(0 1px 1px rgb(37 33 30 / 0.28))
+    drop-shadow(0 0.5rem 0.6rem rgb(37 33 30 / 0.2));
+  /* Tinta de las anotaciones y los textos manuscritos sobre papel claro. */
+  --tinta-manuscrita: var(--matinotas-wine);
+  /* Proporciones de la franja pegada y del doblez de una adhesiva (ver Adhesiva.astro). */
+  --adhesiva-franja-mezcla: 82%;
+  --adhesiva-doblez-mezcla: 70%;
+  /* Inclinaciones del papel: solo tres, para que ninguna pieza parezca desordenada. */
+  --giro-leve: 0.8deg;
+  --giro-medio: 2deg;
+  --giro-marcado: 3.2deg;
+  /* Capas: las adhesivas encima del papel y la cinta o el chinche por sobre todo. */
+  --capa-adhesiva: 1;
+  --capa-sujecion: 2;
+  /* Espaciado editorial: respiro entre recursos y aire de las composiciones. */
+  --respiro-recurso: 2.5rem;
 }
 
 @theme inline {
@@ -38,8 +66,118 @@
   --color-rose: var(--matinotas-rose);
   --color-sticky-rose: var(--matinotas-sticky-rose);
   --color-sticky-sage: var(--matinotas-sticky-sage);
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
   --font-reading: Georgia, serif;
-  --font-hand: "Caveat", "Segoe Print", cursive;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
   --font-functional: Arial, sans-serif;
+}
+
+/* Evita el destello antes de que GSAP fije el estado inicial. La clase la pone un script en
+   el <head> solo con movimiento permitido y la quita el script de movimiento (o un plazo). */
+.espera-movimiento
+  :is([data-recurso][data-movimiento], li[data-movimiento], [data-con-movimiento]) {
+  opacity: 0;
+}
+/* Los subrayados del texto no se ocultan: solo esperan sin trazo hasta que el script los dibuje. */
+.espera-movimiento mark[data-subrayado] {
+  --barrido: 0%;
+  --barrido-tinta: 0%;
+}
+
+/* Fragmento subrayado dentro de un párrafo (`==así==` en Markdown): una franja de resaltador
+   y, encima, una línea fina de tinta, como el subrayado bicolor de la marca. Sigue el texto en
+   cada renglón. Se dibuja de izquierda a derecha con `--barrido` y `--barrido-tinta`. */
+mark[data-subrayado] {
+  --barrido: 100%;
+  --barrido-tinta: 100%;
+  padding-inline: 0.08em;
+  color: inherit;
+  background:
+    linear-gradient(var(--tinta-manuscrita), var(--tinta-manuscrita)) 0 calc(100% - 0.12em) /
+      var(--barrido-tinta) 0.09em no-repeat,
+    linear-gradient(var(--matinotas-highlight-suave), var(--matinotas-highlight-suave)) 0 88% /
+      var(--barrido) 0.5em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Papel recortado a mano, bordó y de borde irregular. Lo usan el destacado `recorte` y la
+   nota principal de la portada. La sombra sigue el borde: `box-shadow` mostraría un rectángulo. */
+.recorte-papel {
+  position: relative;
+  isolation: isolate;
+  filter: var(--sombra-recorte);
+}
+.recorte-papel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--matinotas-wine);
+  clip-path: polygon(
+    0 3%,
+    6% 0,
+    31% 2%,
+    58% 0,
+    83% 2%,
+    100% 0,
+    99% 38%,
+    100% 71%,
+    97% 100%,
+    70% 98%,
+    42% 100%,
+    14% 97%,
+    1% 100%,
+    2% 64%
+  );
+}
+
+/* Contenedor de las páginas públicas. */
+.pagina {
+  width: min(100% - clamp(2rem, 9vw, 9rem), 78.75rem);
+  margin-inline: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--matinotas-ink);
+  outline-offset: 3px;
+}
+.recorte-papel :focus-visible {
+  outline-color: var(--matinotas-paper);
+}
+
+/* Grano del papel de la identidad aprobada: textura fija, detrás de todo y sin eventos. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('../assets/portada/grano.svg');
+  opacity: 0.27;
+  pointer-events: none;
+}
+
+/* Al imprimir no hay recorrido que dispare las entradas: todo va en su estado final. */
+@media print {
+  [data-recurso],
+  [data-recurso] *,
+  li[data-movimiento],
+  [data-con-movimiento] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Las partes que entran con un recorte (la frase manuscrita, las flechas de una anotación)
+     se imprimen enteras aunque el script no haya llegado a ellas. */
+  [data-marca],
+  [data-anotacion][data-parte] {
+    clip-path: none !important;
+  }
+  [data-trazo],
+  [data-paso] {
+    stroke-dashoffset: 0 !important;
+  }
+  mark[data-subrayado] {
+    --barrido: 100% !important;
+    --barrido-tinta: 100% !important;
+  }
 }

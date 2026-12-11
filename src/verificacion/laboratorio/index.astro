@@ -1,0 +1,758 @@
+---
+import Adhesiva from '../../components/notas/Adhesiva.astro';
+import Comentario from '../../components/notas/Comentario.astro';
+import Destacado from '../../components/notas/Destacado.astro';
+import Flecha from '../../components/notas/Flecha.astro';
+import Dibujo from '../../components/notas/Dibujo.astro';
+import Recurso from '../../components/notas/Recurso.astro';
+import Subrayado from '../../components/notas/Subrayado.astro';
+import Raya from '../../components/sitio/Raya.astro';
+import Redes from '../../components/sitio/Redes.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../estilos.css';
+import ControlesLaboratorio from '../../components/verificacion/ControlesLaboratorio.astro';
+import boceto from '../../assets/portada/boceto-ideas.svg';
+import { subrayarHtml } from '../../lib/notas/subrayado';
+import { CATEGORIAS, DESPLAZAMIENTOS, GIROS, UMBRALES } from '../../lib/movimiento/presets';
+import {
+  COLORES,
+  INCLINACIONES,
+  INTENCIONES,
+  POSICIONES_RELATIVAS,
+  TEXTO_CORTO,
+  TEXTO_LARGO,
+  TEXTO_PALABRA_LARGA,
+  adhesiva,
+  anotacion,
+  capturaConAdhesiva,
+  destacado,
+  dibujo,
+  imagen,
+  pareja,
+} from './_datos';
+
+/**
+ * Laboratorio visual interno de los recursos gráficos y del movimiento. Usa los componentes
+ * reales con datos de muestra. `astro.config.mjs` registra esta ruta solo en `astro dev` y en
+ * el build de verificación (`npm run build:verificacion`).
+ */
+const sinRecursos = new Map();
+
+// Imágenes por formato.
+const formatos = (['captura', 'fotografia', 'boceto', 'ilustracion'] as const).map((formato) =>
+  imagen(`formato-${formato}`, formato === 'captura' ? 'hoy' : 'boceto', {
+    formato,
+    alt: `Imagen de muestra con formato ${formato}`,
+    pie: `Formato ${formato} (muestra).`,
+    movimiento: 'girar-suave',
+  }),
+);
+
+// Imágenes anotadas.
+const cuatro = imagen('anotada-cuatro', 'hoy', {
+  alt: 'Captura de muestra con cuatro anotaciones',
+  pie: 'Cuatro anotaciones, una por lado (muestra).',
+  anotaciones: [
+    anotacion({
+      texto: 'a la derecha, curva',
+      punto: { x: 0.7, y: 0.3 },
+      lado: 'derecha',
+      movimiento: 'dibujar',
+    }),
+    anotacion({
+      texto: 'a la izquierda, recta',
+      punto: { x: 0.2, y: 0.5 },
+      lado: 'izquierda',
+      flecha: 'recta',
+      movimiento: 'dibujar',
+    }),
+    anotacion({
+      texto: 'arriba, sobre la imagen en móvil',
+      punto: { x: 0.5, y: 0.15 },
+      lado: 'arriba',
+      movil: 'sobre-imagen',
+      flecha: 'recta',
+      movimiento: 'dibujar',
+    }),
+    anotacion({
+      texto: 'abajo, sin flecha',
+      lado: 'abajo',
+      flecha: 'ninguna',
+      variante: 'marcador',
+      movimiento: 'despues',
+    }),
+  ],
+});
+const colision = imagen('anotada-colision', 'hoy', {
+  alt: 'Captura de muestra con dos anotaciones muy cercanas',
+  pie: 'Dos anotaciones del mismo lado y punto casi igual: se apilan sin pisarse (muestra).',
+  anotaciones: [
+    anotacion({
+      texto: 'primera, muy cerca de la segunda',
+      punto: { x: 0.5, y: 0.4 },
+      movimiento: 'dibujar',
+    }),
+    anotacion({
+      texto: 'segunda, apilada debajo de la primera',
+      punto: { x: 0.52, y: 0.42 },
+      flecha: 'recta',
+      variante: 'marcador',
+      movimiento: 'dibujar',
+    }),
+  ],
+});
+
+// Composiciones.
+const anclajes = POSICIONES_RELATIVAS.map((posicion) => {
+  const captura = imagen(`ancla-${posicion}`, 'historial', {
+    alt: 'Captura de muestra con una adhesiva anclada',
+    pie: `Ancla ${posicion} (muestra).`,
+  });
+  const nota = adhesiva(`nota-${posicion}`, posicion.replace('-', ' '), {
+    color: 'rosa',
+    inclinacion: 'izquierda',
+    ancla: { recurso: captura.id, posicion },
+  });
+  return { posicion, ...capturaConAdhesiva(`comp-${posicion}`, captura, nota) };
+});
+const parejaBasica = pareja(
+  'pareja-basica',
+  imagen('pareja-a', 'hoy', {
+    alt: 'Captura de muestra A',
+    pie: 'Primera de la pareja (muestra).',
+  }),
+  imagen('pareja-b', 'historial', {
+    alt: 'Captura de muestra B',
+    pie: 'Segunda de la pareja (muestra).',
+  }),
+);
+
+// Demos A–D.
+const demoA = capturaConAdhesiva(
+  'demo-a',
+  imagen('demo-a-captura', 'hoy', {
+    alt: 'Captura de muestra de una pantalla',
+    pie: 'Captura con anotación, flecha y adhesiva (muestra).',
+    movimiento: 'girar-suave',
+    anotaciones: [
+      anotacion({ texto: 'acá empieza todo', punto: { x: 0.35, y: 0.3 }, movimiento: 'dibujar' }),
+    ],
+  }),
+  adhesiva('demo-a-nota', 'texto de muestra, no es contenido editorial', {
+    color: 'amarillo',
+    inclinacion: 'derecha',
+    intencion: 'idea',
+    movimiento: 'asentar',
+    ancla: { recurso: 'demo-a-captura', posicion: 'abajo-derecha' },
+  }),
+  'secuencia',
+);
+const demoB = {
+  marcado: destacado('demo-b-marcado', 'Una frase de muestra que merece quedar marcada.', {
+    movimiento: 'marcar',
+  }),
+  recorte: destacado('demo-b-recorte', 'Otra frase de muestra, ahora sobre un recorte.', {
+    tratamiento: 'recorte',
+    movimiento: 'marcar',
+  }),
+  nota: adhesiva('demo-b-nota', 'una duda de muestra', {
+    color: 'salvia',
+    inclinacion: 'izquierda',
+    intencion: 'aclaracion',
+    movimiento: 'asentar',
+  }),
+};
+const demoD = pareja(
+  'demo-d',
+  imagen('demo-d-antes', 'hoy', {
+    alt: 'Imagen de muestra: antes',
+    pie: 'Antes (muestra).',
+    movimiento: 'girar-suave',
+  }),
+  imagen('demo-d-despues', 'historial', {
+    alt: 'Imagen de muestra: después',
+    pie: 'Después (muestra).',
+    movimiento: 'girar-suave',
+  }),
+  'secuencia',
+);
+
+const secciones = [
+  ['tokens', 'Tokens'],
+  ['adhesivas', 'Adhesivas'],
+  ['recortes', 'Recortes y destacados'],
+  ['subrayados', 'Subrayados'],
+  ['flechas', 'Flechas'],
+  ['comentarios', 'Comentarios'],
+  ['sitio', 'Piezas del sitio'],
+  ['imagenes', 'Imágenes por formato'],
+  ['anotadas', 'Imágenes anotadas'],
+  ['anclajes', 'Adhesivas ancladas'],
+  ['parejas', 'Imágenes en pareja'],
+  ['dibujos', 'Dibujos manuscritos'],
+  ['margenes', 'Adhesivas al margen'],
+  ['presets', 'Presets de movimiento'],
+  ['scroll', 'Movimiento ligado al scroll'],
+  ['demo-a', 'Demo A · captura anotada'],
+  ['demo-b', 'Demo B · reflexión'],
+  ['demo-c', 'Demo C · boceto con comentarios'],
+  ['demo-d', 'Demo D · comparación'],
+] as const;
+---
+
+<BaseLayout title="Laboratorio visual · verificación" noindex>
+  <main class="mx-auto max-w-5xl px-5 py-10 sm:px-8" data-laboratorio>
+    <header>
+      <p class="font-functional text-sm text-ink-muted">
+        <a href="/verificacion/" class="underline">
+          ← Verificación
+        </a>
+      </p>
+      <h1 class="mt-3 font-display text-5xl text-wine">
+        <span class="inline-block">
+          Laboratorio visual
+          <Subrayado variante="titulo" />
+        </span>
+      </h1>
+      <p class="mt-4 max-w-prose font-functional text-sm">
+        Herramienta interna: no forma parte del producto ni del build de producción. Usa los
+        componentes reales con datos y textos de muestra. Cada sección tiene su botón para repetir
+        el movimiento.
+      </p>
+      <nav aria-label="Secciones" class="mt-4 font-functional text-sm">
+        <ul class="flex flex-wrap gap-x-4 gap-y-1">
+          {secciones.map(([id, titulo]) => (
+            <li>
+              <a class="underline" href={`#${id}`}>
+                {titulo}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+
+    <section id="tokens" data-seccion="tokens" class="lab">
+      <h2>Tokens</h2>
+      <div class="tokens font-functional text-sm">
+        <h3>Categorías de movimiento</h3>
+        <dl data-tokens="categorias">
+          {Object.entries(CATEGORIAS).map(([nombre, valor]) => (
+            <>
+              <dt>{nombre}</dt>
+              <dd>{JSON.stringify(valor)}</dd>
+            </>
+          ))}
+        </dl>
+        <h3>Desplazamientos y giros</h3>
+        <dl>
+          <dt>desplazamientos</dt>
+          <dd>{JSON.stringify(DESPLAZAMIENTOS)}</dd>
+          <dt>giros</dt>
+          <dd>{JSON.stringify(GIROS)}</dd>
+          <dt>umbrales</dt>
+          <dd>{JSON.stringify(UMBRALES)}</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="adhesivas" data-seccion="adhesivas" class="lab">
+      <h2>Adhesivas</h2>
+      <h3>Color × tipografía</h3>
+      <div class="rejilla" data-rejilla="colores">
+        {COLORES.flatMap((color) =>
+          (['manuscrita', 'impresa'] as const).map((tipografia) => (
+            <Adhesiva
+              recurso={adhesiva(`c-${color}-${tipografia}`, `${color}, ${tipografia}`, {
+                color,
+                tipografia,
+                movimiento: 'asentar',
+              })}
+            />
+          )),
+        )}
+      </div>
+      <h3>Intención × inclinación</h3>
+      <div class="rejilla" data-rejilla="intenciones">
+        {INTENCIONES.map((intencion, i) => (
+          <Adhesiva
+            recurso={adhesiva(`i-${intencion}`, intencion, {
+              intencion,
+              inclinacion: INCLINACIONES[i % INCLINACIONES.length],
+              color: COLORES[i % COLORES.length],
+              movimiento: 'asentar',
+            })}
+          />
+        ))}
+      </div>
+      <h3>Tamaño y longitud de texto</h3>
+      <div class="rejilla" data-rejilla="longitudes">
+        <Adhesiva recurso={adhesiva('t-chico', TEXTO_CORTO, { tamano: 'chico' })} />
+        <Adhesiva recurso={adhesiva('t-medio', TEXTO_CORTO)} />
+        <Adhesiva recurso={adhesiva('t-largo', TEXTO_LARGO, { color: 'rosa' })} />
+        <Adhesiva
+          recurso={adhesiva('t-palabra', TEXTO_PALABRA_LARGA, { color: 'salvia', tamano: 'chico' })}
+        />
+      </div>
+      <h3>Con dibujo (slot)</h3>
+      <div class="rejilla" data-rejilla="dibujo">
+        <Adhesiva
+          recurso={adhesiva('con-dibujo', 'un boceto y una frase', {
+            inclinacion: 'derecha',
+            movimiento: 'asentar',
+          })}
+        >
+          <img slot="dibujo" src={boceto.src} alt="" width="306" height="145" />
+        </Adhesiva>
+      </div>
+      <p class="font-functional text-sm">
+        La composición completa de la portada se revisa en
+        <a class="underline" href="/verificacion/portada/completa/">
+          su vista previa
+        </a>
+        .
+      </p>
+      <h3>Como enlace</h3>
+      <div class="rejilla">
+        <Adhesiva
+          recurso={adhesiva('enlace', 'una adhesiva que lleva a otra parte')}
+          href="#tokens"
+        />
+      </div>
+    </section>
+
+    <section id="recortes" data-seccion="recortes" class="lab">
+      <h2>Recortes y destacados</h2>
+      <div class="columna-lectura">
+        <Destacado
+          recurso={destacado('d-marcador', 'Un destacado con marcador amarillo.', {
+            movimiento: 'marcar',
+          })}
+        />
+        <Destacado
+          recurso={destacado('d-recorte', 'Un destacado sobre un recorte de papel bordó.', {
+            tratamiento: 'recorte',
+            movimiento: 'marcar',
+          })}
+        />
+        <Destacado
+          recurso={destacado('d-largo', TEXTO_LARGO, {
+            tratamiento: 'recorte',
+            movimiento: 'marcar',
+          })}
+        />
+        <Destacado
+          recurso={destacado('d-palabra', TEXTO_PALABRA_LARGA, { movimiento: 'marcar' })}
+        />
+        <Destacado
+          recurso={destacado('d-manuscrito', 'Una frase escrita a mano, entre dos esquinas.', {
+            tratamiento: 'manuscrito',
+            movimiento: 'marcar',
+          })}
+        />
+        <Destacado
+          recurso={destacado('d-manuscrito-largo', TEXTO_LARGO, { tratamiento: 'manuscrito' })}
+        />
+        <Destacado
+          recurso={destacado('d-rodeado', 'La 032.', {
+            tratamiento: 'rodeado',
+            rodea: '032',
+            movimiento: 'marcar',
+          })}
+        />
+        <Destacado
+          recurso={destacado('d-rodeado-largo', 'Una frase más larga con una palabra rodeada.', {
+            tratamiento: 'rodeado',
+            rodea: 'rodeada',
+          })}
+        />
+      </div>
+    </section>
+
+    <section id="subrayados" data-seccion="subrayados" class="lab">
+      <h2>Subrayados</h2>
+      <p class="font-display text-6xl text-wine" data-muestra="titulo">
+        <span class="inline-block">
+          Matinotas
+          <Subrayado variante="titulo" movimiento="trazar" />
+        </span>
+      </p>
+      <p class="mt-6 text-xl" data-muestra="destacado">
+        Un texto con{' '}
+        <span class="marca">
+          una palabra subrayada
+          <Subrayado movimiento="trazar" />
+        </span>{' '}
+        a mano.
+      </p>
+      <h3 class="mt-8">
+        En un párrafo (<code>==fragmento==</code>)
+      </h3>
+      <div class="columna-lectura" data-muestra="texto">
+        <p
+          set:html={subrayarHtml(
+            'Un párrafo de muestra con ==un fragmento subrayado== en el medio y otro que ==sigue en el renglón de abajo cuando la columna es angosta y el fragmento es largo==.',
+          )}
+        />
+      </div>
+    </section>
+
+    <section id="flechas" data-seccion="flechas" class="lab">
+      <h2>Flechas</h2>
+      <div class="rejilla flechas">
+        {(['curva', 'recta'] as const).flatMap((tipo) =>
+          (['izquierda', 'derecha', 'arriba', 'abajo'] as const).map((direccion) => (
+            <figure class="flecha-muestra" data-flecha-muestra={`${tipo}-${direccion}`}>
+              <div class={direccion === 'arriba' || direccion === 'abajo' ? 'v' : 'h'}>
+                <Flecha tipo={tipo} direccion={direccion} />
+              </div>
+              <figcaption class="font-functional text-xs">
+                {tipo} · {direccion}
+              </figcaption>
+            </figure>
+          )),
+        )}
+      </div>
+    </section>
+
+    <section id="comentarios" data-seccion="comentarios" class="lab">
+      <h2>Comentarios</h2>
+      <div class="columna-lectura">
+        <Comentario texto="un comentario suelto, a mano" movimiento="escribir" />
+        <Comentario texto="otro, sobre resaltador" variante="marcador" movimiento="escribir" />
+        <Comentario texto="con flecha a la derecha" flecha={{ direccion: 'derecha' }} />
+        <Comentario
+          texto="con flecha recta hacia abajo"
+          flecha={{ tipo: 'recta', direccion: 'abajo' }}
+        />
+      </div>
+    </section>
+
+    <section id="sitio" data-seccion="sitio" class="lab">
+      <h2>Piezas del sitio</h2>
+      <h3>Raya del encabezado y del pie</h3>
+      <Raya />
+      <h3>Enlaces personales</h3>
+      <p class="font-functional text-sm">
+        La animación responde al cursor y al foco del teclado, y se desactiva con movimiento
+        reducido.
+      </p>
+      <Redes />
+    </section>
+
+    <section id="imagenes" data-seccion="imagenes" class="lab">
+      <h2>Imágenes por formato</h2>
+      <div class="columna-lectura">
+        {formatos.map((recurso) => (
+          <Recurso recurso={recurso} recursos={sinRecursos} ambito="formatos" />
+        ))}
+      </div>
+    </section>
+
+    <section id="anotadas" data-seccion="anotadas" class="lab">
+      <h2>Imágenes anotadas</h2>
+      <div class="columna-lectura">
+        <Recurso recurso={cuatro} recursos={sinRecursos} ambito="anot-cuatro" />
+        <Recurso recurso={colision} recursos={sinRecursos} ambito="anot-colision" />
+      </div>
+    </section>
+
+    <section id="anclajes" data-seccion="anclajes" class="lab">
+      <h2>Adhesivas ancladas</h2>
+      <div class="columna-lectura">
+        {anclajes.map(({ posicion, recurso, recursos }) => (
+          <div data-anclaje={posicion}>
+            <Recurso recurso={recurso} recursos={recursos} ambito={`anc-${posicion}`} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="parejas" data-seccion="parejas" class="lab">
+      <h2>Imágenes en pareja</h2>
+      <Recurso recurso={parejaBasica.recurso} recursos={parejaBasica.recursos} ambito="pareja" />
+    </section>
+
+    <section id="dibujos" data-seccion="dibujos" class="lab">
+      <h2>Dibujos manuscritos</h2>
+      <p class="font-functional text-sm">
+        «construir» dibuja al entrar en pantalla; «recorrer» avanza con el scroll en los dos
+        sentidos. Sin JavaScript o con movimiento reducido se ven completos.
+      </p>
+      <div class="columna-lectura">
+        <Dibujo
+          recurso={dibujo('l-caminata', 'caminata', ['18:00', 'una pausa larga', '19:00'], {
+            movimiento: 'recorrer',
+          })}
+          ambito="lab"
+        />
+        <Dibujo
+          recurso={dibujo(
+            'l-subrayado',
+            'subrayado-bicolor',
+            ['Matinotas', 'resaltador', 'tinta', 'empieza antes y termina después'],
+            { movimiento: 'construir', pie: 'Con pie (muestra).' },
+          )}
+          ambito="lab"
+        />
+        <Dibujo
+          recurso={dibujo('l-descartes', 'descartes', ['uno', 'dos', 'tres', 'la misma guía'], {
+            movimiento: 'construir',
+          })}
+          ambito="lab"
+        />
+        <Dibujo
+          recurso={dibujo('l-disco', 'disco', ['001', 'un rótulo', 'otro rótulo', 'el tercero'], {
+            movimiento: 'construir',
+          })}
+          ambito="lab"
+        />
+        <Dibujo recurso={dibujo('l-disco-sin', 'disco', [])} ambito="lab" />
+      </div>
+    </section>
+
+    <section id="margenes" data-seccion="margenes" class="lab">
+      <h2>Adhesivas al margen</h2>
+      <p class="font-functional text-sm">
+        Desde 76 rem salen al margen junto al párrafo que sigue; en pantallas más angostas quedan en
+        la columna, alineadas a su lado.
+      </p>
+      <div class="columna-lectura">
+        <Adhesiva
+          recurso={adhesiva('m-derecho', 'al margen derecho', {
+            lugar: 'margen-derecho',
+            color: 'salvia',
+            inclinacion: 'izquierda',
+            movimiento: 'asentar',
+          })}
+        />
+        <p>{TEXTO_LARGO}</p>
+        <Adhesiva
+          recurso={adhesiva('m-izquierdo', TEXTO_LARGO, {
+            lugar: 'margen-izquierdo',
+            color: 'rosa',
+            inclinacion: 'derecha',
+            movimiento: 'asentar',
+          })}
+        />
+        <p>{TEXTO_LARGO}</p>
+      </div>
+    </section>
+
+    <section id="presets" data-seccion="presets" class="lab">
+      <h2>Presets de movimiento</h2>
+      <p class="font-functional text-sm">
+        Cada preset se aplica al entrar en pantalla, una vez por visita. Repetí para verlos de
+        nuevo.
+      </p>
+      <div class="rejilla">
+        <Adhesiva
+          recurso={adhesiva('p-asentar', 'asentar', {
+            movimiento: 'asentar',
+            inclinacion: 'derecha',
+          })}
+        />
+        <Destacado recurso={destacado('p-marcar', 'marcar', { movimiento: 'marcar' })} />
+        <Destacado
+          recurso={destacado('p-marcar-recorte', 'marcar (recorte)', {
+            tratamiento: 'recorte',
+            movimiento: 'marcar',
+          })}
+        />
+        <Comentario texto="escribir" movimiento="escribir" />
+        <span class="marca text-2xl">
+          trazar
+          <Subrayado movimiento="trazar" />
+        </span>
+      </div>
+      <Recurso
+        recurso={imagen('p-girar', 'hoy', {
+          alt: 'Captura de muestra',
+          movimiento: 'girar-suave',
+          pie: 'girar-suave (muestra)',
+        })}
+        recursos={sinRecursos}
+        ambito="p-girar"
+      />
+    </section>
+
+    <section id="scroll" data-seccion="scroll" class="lab">
+      <h2>Movimiento ligado al scroll</h2>
+      <p class="font-functional text-sm">
+        El trazo se dibuja según el avance del scroll y las capas se desplazan a distinta
+        profundidad. Con movimiento reducido todo queda quieto y visible.
+      </p>
+      <div class="scroll-trazo" data-scrub="trazo">
+        <p class="font-display text-5xl text-wine">
+          <span class="inline-block">
+            Se dibuja al bajar
+            <Subrayado variante="titulo" />
+          </span>
+        </p>
+      </div>
+      <div class="scroll-capas" data-scrub="capas">
+        <div class="capa" data-profundidad="-2">
+          <Adhesiva
+            recurso={adhesiva('s-fondo', 'capa lejana', {
+              color: 'salvia',
+              inclinacion: 'izquierda',
+            })}
+          />
+        </div>
+        <div class="capa" data-profundidad="0">
+          <Adhesiva recurso={adhesiva('s-medio', 'capa media', { color: 'amarillo' })} />
+        </div>
+        <div class="capa" data-profundidad="2">
+          <Adhesiva
+            recurso={adhesiva('s-frente', 'capa cercana', {
+              color: 'rosa',
+              inclinacion: 'derecha',
+            })}
+          />
+        </div>
+      </div>
+    </section>
+
+    <section id="demo-a" data-seccion="demo-a" class="lab">
+      <h2>Demo A · captura anotada</h2>
+      <p class="font-functional text-sm">
+        Secuencia: la captura aparece, se dibuja la flecha, aparece el comentario y se asienta la
+        adhesiva.
+      </p>
+      <Recurso recurso={demoA.recurso} recursos={demoA.recursos} ambito="demo-a" />
+    </section>
+
+    <section id="demo-b" data-seccion="demo-b" class="lab">
+      <h2>Demo B · reflexión editorial</h2>
+      <div class="columna-lectura">
+        <p>
+          Texto de muestra: no es una reflexión real. Lo importante es el ritmo entre el texto
+          corrido y las marcas hechas a mano.
+        </p>
+        <Destacado recurso={demoB.marcado} />
+        <p>
+          Más texto de muestra, con{' '}
+          <span class="marca">
+            una palabra subrayada de forma irregular
+            <Subrayado movimiento="trazar" />
+          </span>{' '}
+          para comprobar el ritmo.
+        </p>
+        <Destacado recurso={demoB.recorte} />
+        <Adhesiva recurso={demoB.nota} />
+      </div>
+    </section>
+
+    <section id="demo-c" data-seccion="demo-c" class="lab">
+      <h2>Demo C · boceto con comentarios</h2>
+      <div class="columna-lectura">
+        <Recurso
+          recurso={imagen('demo-c-boceto', 'boceto', {
+            formato: 'boceto',
+            alt: 'Boceto de muestra',
+            pie: 'Boceto con comentarios sueltos (muestra).',
+            movimiento: 'girar-suave',
+            anotaciones: [
+              anotacion({
+                texto: 'esto me gusta',
+                punto: { x: 0.3, y: 0.35 },
+                movimiento: 'dibujar',
+              }),
+              anotacion({
+                texto: 'esto no tanto',
+                punto: { x: 0.7, y: 0.6 },
+                lado: 'izquierda',
+                flecha: 'recta',
+                movimiento: 'dibujar',
+              }),
+            ],
+          })}
+          recursos={sinRecursos}
+          ambito="demo-c"
+        />
+        <Comentario
+          texto="a retomar más adelante (muestra)"
+          flecha={{ direccion: 'arriba' }}
+          movimiento="escribir"
+        />
+      </div>
+    </section>
+
+    <section id="demo-d" data-seccion="demo-d" class="lab">
+      <h2>Demo D · comparación</h2>
+      <Recurso recurso={demoD.recurso} recursos={demoD.recursos} ambito="demo-d" />
+    </section>
+  </main>
+  <ControlesLaboratorio />
+</BaseLayout>
+
+<style>
+  .lab {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--matinotas-rule, currentColor);
+  }
+  .lab > h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--matinotas-wine);
+  }
+  .lab h3 {
+    margin-top: 1.5rem;
+    font-family: Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .rejilla {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 2.5rem;
+    margin-top: 1.5rem;
+    align-items: flex-start;
+  }
+  .columna-lectura {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    /* Aire a los costados: los comentarios anotados salen del papel hacia afuera. */
+    margin-inline-start: clamp(0px, 16vw, 15rem);
+  }
+  .tokens dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+    overflow-wrap: anywhere;
+  }
+  .marca {
+    position: relative;
+    display: inline-block;
+  }
+  .marca > :global(.subrayado) {
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.5rem;
+    margin: 0;
+  }
+  .flecha-muestra {
+    margin: 0;
+    text-align: center;
+    color: var(--matinotas-wine);
+  }
+  .flecha-muestra .h {
+    width: 7rem;
+    height: 3.5rem;
+  }
+  .flecha-muestra .v {
+    width: 3.5rem;
+    height: 5rem;
+    margin-inline: auto;
+  }
+  .scroll-trazo {
+    margin-block: 12rem 10rem;
+  }
+  .scroll-capas {
+    position: relative;
+    display: flex;
+    gap: 2rem;
+    margin-block: 6rem 14rem;
+  }
+</style>

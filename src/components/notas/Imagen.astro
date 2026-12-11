@@ -1,0 +1,373 @@
+---
+import { Image } from 'astro:assets';
+import { disponerAnotaciones } from '../../lib/notas/anotaciones';
+import type { RecursoNota } from '../../lib/notas/esquema';
+import Flecha from './Flecha.astro';
+
+interface Props {
+  recurso: Extract<RecursoNota, { tipo: 'imagen' }>;
+  /** Prefijo de los ids del DOM; evita choques si una página muestra varias notas. */
+  ambito?: string;
+  /** La primera imagen de la página se carga sin diferir. */
+  prioritaria?: boolean;
+  /** Dentro de una pareja: los comentarios nunca salen al margen. */
+  compacta?: boolean;
+  /** Reserva espacio bajo la imagen para una adhesiva que la desborda. */
+  holgura?: boolean;
+}
+
+const {
+  recurso,
+  ambito = 'nota',
+  prioritaria = false,
+  compacta = false,
+  holgura = false,
+} = Astro.props;
+
+// Ancho de la columna de lectura en escritorio (ver `sizes`), para estimar el alto de la imagen.
+const ANCHO_COLUMNA_REM = 40;
+const altoEstimado = (recurso.imagen.height / recurso.imagen.width) * ANCHO_COLUMNA_REM;
+const disposicion = disponerAnotaciones(recurso.anotaciones, altoEstimado);
+const idComentarios = `${ambito}-${recurso.id}-comentarios`;
+const reservas = `--reserva-arriba:${disposicion.reservaArriba}rem;--reserva-abajo:${
+  disposicion.reservaAbajo + (holgura ? 1.5 : 0)
+}rem`;
+
+// La flecha apunta hacia el punto, desde el comentario.
+const haciaElPuntoAncho = {
+  derecha: 'izquierda',
+  izquierda: 'derecha',
+  arriba: 'abajo',
+  abajo: 'arriba',
+} as const;
+const haciaElPuntoMovil = { 'bajo-imagen': 'arriba', 'sobre-imagen': 'abajo' } as const;
+// En angosto la flecha sale por arriba o por abajo de la imagen. Solo se dibuja si el punto está
+// cerca de ese borde: una flecha larga tacharía lo que la captura muestra. El círculo y su
+// número siguen relacionando el comentario con el detalle.
+const llegaSinCruzar = (movil: 'bajo-imagen' | 'sobre-imagen', y: number) =>
+  movil === 'bajo-imagen' ? y >= 0.8 : y <= 0.2;
+const colaDe = {
+  izquierda: 'derecha',
+  derecha: 'izquierda',
+  arriba: 'abajo',
+  abajo: 'arriba',
+} as const;
+---
+
+<figure
+  class="recurso-imagen"
+  data-recurso="imagen"
+  data-formato={recurso.formato}
+  data-movimiento={recurso.movimiento}
+  data-compacta={compacta ? '' : undefined}
+  style={reservas}
+>
+  <div class="foto">
+    <slot name="antes" />
+    <div class="lienzo">
+      <Image
+        src={recurso.imagen}
+        alt={recurso.alt}
+        widths={compacta ? [320, 480, 800] : [480, 800, 1200]}
+        sizes={compacta ? '(min-width: 40rem) 24rem, 100vw' : '(min-width: 44rem) 40rem, 100vw'}
+        loading={prioritaria ? 'eager' : 'lazy'}
+        decoding="async"
+        aria-describedby={disposicion.anotaciones.length > 0 ? idComentarios : undefined}
+      />
+      {disposicion.anotaciones.map(
+        (anotacion) =>
+          anotacion.punto && (
+            <>
+              <span
+                class:list={['marca', disposicion.numerar && 'numerada']}
+                aria-hidden="true"
+                data-anotacion={anotacion.indice}
+                data-parte="marca"
+                data-con-movimiento={anotacion.movimiento ? '' : undefined}
+                style={anotacion.estilo}
+              >
+                {disposicion.numerar ? anotacion.numero : ''}
+              </span>
+              {anotacion.flecha !== 'ninguna' && (
+                <>
+                  <span
+                    class="caja-flecha ancha"
+                    aria-hidden="true"
+                    data-anotacion={anotacion.indice}
+                    data-parte="flecha"
+                    data-con-movimiento={anotacion.movimiento ? '' : undefined}
+                    data-lado={anotacion.lado}
+                    data-apilada={anotacion.apilada ? '' : undefined}
+                    data-cola={colaDe[haciaElPuntoAncho[anotacion.lado]]}
+                    style={anotacion.estilo}
+                  >
+                    <Flecha
+                      tipo={anotacion.flecha}
+                      direccion={haciaElPuntoAncho[anotacion.lado]}
+                      caida={anotacion.apilada}
+                    />
+                  </span>
+                  {llegaSinCruzar(anotacion.movil, anotacion.punto.y) && (
+                    <span
+                      class="caja-flecha movil"
+                      aria-hidden="true"
+                      data-anotacion={anotacion.indice}
+                      data-parte="flecha"
+                      data-con-movimiento={anotacion.movimiento ? '' : undefined}
+                      data-movil={anotacion.movil}
+                      data-cola={colaDe[haciaElPuntoMovil[anotacion.movil]]}
+                      style={anotacion.estilo}
+                    >
+                      <Flecha
+                        tipo={anotacion.flecha}
+                        direccion={haciaElPuntoMovil[anotacion.movil]}
+                      />
+                    </span>
+                  )}
+                </>
+              )}
+            </>
+          ),
+      )}
+    </div>
+    <slot />
+    {disposicion.anotaciones.length > 0 && (
+      <ul class="anotaciones" id={idComentarios} role="list">
+        {disposicion.anotaciones.map((anotacion) => (
+          <li
+            style={anotacion.estilo}
+            data-anotacion={anotacion.indice}
+            data-parte="texto"
+            data-numero={disposicion.numerar ? anotacion.numero : undefined}
+            data-lado={anotacion.lado}
+            data-movil={anotacion.movil}
+            data-flecha={anotacion.flecha}
+            data-variante={anotacion.variante}
+            data-movimiento={anotacion.movimiento}
+          >
+            {anotacion.texto}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+  {recurso.pie && <figcaption>{recurso.pie}</figcaption>}
+</figure>
+
+<style>
+  .recurso-imagen {
+    position: relative;
+    margin: 2.5rem 0.5rem;
+  }
+  .foto {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .lienzo {
+    position: relative;
+  }
+  .lienzo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Marcos por formato: se dibujan con sombras para no mover el lienzo ni los puntos. */
+  [data-formato='captura'] :global(img) {
+    box-shadow:
+      0 0 0 1px var(--matinotas-rule),
+      var(--shadow-papel);
+  }
+  [data-formato='fotografia'] :global(img) {
+    box-shadow:
+      0 0 0 0.6rem var(--matinotas-paper-light),
+      0 0 0 calc(0.6rem + 1px) var(--matinotas-rule),
+      var(--shadow-papel);
+  }
+  [data-formato='fotografia'] {
+    margin-inline: 1.1rem;
+  }
+  [data-formato='boceto'] :global(img) {
+    mix-blend-mode: multiply;
+  }
+  [data-formato='boceto'] .lienzo {
+    border-bottom: 2px solid var(--matinotas-rule);
+  }
+  [data-formato='ilustracion'] .lienzo {
+    padding: 1rem;
+    background: var(--matinotas-sticky-sage);
+    box-shadow: var(--shadow-papel);
+  }
+  [data-formato='ilustracion'] :global(img) {
+    width: 100%;
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    font-family: var(--font-functional);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--matinotas-muted);
+  }
+
+  /* Punto de interés: un círculo trazado a mano alrededor del detalle. */
+  .marca {
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    top: calc(var(--y) * 100%);
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin: -0.8rem 0 0 -0.8rem;
+    border: 2px solid var(--matinotas-wine);
+    border-radius: 52% 48% 55% 45% / 47% 55% 45% 53%;
+    color: var(--matinotas-wine);
+    font: 600 0.8rem/1 var(--font-functional);
+    /* Halo de papel: el trazo bordó se distingue también sobre capturas oscuras. */
+    box-shadow:
+      0 0 0 2px var(--matinotas-paper),
+      inset 0 0 0 2px var(--matinotas-paper);
+    pointer-events: none;
+  }
+  .marca.numerada {
+    background: var(--matinotas-paper);
+  }
+
+  .caja-flecha {
+    position: absolute;
+    display: none;
+    color: var(--matinotas-wine);
+    filter: drop-shadow(0 0 1px var(--matinotas-paper)) drop-shadow(0 0 1px var(--matinotas-paper));
+    pointer-events: none;
+  }
+  /* Angosto (y parejas): la flecha baja o sube hasta el borde de la imagen. */
+  .movil[data-movil] {
+    display: block;
+    left: calc(var(--x) * 100% - 1.25rem);
+    width: 2.5rem;
+    min-height: 1.5rem;
+  }
+  .movil[data-movil='bajo-imagen'] {
+    top: calc(var(--y) * 100% + 0.8rem);
+    height: calc((1 - var(--y)) * 100% + 0.45rem);
+  }
+  .movil[data-movil='sobre-imagen'] {
+    bottom: calc((1 - var(--y)) * 100% + 0.8rem);
+    height: calc(var(--y) * 100% + 0.45rem);
+  }
+
+  /* Los comentarios entran en el flujo: sobre la imagen, debajo, o numerados. */
+  .anotaciones {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .anotaciones li {
+    max-width: 22rem;
+    margin: 1.5rem 0.25rem 0;
+    font-family: var(--font-hand);
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: var(--matinotas-wine);
+    order: 1;
+  }
+  .anotaciones li[data-movil='sobre-imagen'] {
+    order: -1;
+    margin: 0 0.25rem 1.5rem;
+  }
+  .anotaciones li[data-numero]::before {
+    content: attr(data-numero) '.\00a0';
+    font: 600 0.9rem var(--font-functional);
+  }
+  .anotaciones li[data-variante='marcador'] {
+    width: fit-content;
+    padding: 0.1rem 0.5rem;
+    background: var(--matinotas-highlight-suave);
+    color: var(--matinotas-ink);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Escritorio ancho: los comentarios salen al margen, a la altura de su punto. */
+  @media (min-width: 76rem) {
+    .recurso-imagen:not([data-compacta]) {
+      margin-block: calc(2.5rem + var(--reserva-arriba)) 2.5rem;
+    }
+    .recurso-imagen:not([data-compacta]) figcaption {
+      margin-top: calc(0.75rem + var(--reserva-abajo));
+    }
+    /* Sin pie, el espacio de los comentarios de abajo lo reserva la figura. */
+    .recurso-imagen:not([data-compacta]):not(:has(> figcaption)) {
+      margin-bottom: calc(2.5rem + var(--reserva-abajo));
+    }
+    .recurso-imagen:not([data-compacta]) .movil[data-movil] {
+      display: none;
+    }
+    .recurso-imagen:not([data-compacta]) .ancha {
+      display: block;
+    }
+    .ancha[data-lado='derecha'] {
+      left: calc(var(--x) * 100% + 0.8rem);
+      width: calc((1 - var(--x)) * 100% + 0.4rem);
+      top: calc(var(--y) * 100% - 1.25rem);
+      height: 2.5rem;
+    }
+    .ancha[data-lado='izquierda'] {
+      right: calc((1 - var(--x)) * 100% + 0.8rem);
+      width: calc(var(--x) * 100% + 0.4rem);
+      top: calc(var(--y) * 100% - 1.25rem);
+      height: 2.5rem;
+    }
+    /* Comentario apilado: la flecha baja desde el punto hasta la primera línea de su texto. */
+    .ancha[data-apilada] {
+      top: calc(var(--y) * 100%);
+      height: max(1.5rem, calc(var(--top) + 0.85rem - var(--y) * 100%));
+    }
+    .ancha[data-lado='arriba'],
+    .ancha[data-lado='abajo'] {
+      left: calc(var(--x) * 100% - 1.25rem);
+      width: 2.5rem;
+    }
+    .ancha[data-lado='arriba'] {
+      bottom: calc((1 - var(--y)) * 100% + 0.8rem);
+      height: calc(var(--y) * 100% + 0.45rem + 1.25rem + var(--nivel));
+    }
+    .ancha[data-lado='abajo'] {
+      top: calc(var(--y) * 100% + 0.8rem);
+      height: calc((1 - var(--y)) * 100% + 0.45rem + 1.25rem + var(--nivel));
+    }
+
+    .recurso-imagen:not([data-compacta]) .anotaciones {
+      display: block;
+    }
+    .recurso-imagen:not([data-compacta]) .anotaciones li {
+      position: absolute;
+      width: 12rem;
+      max-width: none;
+      margin: 0;
+    }
+    .recurso-imagen:not([data-compacta]) li[data-lado='derecha'] {
+      left: calc(100% + 1.5rem);
+      top: var(--top);
+    }
+    .recurso-imagen:not([data-compacta]) li[data-lado='izquierda'] {
+      right: calc(100% + 1.5rem);
+      top: var(--top);
+      text-align: right;
+    }
+    .recurso-imagen:not([data-compacta]) li[data-lado='arriba'],
+    .recurso-imagen:not([data-compacta]) li[data-lado='abajo'] {
+      width: 16rem;
+      left: clamp(0px, calc(var(--x) * 100% - 8rem), calc(100% - 16rem));
+    }
+    .recurso-imagen:not([data-compacta]) li[data-lado='arriba'] {
+      bottom: calc(100% + 1.25rem + var(--nivel));
+    }
+    .recurso-imagen:not([data-compacta]) li[data-lado='abajo'] {
+      top: calc(100% + 1.25rem + var(--nivel));
+    }
+  }
+</style>

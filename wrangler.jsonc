@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Worker de solo recursos estáticos: sin `main`, ningún código corre por visita.
+  "name": "matinotas",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Una dirección inexistente recibe `404.html` con estado 404.
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+  },
+  // Único origen público: sin workers.dev ni URLs de preview que dupliquen el sitio.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Cloudflare crea y administra el registro DNS y el certificado del dominio.
+  "routes": [{ "pattern": "notas.matiasgaleano.dev", "custom_domain": true }],
+  "observability": { "enabled": false },
+}

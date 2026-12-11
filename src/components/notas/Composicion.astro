@@ -1,0 +1,83 @@
+---
+import type { RecursoNota } from '../../lib/notas/esquema';
+import Adhesiva from './Adhesiva.astro';
+import Imagen from './Imagen.astro';
+
+interface Props {
+  recurso: Extract<RecursoNota, { tipo: 'composicion' }>;
+  recursos: Map<string, RecursoNota>;
+  ambito?: string;
+  /** Id de la imagen que se carga sin diferir, si está en esta composición. */
+  prioritaria?: string;
+}
+
+const { recurso, recursos, ambito, prioritaria } = Astro.props;
+// El orden de los elementos es el orden de lectura, sin importar cómo se acomoden visualmente.
+const elementos = recurso.elementos.map((id) => {
+  const elemento = recursos.get(id);
+  if (!elemento)
+    throw new Error(`La composición «${recurso.id}» usa el recurso inexistente «${id}»`);
+  return elemento;
+});
+const imagenes = elementos.filter((elemento) => elemento.tipo === 'imagen');
+const adhesiva = elementos.find((elemento) => elemento.tipo === 'adhesiva');
+const adhesivaAntes =
+  adhesiva !== undefined && elementos.indexOf(adhesiva) < elementos.indexOf(imagenes[0]);
+const abajo = adhesiva?.ancla?.posicion.startsWith('abajo') ?? !adhesiva?.ancla;
+---
+
+<div
+  class="composicion"
+  data-recurso="composicion"
+  data-variante={recurso.variante}
+  data-movimiento={recurso.movimiento}
+>
+  {recurso.variante === 'captura-con-adhesiva' && adhesiva?.tipo === 'adhesiva' && (
+    <Imagen
+      recurso={imagenes[0] as Extract<RecursoNota, { tipo: 'imagen' }>}
+      ambito={ambito}
+      prioritaria={prioritaria === imagenes[0].id}
+      holgura={abajo}
+    >
+      {adhesivaAntes && <Adhesiva slot="antes" recurso={adhesiva} colocada />}
+      {!adhesivaAntes && <Adhesiva recurso={adhesiva} colocada />}
+    </Imagen>
+  )}
+  {recurso.variante === 'imagenes-en-pareja' &&
+    imagenes.map(
+      (imagen) =>
+        imagen.tipo === 'imagen' && (
+          <Imagen
+            recurso={imagen}
+            ambito={ambito}
+            prioritaria={prioritaria === imagen.id}
+            compacta
+          />
+        ),
+    )}
+</div>
+
+<style>
+  .composicion {
+    margin-block: 2.5rem;
+  }
+  .composicion :global(.recurso-imagen) {
+    margin-block: 0 1.5rem;
+  }
+  @media (min-width: 40rem) {
+    [data-variante='imagenes-en-pareja'] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      align-items: start;
+    }
+    /* La segunda baja y se tuerce al revés, como dos papeles apoyados sin alinear. */
+    [data-variante='imagenes-en-pareja'] > :global(.recurso-imagen:nth-child(2)) {
+      margin-top: 2.5rem;
+      rotate: var(--giro-leve);
+    }
+    [data-variante='imagenes-en-pareja'] > :global(.recurso-imagen:nth-child(1)) {
+      rotate: calc(var(--giro-leve) * -1);
+    }
+  }
+</style>

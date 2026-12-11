@@ -1,0 +1,190 @@
+---
+import escudo from '../../assets/brand/escudo-m.svg';
+import github from '../../assets/brand/github.svg';
+import linkedin from '../../assets/brand/linkedin.svg';
+import { REDES } from '../../lib/sitio/redes';
+
+/**
+ * Los tres enlaces personales del pie. El nombre de cada uno está siempre en el árbol de
+ * accesibilidad y se ve al pasar el cursor o al llegar con el teclado, junto con un papelito
+ * que se pega detrás del icono y tres rayitas de festejo.
+ */
+const iconos = { portfolio: escudo, github, linkedin };
+---
+
+<ul class="redes">
+  {REDES.map((red) => {
+    const Icono = iconos[red.id];
+    return (
+      <li>
+        <a href={red.href} data-red={red.id} rel="me">
+          <span class="papelito" aria-hidden="true" />
+          <Icono class="icono" width="26" height="26" fill="currentColor" aria-hidden="true" />
+          <svg class="rayitas" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path pathLength="1" d="M4 8 2 3" />
+            <path pathLength="1" d="M10 9 12 2" />
+            <path pathLength="1" d="M13 13 19 10" />
+          </svg>
+          <span class="nombre">{red.nombre}</span>
+        </a>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .redes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0 0.5rem 1.5rem;
+    list-style: none;
+  }
+  a {
+    --papel: var(--matinotas-highlight);
+    --giro: -7deg;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--matinotas-wine);
+  }
+  a[data-red='github'] {
+    --papel: var(--matinotas-sticky-rose);
+    --giro: 6deg;
+  }
+  a[data-red='linkedin'] {
+    --papel: var(--matinotas-sticky-sage);
+    --giro: -4deg;
+  }
+  .papelito {
+    position: absolute;
+    inset: 0.25rem;
+    background: var(--papel);
+    box-shadow: 1px 2px 3px rgb(37 33 30 / 0.18);
+    opacity: 0;
+    rotate: calc(var(--giro) * -2);
+    scale: 0.4;
+    transition:
+      opacity 0.15s ease-out,
+      rotate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+      scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .icono {
+    position: relative;
+    width: 1.625rem;
+    height: 1.625rem;
+    transform-origin: 50% 90%;
+  }
+  .rayitas {
+    position: absolute;
+    top: -0.65rem;
+    right: -0.75rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: var(--matinotas-wine);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    opacity: 0;
+  }
+  .rayitas path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.25s ease-out 0.12s;
+  }
+  .nombre {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    color: var(--matinotas-wine);
+    font-family: var(--font-hand);
+    font-size: 1.25rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    translate: -50% -0.25rem;
+    transition:
+      opacity 0.15s ease-out,
+      translate 0.2s ease-out;
+  }
+  a:focus-visible .papelito {
+    opacity: 1;
+    rotate: var(--giro);
+    scale: 1;
+  }
+  a:focus-visible .rayitas {
+    opacity: 1;
+  }
+  a:focus-visible .rayitas path {
+    stroke-dashoffset: 0;
+  }
+  a:focus-visible .nombre {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  a:focus-visible .icono {
+    animation: brinco 0.6s ease-out;
+  }
+  /* En pantallas táctiles no hay cursor que revele el nombre: queda a la vista. */
+  @media (hover: none) {
+    .nombre {
+      font-size: 1.125rem;
+      opacity: 1;
+      translate: -50% 0;
+    }
+  }
+  @media (hover: hover) {
+    a:hover .papelito {
+      opacity: 1;
+      rotate: var(--giro);
+      scale: 1;
+    }
+    a:hover .rayitas {
+      opacity: 1;
+    }
+    a:hover .rayitas path {
+      stroke-dashoffset: 0;
+    }
+    a:hover .nombre {
+      opacity: 1;
+      translate: -50% 0;
+    }
+    a:hover .icono {
+      animation: brinco 0.6s ease-out;
+    }
+  }
+  /* El icono toma impulso, salta, cae con un rebote y queda quieto. */
+  @keyframes brinco {
+    0% {
+      transform: none;
+    }
+    15% {
+      transform: scale(1.1, 0.88);
+    }
+    40% {
+      transform: translateY(-0.45rem) rotate(-12deg) scale(0.96, 1.08);
+    }
+    65% {
+      transform: rotate(8deg) scale(1.08, 0.92);
+    }
+    82% {
+      transform: translateY(-0.12rem) rotate(-3deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .papelito,
+    .rayitas path,
+    .nombre {
+      transition: none;
+    }
+    a .icono {
+      animation: none !important;
+    }
+  }
+</style>

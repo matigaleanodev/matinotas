@@ -49,3 +49,17 @@ test('no hace nada si las muestras siguen o si cambió otro archivo', async () =
   expect(refreshContent).not.toHaveBeenCalled();
   expect(existsSync(mapa)).toBe(true);
 });
+
+test('espera a que termine el build en curso antes de reponer', async () => {
+  const { avisar, refreshContent } = iniciar();
+  const marca = join(raiz, '.astro', 'build-en-curso');
+  writeFileSync(marca, String(process.pid));
+  writeFileSync(mapa, 'export default new Map();');
+  const aviso = avisar(mapa);
+  await new Promise((resolver) => setTimeout(resolver, 400));
+  expect(refreshContent).not.toHaveBeenCalled();
+  expect(existsSync(mapa)).toBe(true);
+  rmSync(marca);
+  await aviso;
+  expect(refreshContent).toHaveBeenCalledOnce();
+});

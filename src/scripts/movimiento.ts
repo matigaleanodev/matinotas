@@ -269,6 +269,9 @@ export async function iniciarMovimiento(raiz: ParentNode = document): Promise<()
     mostrar();
     throw error;
   });
+  // Si el plazo de la ocultación previa ya venció, el contenido está a la vista: animarlo ahora
+  // lo escondería de nuevo.
+  if (raiz === document && 'movimientoVencido' in document.documentElement.dataset) return () => {};
   gsap.registerPlugin(ScrollTrigger);
   const mm = gsap.matchMedia();
   mm.add(

@@ -67,6 +67,13 @@ describe('fechaLegible', () => {
 });
 
 describe('adhesivaDePortada', () => {
+  test('en la portada la adhesiva se queda con su nota, sin ancla ni lugar al margen', () => {
+    const conMargen = publicada('c', {
+      recursos: [{ ...adhesiva('al-margen'), lugar: 'margen-izquierdo' }],
+    });
+    expect(adhesivaDePortada(conMargen)).toMatchObject({ lugar: undefined, ancla: undefined });
+  });
+
   test('toma la primera adhesiva de la nota y la despega de su ancla', () => {
     const conAdhesiva = publicada('a', {
       recursos: [

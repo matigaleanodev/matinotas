@@ -74,12 +74,12 @@ export function leerMarcadores(markdown: string): MarcadoresDelCuerpo {
   return { ids, errores };
 }
 
-/** Parte el HTML renderizado en bloques de texto y puntos de inserción de recursos. */
 /** Cantidad de marcadores que el renderizado dejó como un párrafo propio. */
 export function contarMarcadoresRenderizados(html: string): number {
   return [...html.matchAll(MARCADOR_HTML)].length;
 }
 
+/** Parte el HTML renderizado en bloques de texto y puntos de inserción de recursos. */
 export function partirCuerpo(html: string): Segmento[] {
   const segmentos: Segmento[] = [];
   let desde = 0;

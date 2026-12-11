@@ -132,7 +132,7 @@ const dia = (valor: Date) => valor.toISOString().slice(0, 10);
     font-size: 1.1875rem;
     line-height: 1.7;
   }
-  .lectura :global(.cuerpo-nota > :is(p, ul, ol, blockquote, pre, table)) {
+  .lectura :global(.cuerpo-nota > :is(p, ul, ol, blockquote, pre)) {
     margin-block: 0 1.25em;
     text-wrap: pretty;
   }
@@ -178,23 +178,13 @@ const dia = (valor: Date) => valor.toISOString().slice(0, 10);
     padding: 1rem;
     font-size: 0.875rem;
   }
-  .lectura :global(.cuerpo-nota > table) {
-    display: block;
-    overflow-x: auto;
-    border-collapse: collapse;
-  }
-  .lectura :global(.cuerpo-nota > table :is(th, td)) {
-    padding: 0.4rem 0.75rem;
-    border-bottom: 1px solid var(--matinotas-rule);
-    text-align: left;
-  }
-  .lectura :global(.cuerpo-nota > :is(p, ul, ol, blockquote, table) a),
+  .lectura :global(.cuerpo-nota > :is(p, ul, ol, blockquote) a),
   .enlaces a {
     color: var(--matinotas-wine);
     text-decoration-line: underline;
     text-underline-offset: 0.2em;
   }
-  .lectura :global(.cuerpo-nota > :is(p, ul, ol, blockquote, table) a:hover),
+  .lectura :global(.cuerpo-nota > :is(p, ul, ol, blockquote) a:hover),
   .enlaces a:hover {
     text-decoration-thickness: 2px;
   }

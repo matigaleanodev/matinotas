@@ -9,7 +9,7 @@
   <a href="https://notas.matiasgaleano.dev"><strong>notas.matiasgaleano.dev</strong></a>
 </p>
 
-![Portada de Matinotas: el título manuscrito, la nota destacada y sus anotaciones sobre papel color crema](docs/imagenes/portada.jpg)
+![Portada de Matinotas: el nombre en grande con su subrayado, una nota adhesiva y la nota destacada sobre papel color crema](docs/imagenes/portada.jpg)
 
 ## Qué es esto
 

@@ -2,7 +2,8 @@
 titulo: Catálogo de recursos gráficos
 resumen: Muestra de prueba con todas las variantes de los componentes gráficos.
 estado: publicada
-fecha: 2026-12-10
+prueba: true
+fecha: 2026-01-04
 tipo: experimento
 etiquetas: [diseno, muestra]
 recursos:

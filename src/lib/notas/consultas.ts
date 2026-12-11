@@ -20,6 +20,18 @@ export function esPublica(nota: NotaCargada): boolean {
   return nota.data.estado === 'publicada';
 }
 
+/**
+ * Qué conserva cada ejecución. Desarrollo ve todo; verificación, lo publicado; producción, lo
+ * publicado que no es de prueba.
+ */
+export function entraEnElBuild(
+  datos: Pick<DatosNota, 'estado' | 'prueba'>,
+  entorno: { desarrollo: boolean; verificacion: boolean },
+): boolean {
+  if (entorno.desarrollo) return true;
+  return datos.estado === 'publicada' && (entorno.verificacion || !datos.prueba);
+}
+
 export function publicadas<T extends NotaCargada>(notas: readonly T[]): T[] {
   return notas.filter(esPublica);
 }

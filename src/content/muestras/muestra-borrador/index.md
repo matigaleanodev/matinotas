@@ -1,6 +1,7 @@
 ---
 titulo: CENTINELA-BORRADOR nota que no debe publicarse
 estado: borrador
+prueba: true
 tipo: proyecto
 etiquetas: [muestra]
 recursos:

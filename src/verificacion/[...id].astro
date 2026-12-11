@@ -1,23 +1,21 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import CuerpoNota from '../../components/notas/CuerpoNota.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import CuerpoNota from '../components/notas/CuerpoNota.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   esPublica,
   ordenarPorFecha,
   resolverEtiquetas,
   resolverRelacionadas,
   resumenDe,
-} from '../../lib/notas/consultas';
-import { cargarColeccion } from '../../lib/notas/repositorio';
+} from '../lib/notas/consultas';
+import { cargarColeccion } from '../lib/notas/repositorio';
 
 /**
- * Vista técnica para comprobar el contrato editorial. Solo existe en `astro dev` y en el
- * build de verificación (`npm run build:verificacion`); el build de producción no la genera.
+ * Vista técnica para comprobar el contrato editorial. `astro.config.mjs` registra esta ruta
+ * solo en `astro dev` y en el build de verificación (`npm run build:verificacion`).
  */
 export const getStaticPaths = (async () => {
-  const habilitada = import.meta.env.DEV || process.env.MATINOTAS_VERIFICACION === '1';
-  if (!habilitada) return [];
   const { notas } = await cargarColeccion();
   return [{ params: { id: undefined } }, ...notas.map((nota) => ({ params: { id: nota.id } }))];
 }) satisfies GetStaticPaths;

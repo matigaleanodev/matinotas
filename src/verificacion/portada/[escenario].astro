@@ -1,17 +1,16 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import Portada from '../../../components/portada/Portada.astro';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Portada from '../../components/portada/Portada.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ESCENARIOS, ETIQUETAS } from './_datos';
 import type { Escenario } from './_datos';
 
 /**
- * Vista previa de la portada con contenido provisional. Solo existe en `astro dev` y en el
- * build de verificación; el build de producción no la genera.
+ * Vista previa de la portada con contenido provisional. `astro.config.mjs` registra esta ruta
+ * solo en `astro dev` y en el build de verificación.
  */
 export const getStaticPaths = (() => {
-  const habilitada = import.meta.env.DEV || process.env.MATINOTAS_VERIFICACION === '1';
-  return habilitada ? Object.keys(ESCENARIOS).map((escenario) => ({ params: { escenario } })) : [];
+  return Object.keys(ESCENARIOS).map((escenario) => ({ params: { escenario } }));
 }) satisfies GetStaticPaths;
 
 const escenario = Astro.params.escenario as Escenario;

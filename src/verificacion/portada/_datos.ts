@@ -3,11 +3,11 @@
  * no vive en la colección y solo existe en `astro dev` y en el build de verificación.
  * Las fechas son fijas para que las pruebas sean deterministas.
  */
-import boceto from '../../../content/muestras/muestra-catalogo/boceto.png';
-import capturaHistorial from '../../../content/muestras/muestra-catalogo/captura-historial.png';
-import capturaHoy from '../../../content/muestras/muestra-catalogo/captura-hoy.png';
-import type { EtiquetaCargada, NotaCargada } from '../../../lib/notas/consultas';
-import type { DatosNota } from '../../../lib/notas/esquema';
+import boceto from '../../content/muestras/muestra-catalogo/boceto.png';
+import capturaHistorial from '../../content/muestras/muestra-catalogo/captura-historial.png';
+import capturaHoy from '../../content/muestras/muestra-catalogo/captura-hoy.png';
+import type { EtiquetaCargada, NotaCargada } from '../../lib/notas/consultas';
+import type { DatosNota } from '../../lib/notas/esquema';
 
 export const ETIQUETAS: EtiquetaCargada[] = [
   { id: 'diseno', data: { nombre: 'Diseño' } },
@@ -31,6 +31,7 @@ function nota(
       estado: 'publicada',
       fecha: new Date(`${fecha}T00:00:00Z`),
       destacada: false,
+      prueba: false,
       etiquetas: etiquetasDe.map((etiqueta) => ({ collection: 'etiquetas', id: etiqueta })),
       relacionadas: [],
       enlaces: [],

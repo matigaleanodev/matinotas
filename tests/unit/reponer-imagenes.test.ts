@@ -1,8 +1,9 @@
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { reponerImagenesEnDesarrollo } from '../../astro.config.mjs';
+import { impedirMuestrasEnProduccion, reponerImagenesEnDesarrollo } from '../../astro.config.mjs';
 
 let raiz: string;
 let mapa: string;
@@ -50,16 +51,29 @@ test('no hace nada si las muestras siguen o si cambió otro archivo', async () =
   expect(existsSync(mapa)).toBe(true);
 });
 
-test('espera a que termine el build en curso antes de reponer', async () => {
+test('espera mientras quede algún build vivo, aunque otro se haya interrumpido', async () => {
   const { avisar, refreshContent } = iniciar();
-  const marca = join(raiz, '.astro', 'build-en-curso');
-  writeFileSync(marca, String(process.pid));
+  const marcas = join(raiz, '.astro', 'builds-en-curso');
+  mkdirSync(marcas);
+  const vivo = join(marcas, String(process.pid));
+  // Un PID que no existe: el build que murió sin borrar su marca.
+  writeFileSync(join(marcas, '999999999'), '');
+  writeFileSync(vivo, '');
   writeFileSync(mapa, 'export default new Map();');
   const aviso = avisar(mapa);
   await new Promise((resolver) => setTimeout(resolver, 400));
   expect(refreshContent).not.toHaveBeenCalled();
   expect(existsSync(mapa)).toBe(true);
-  rmSync(marca);
+  rmSync(vivo);
   await aviso;
   expect(refreshContent).toHaveBeenCalledOnce();
+});
+
+test('el build de producción falla si contiene una imagen de las muestras', async () => {
+  const revisar = impedirMuestrasEnProduccion.hooks['astro:build:done'];
+  const dir = pathToFileURL(`${raiz}/`);
+  writeFileSync(join(raiz, 'daywave.abc.webp'), '');
+  await expect(revisar({ dir })).resolves.toBeUndefined();
+  writeFileSync(join(raiz, 'captura-hoy.abc.png'), '');
+  await expect(revisar({ dir })).rejects.toThrow('captura-hoy.abc.png');
 });

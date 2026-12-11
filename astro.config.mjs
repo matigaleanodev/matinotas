@@ -1,8 +1,16 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -37,16 +45,31 @@ export const herramientasInternas = {
 //
 // Mientras hay un build en curso no se toca: ese build lee el mismo archivo para empaquetar, y
 // reponerlo antes de tiempo metería las imágenes de muestras y borradores en producción.
-const marcaDeBuild = (raiz) => join(raiz, '.astro', 'build-en-curso');
+// Cada build deja su propia marca (su PID), así uno que se interrumpe no borra la de otro.
+const marcasDeBuild = (raiz) => join(raiz, '.astro', 'builds-en-curso');
+const ESPERA_MAXIMA_MS = 5 * 60 * 1000;
 
-function hayBuildEnCurso(raiz) {
+function sigueVivo(pid) {
   try {
     // La señal 0 no envía nada: solo falla si el proceso ya no existe.
-    process.kill(Number(readFileSync(marcaDeBuild(raiz), 'utf8')), 0);
+    process.kill(pid, 0);
     return true;
   } catch {
     return false;
   }
+}
+
+function hayBuildEnCurso(raiz) {
+  const carpeta = marcasDeBuild(raiz);
+  if (!existsSync(carpeta)) return false;
+  return readdirSync(carpeta).some((marca) => {
+    const ruta = join(carpeta, marca);
+    // Una marca vieja es de un proceso interrumpido cuyo PID reutilizó otro.
+    const reciente = Date.now() - (statSync(ruta, { throwIfNoEntry: false })?.mtimeMs ?? 0);
+    if (reciente < ESPERA_MAXIMA_MS && sigueVivo(Number(marca))) return true;
+    rmSync(ruta, { force: true });
+    return false;
+  });
 }
 
 export const reponerImagenesEnDesarrollo = {
@@ -55,9 +78,10 @@ export const reponerImagenesEnDesarrollo = {
     'astro:config:setup': ({ command, config }) => {
       if (command !== 'build') return;
       const raiz = fileURLToPath(config.root);
-      mkdirSync(join(raiz, '.astro'), { recursive: true });
-      writeFileSync(marcaDeBuild(raiz), String(process.pid));
-      process.once('exit', () => rmSync(marcaDeBuild(raiz), { force: true }));
+      const marca = join(marcasDeBuild(raiz), String(process.pid));
+      mkdirSync(marcasDeBuild(raiz), { recursive: true });
+      writeFileSync(marca, '');
+      process.once('exit', () => rmSync(marca, { force: true }));
     },
     'astro:server:setup': ({ server, refreshContent, logger }) => {
       const raiz = server.config.root;
@@ -108,6 +132,40 @@ const rutasConDominio = {
   },
 };
 
+/** Nombres de las imágenes de las muestras que ninguna nota real usa. */
+function imagenesSoloDeMuestras() {
+  const nombres = (carpeta) =>
+    new Set(
+      readdirSync(new URL(carpeta, import.meta.url), { recursive: true })
+        .filter((ruta) => /\.(png|jpe?g|webp|avif|gif|svg)$/i.test(ruta))
+        .map((ruta) => basename(ruta, extname(ruta))),
+    );
+  const reales = nombres('./src/content/notas/');
+  return [...nombres('./src/content/muestras/')].filter((nombre) => !reales.has(nombre));
+}
+
+// Última barrera: si por cualquier motivo una imagen de muestra llega al build de producción,
+// el build falla en vez de publicarla.
+export const impedirMuestrasEnProduccion = {
+  name: 'matinotas:impedir-muestras-en-produccion',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      if (verificacion) return;
+      const archivos = await readdir(fileURLToPath(dir), { recursive: true });
+      const prohibidas = imagenesSoloDeMuestras();
+      const filtradas = archivos.filter((ruta) =>
+        prohibidas.some((nombre) => basename(ruta).startsWith(`${nombre}.`)),
+      );
+      if (filtradas.length > 0) {
+        throw new Error(
+          `El build de producción incluye imágenes de muestras: ${filtradas.join(', ')}. ` +
+            'Cerrá otros builds en curso y volvé a compilar.',
+        );
+      }
+    },
+  },
+};
+
 /**
  * Anuncia en el HTML los módulos que cada página va a pedir en cadena (entrada → movimiento →
  * GSAP), para que el navegador los descargue a la vez.
@@ -153,6 +211,7 @@ export default defineConfig({
     reponerImagenesEnDesarrollo,
     rutasConDominio,
     precargarModulos,
+    impedirMuestrasEnProduccion,
   ],
   vite: {
     plugins: [tailwindcss()],

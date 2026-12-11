@@ -29,6 +29,8 @@ export async function imagenParaCompartir(nota?: NotaCargada): Promise<ImagenPar
     const recurso = id ? recursos.get(id) : undefined;
     if (recurso?.tipo === 'imagen') elegida = { imagen: recurso.imagen, alt: recurso.alt };
   }
+  // Las redes no muestran SVG y Astro no lo convierte a JPG.
+  if (elegida?.imagen.format === 'svg') elegida = undefined;
   const { imagen, alt } = elegida ?? {
     imagen: respaldo,
     alt: 'Matinotas, el cuaderno creativo de Matías Galeano',

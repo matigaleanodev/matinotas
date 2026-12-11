@@ -98,12 +98,9 @@ for (const ruta of PAGINAS) {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(ruta);
     await page.addStyleTag({ content: 'html { font-size: 200%; }' });
-    const redes = await page
-      .locator('footer [data-red]')
-      .evaluateAll((enlaces) =>
-        Math.max(...enlaces.map((enlace) => enlace.getBoundingClientRect().right)),
-      );
-    expect(redes).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
   });
 }
 

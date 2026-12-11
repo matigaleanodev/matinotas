@@ -299,6 +299,10 @@ const colaDe = {
     .recurso-imagen:not([data-compacta]) figcaption {
       margin-top: calc(0.75rem + var(--reserva-abajo));
     }
+    /* Sin pie, el espacio de los comentarios de abajo lo reserva la figura. */
+    .recurso-imagen:not([data-compacta]):not(:has(> figcaption)) {
+      margin-bottom: calc(2.5rem + var(--reserva-abajo));
+    }
     .recurso-imagen:not([data-compacta]) .movil[data-movil] {
       display: none;
     }

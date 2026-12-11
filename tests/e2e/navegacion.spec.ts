@@ -6,6 +6,8 @@ const PAGINAS = [
   '/notas/un-lugar-para-mis-ideas/',
   '/notas/una-cancion-por-dia/',
   '/notas/disenar-tambien-es-descartar/',
+  // Cualquier dirección inexistente muestra la página 404 del sitio.
+  '/no-existe/',
 ];
 
 const REDES = [
@@ -66,3 +68,46 @@ for (const width of [320, 390]) {
     }
   });
 }
+
+test('una dirección inexistente responde 404 con una salida en español', async ({ page }) => {
+  const respuesta = await page.goto('/no-existe/');
+  expect(respuesta?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Esta página no está en el cuaderno',
+  );
+  await page.getByRole('link', { name: 'Ver todas las notas' }).click();
+  await expect(page).toHaveURL(/\/notas\/$/);
+});
+
+for (const ruta of PAGINAS) {
+  test(`${ruta} tiene idioma, un solo título principal, regiones y textos alternativos`, async ({
+    page,
+  }) => {
+    await page.goto(ruta);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es-AR');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.getByRole('banner')).toHaveCount(1);
+    await expect(page.getByRole('contentinfo')).toHaveCount(1);
+    await expect(page.locator('img:not([alt])')).toHaveCount(0);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
+  });
+
+  test(`${ruta} no desborda a 320 px con el texto al doble`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(ruta);
+    await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    const redes = await page
+      .locator('footer [data-red]')
+      .evaluateAll((enlaces) =>
+        Math.max(...enlaces.map((enlace) => enlace.getBoundingClientRect().right)),
+      );
+    expect(redes).toBeLessThanOrEqual(320);
+  });
+}
+
+test('las páginas con movimiento precargan sus módulos', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('link[rel="modulepreload"]').count()).toBeGreaterThanOrEqual(3);
+});

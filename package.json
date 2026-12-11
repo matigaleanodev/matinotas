@@ -13,6 +13,8 @@
     "build:verificacion": "node scripts/build-verificacion.mjs",
     "check": "astro check",
     "preview": "astro preview",
+    "preview:worker": "wrangler dev --ip 127.0.0.1 --port 8787",
+    "verify:site": "node scripts/verify-site.mjs",
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",
@@ -42,7 +44,8 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
   },
   "overrides": {
     "css-what": "8.1.0"

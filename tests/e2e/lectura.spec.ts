@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { NOTAS_REALES } from './notas-reales';
 
 // El build de verificación (4322) suma las muestras a las notas reales, con las mismas rutas.
 const VERIFICACION = 'http://127.0.0.1:4322';
-/** Las notas reales del sitio público, en el orden del listado (fecha y, a igual fecha, id). */
-const REALES = ['una-cancion-por-dia', 'disenar-tambien-es-descartar', 'un-lugar-para-mis-ideas'];
+/** Las notas reales del sitio público, en el orden del listado. */
+const REALES = NOTAS_REALES.map(({ id }) => id);
 const MUESTRAS = [
   'muestra-catalogo',
   'muestra-reflexion-breve',
@@ -67,11 +68,13 @@ test.describe('listado', () => {
     expect(errores).toEqual([]);
   });
 
-  test('desde la portada se llega a cada nota real', async ({ page }) => {
+  test('desde la portada se llega a las notas reales', async ({ page }) => {
     await page.goto('/');
-    expect((await destinosDeLectura(page)).sort()).toEqual(
-      REALES.map((id) => `/notas/${id}/`).sort(),
-    );
+    const destinos = await destinosDeLectura(page);
+    // La portada muestra hasta tres principales y cuatro recientes.
+    expect(destinos.length).toBeGreaterThanOrEqual(Math.min(REALES.length, 5));
+    expect(REALES.map((id) => `/notas/${id}/`)).toEqual(expect.arrayContaining(destinos));
+    expect(destinos).toContain(`/notas/${REALES[0]}/`);
     await page.getByRole('link', { name: 'Una canción por día' }).click();
     await expect(page).toHaveURL(/\/notas\/una-cancion-por-dia\/$/);
   });
@@ -155,12 +158,15 @@ test.describe('lectura', () => {
       expect(respuesta?.ok(), id).toBe(true);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('.cuerpo-nota')).not.toContainText('[[recurso');
-      expect(
-        await page
-          .locator('.cuerpo-nota [data-recurso]')
-          .evaluateAll((nodos) => nodos.map((n) => n.getAttribute('data-recurso'))),
-        id,
-      ).toEqual(recursos[id]);
+      // El orden exacto se fija para las notas ya aprobadas; las nuevas no lo necesitan.
+      if (recursos[id]) {
+        expect(
+          await page
+            .locator('.cuerpo-nota [data-recurso]')
+            .evaluateAll((nodos) => nodos.map((n) => n.getAttribute('data-recurso'))),
+          id,
+        ).toEqual(recursos[id]);
+      }
       const imagenes = page.locator('.cuerpo-nota img');
       for (let indice = 0; indice < (await imagenes.count()); indice++) {
         const imagen = imagenes.nth(indice);

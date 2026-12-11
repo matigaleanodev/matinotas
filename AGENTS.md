@@ -4,7 +4,7 @@ Sitio editorial estático para lectores no técnicos. Si el proyecto está en el
 
 ## Stack y arquitectura
 
-- Astro con salida estática, TypeScript estricto, Tailwind CSS mediante su plugin de Vite, GSAP con ScrollTrigger, Vitest y Playwright. Node según `.nvmrc` y npm con el lockfile versionado. Destino de publicación futuro: Cloudflare Workers.
+- Astro con salida estática, TypeScript estricto, Tailwind CSS mediante su plugin de Vite, GSAP con ScrollTrigger, Vitest y Playwright. Node según `.nvmrc` y npm con el lockfile versionado. Se publica en `https://notas.matiasgaleano.dev` como Worker de Cloudflare de solo recursos estáticos (`wrangler.jsonc`; operación en [docs/produccion.md](docs/produccion.md)).
 - Rutas en `src/pages/`, layouts en `src/layouts/`, estilos y tokens en `src/styles/`, recursos importados en `src/assets/`, scripts de repositorio en `scripts/`, pruebas en `tests/unit/` y `tests/e2e/`.
 - Los componentes reutilizables van en `src/components/`, la lógica editorial en `src/lib/notas/` y el contenido en `src/content/`. Separá datos y presentación.
 - La navegación pública usa Portada y Notas. Las piezas comparten una colección editorial.
@@ -58,7 +58,7 @@ npm run test:e2e   # compila dist/ y dist-verificacion/ antes de probar
 ## Dependencias y secretos
 
 - Versiones exactas en `package.json`. Justificá cada dependencia nueva y actualizá el lockfile en el mismo cambio. Las actualizaciones se hacen en ramas `feat/` o `fix/`.
-- El repositorio no requiere secretos para desarrollar ni validar. No versiones `.env`, credenciales ni material privado o inédito.
+- El repositorio no requiere secretos para desarrollar ni validar; los de Cloudflare viven en el entorno `production` de GitHub. No versiones `.env`, credenciales ni material privado o inédito.
 - Los workflows usan permisos mínimos y acciones fijadas por SHA.
 
 ## Ramas y pull requests
@@ -80,7 +80,7 @@ npm run test:e2e   # compila dist/ y dist-verificacion/ antes de probar
 5. PR a `main`. Al integrarlo, `release.yml` valida el commit y crea el tag `vX.Y.Z` y la GitHub Release con esas notas. Si falla, usá "Re-run failed jobs" en esa ejecución; la ejecución manual desde `main` solo reintenta la punta actual. No se prepara otra release hasta publicar la pendiente.
 6. `sync-dev.yml` abre el PR `fix/sync-main-<sha>` hacia `dev` con auto-merge, lo mantiene al día y falla si no se integra. Esa rama no admite commits propios, solo merges. Si falla, resolvé la causa y volvé a ejecutar el workflow desde `main`. Sin el secret `DEV_SYNC_PAT` falla e indica los comandos para abrirlo a mano.
 
-Integrar en `main` también activa `build-and-deploy.yml`, que por ahora no compila ni publica nada.
+Integrar en `main` también activa `build-and-deploy.yml`, que valida, compila con el dominio definitivo, publica en Cloudflare Workers y verifica el sitio. El despliegue se hace solo desde ese workflow.
 
 La rama release solo lleva versión, notas, documentación de publicación y correcciones necesarias para publicar. Los tags `v*` no se mueven ni se borran, y `0.0.0` no se publica.
 

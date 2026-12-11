@@ -75,6 +75,7 @@ test('una dirección inexistente responde 404 con una salida en español', async
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Esta página no está en el cuaderno',
   );
+  await expect(page.locator('main svg.escudo')).toBeVisible();
   await page.getByRole('link', { name: 'Ver todas las notas' }).click();
   await expect(page).toHaveURL(/\/notas\/$/);
 });

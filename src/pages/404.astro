@@ -1,4 +1,5 @@
 ---
+import Escudo from '../assets/brand/escudo-m.svg';
 import Encabezado from '../components/sitio/Encabezado.astro';
 import PieDeSitio from '../components/sitio/PieDeSitio.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -8,6 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <div class="pagina">
     <Encabezado actual="ninguna" />
     <main class="pt-14 md:pt-24" id="contenido">
+      <Escudo class="escudo" width={112} height={112} aria-hidden="true" />
       <p class="anotacion">Error 404</p>
       <h1 class="mt-4 max-w-2xl break-words font-display text-5xl text-wine md:text-7xl">
         Esta página no está en el cuaderno
@@ -29,6 +31,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </BaseLayout>
 
 <style>
+  .escudo {
+    display: block;
+    width: 7rem;
+    height: auto;
+    margin-bottom: 1.5rem;
+    rotate: -6deg;
+  }
   .anotacion {
     margin: 0;
     color: var(--matinotas-wine);

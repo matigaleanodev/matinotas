@@ -30,7 +30,7 @@ src/lib/notas/cuerpo.ts        Marcadores de recursos y resumen derivado
 src/lib/notas/subrayado.ts     Subrayados `==así==` sobre el HTML ya validado
 src/lib/notas/repositorio.ts   Único punto que lee las colecciones desde las páginas
 src/components/notas/          Componentes mínimos que prueban el contrato (no son el diseño final)
-src/pages/verificacion/        Vista técnica, solo en `npm run dev` y en el build de verificación
+src/verificacion/              Herramientas internas, solo en `npm run dev` y en el build de verificación
 ```
 
 Las páginas no consultan `astro:content` directamente: usan `repositorio.ts` y las funciones de `consultas.ts`.
@@ -72,7 +72,7 @@ Agregar un tipo de recurso, una variante o un valor de enum es un cambio aditivo
 
 ## Estados y exclusión de borradores
 
-Solo `publicada` llega al sitio. El filtro se aplica al cargar la colección y falla cerrado: solo `astro dev` conserva borradores y muestras; build, check y sync los descartan sin depender de `NODE_ENV` (hay una prueba con tres valores). En el build las notas `borrador` y `pendiente` no existen para Astro. No tienen rutas, no entran en listados, destacadas, relaciones ni metadatos, y sus imágenes no se procesan ni se emiten. Una nota publicada que apunta a una nota no publicada falla el build.
+Solo `publicada` sin `prueba: true` llega al sitio; el build de verificación suma las notas de prueba publicadas. El filtro se aplica al cargar la colección y falla cerrado: solo `astro dev` conserva borradores y muestras; build, check y sync los descartan sin depender de `NODE_ENV` (hay una prueba con tres valores). En el build las notas `borrador` y `pendiente` no existen para Astro. No tienen rutas, no entran en listados, destacadas, relaciones ni metadatos, y sus imágenes no se procesan ni se emiten. Una nota publicada que apunta a una nota no publicada falla el build.
 
 No hay publicación programada. Una fecha futura no publica nada: el sitio es estático y publicar es integrar la nota con `estado: publicada` y desplegar.
 
@@ -98,7 +98,7 @@ Cada recurso admite un `movimiento` semántico, limitado por tipo. Los component
 
 Además de los recursos del contenido, `src/components/notas/` ofrece primitivas para composiciones propias del sitio: `Subrayado` (variante `destacado` o `titulo`, con trazo de resaltador y de tinta dibujables), `Flecha` y `Comentario` (texto manuscrito o de marcador, con flecha opcional). Se componen con los mismos tokens (`--tinta-manuscrita`, `--giro-*`, `--capa-*`, `--respiro-*`, tokens de adhesiva y recorte en `global.css`) y los mismos presets (`trazar`, `escribir`, `marcar`, `asentar`, `girar-suave`, `secuencia`). El movimiento ligado al scroll (`data-scrub="trazo|capas"`) es opt-in por marcado, nunca desde el contenido, y no altera el scroll nativo.
 
-El laboratorio (`/verificacion/laboratorio/`) muestra todas las variantes con los componentes reales y botones «Repetir movimiento» por sección (`ControlesLaboratorio.astro`). Existe en `npm run dev` y en `npm run build:verificacion`; un plugin de Vite (`astro.config.mjs`) vacía su script fuera de esa compilación porque Astro empaqueta los scripts de toda página aunque no genere rutas. `tests/e2e/laboratorio.spec.ts` comprueba que nada suyo llegue a `dist/`.
+El laboratorio (`/verificacion/laboratorio/`) muestra todas las variantes con los componentes reales y botones «Repetir movimiento» por sección (`ControlesLaboratorio.astro`). Existe en `npm run dev` y en `npm run build:verificacion`; su página vive en `src/verificacion/`, que `astro.config.mjs` solo registra en esos dos casos, así que ni sus scripts ni sus estilos entran al build de producción. `tests/e2e/laboratorio.spec.ts` comprueba que nada suyo llegue a `dist/`.
 
 ## Vista técnica y artefactos
 

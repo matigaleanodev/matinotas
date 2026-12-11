@@ -1,5 +1,8 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { readFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
 
 // El build de verificación incluye las herramientas internas y las notas de prueba sin tocar
 // `dist/`.
@@ -26,10 +29,35 @@ export const herramientasInternas = {
   },
 };
 
+// `astro build` y `astro check` reescriben `.astro/content-assets.mjs` sin las muestras, y un
+// `astro dev` abierto sobre la misma carpeta se queda sin sus imágenes
+// (`LocalImageUsedWrongly`). Cuando eso pasa, el servidor vuelve a generar el archivo.
+export const reponerImagenesEnDesarrollo = {
+  name: 'matinotas:reponer-imagenes-en-desarrollo',
+  hooks: {
+    'astro:server:setup': ({ server, refreshContent, logger }) => {
+      const mapa = join(server.config.root, '.astro', 'content-assets.mjs');
+      let reponiendo = false;
+      server.watcher.on('change', async (ruta) => {
+        if (ruta !== mapa || reponiendo || !refreshContent) return;
+        if (readFileSync(mapa, 'utf8').includes('%2Fmuestras%2F')) return;
+        reponiendo = true;
+        try {
+          await rm(mapa, { force: true });
+          await refreshContent();
+          logger.info('Imágenes de las muestras repuestas después de un build o check');
+        } finally {
+          reponiendo = false;
+        }
+      });
+    },
+  },
+};
+
 export default defineConfig({
   output: 'static',
   outDir: process.env.MATINOTAS_OUT_DIR ?? (verificacion ? './dist-verificacion' : './dist'),
-  integrations: [herramientasInternas],
+  integrations: [herramientasInternas, reponerImagenesEnDesarrollo],
   vite: {
     plugins: [tailwindcss()],
     build: {

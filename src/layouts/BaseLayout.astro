@@ -1,5 +1,5 @@
 ---
-import escudo from '../assets/brand/escudo-m.svg';
+import favicon from '../assets/brand/favicon.svg';
 import { AUTOR, NOMBRE_DEL_SITIO } from '../lib/sitio/seo';
 import type { ImagenParaCompartir } from '../lib/sitio/seo';
 import '../styles/global.css';
@@ -47,7 +47,7 @@ const json = datos && JSON.stringify(datos).replaceAll('<', '\\u003c');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
-    <link rel="icon" type="image/svg+xml" href={escudo.src} />
+    <link rel="icon" type="image/svg+xml" href={favicon.src} />
     <meta name="theme-color" content="#f4f0e6" />
     {description && <meta name="description" content={description} />}
     {!noindex && (

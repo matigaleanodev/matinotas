@@ -2,7 +2,8 @@
 titulo: Una app para guardar ideas a medias
 resumen: Boceto de un lugar donde guardar preguntas, pruebas e ideas sin cerrar.
 estado: publicada
-fecha: 2026-12-08
+prueba: true
+fecha: 2026-01-01
 tipo: idea
 etiquetas: [proceso, ia, muestra]
 relacionadas: [muestra-daywave]

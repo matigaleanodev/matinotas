@@ -1,6 +1,7 @@
 ---
 titulo: CENTINELA-PENDIENTE nota lista para revisión
 estado: pendiente
+prueba: true
 tipo: idea
 ---
 

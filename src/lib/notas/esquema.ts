@@ -192,6 +192,8 @@ export function esquemaNota(ayudantes: Ayudantes) {
       resumen: z.string().trim().min(1).max(220).optional(),
       /** Por defecto una nota nueva es un borrador: no se publica por omisión. */
       estado: z.enum(ESTADOS).default('borrador'),
+      /** Nota de prueba: se ve en desarrollo y en verificación, nunca en producción. */
+      prueba: z.boolean().default(false),
       fecha: fechaEditorial.optional(),
       actualizada: fechaEditorial.optional(),
       tipo: z.enum(TIPOS).optional(),

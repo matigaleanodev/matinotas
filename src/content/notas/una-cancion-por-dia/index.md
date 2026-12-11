@@ -2,7 +2,7 @@
 titulo: Una canción por día
 resumen: Antes de llamarse Daywave, el proyecto ya tenía una regla. Si vos y yo abrimos la misma fecha, nos toca la misma canción.
 estado: publicada
-fecha: 2026-12-10
+fecha: 2026-12-08
 tipo: proyecto
 etiquetas: [musica]
 recursos:

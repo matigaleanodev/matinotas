@@ -2,8 +2,9 @@
 titulo: Daywave, una canción al día
 resumen: Una canción compartida cada día, acompañada por unas líneas que invitan a escucharla.
 estado: publicada
-fecha: 2026-12-09
-actualizada: 2026-12-10
+prueba: true
+fecha: 2026-01-02
+actualizada: 2026-01-03
 tipo: proyecto
 etiquetas: [musica, proceso, muestra]
 relacionadas: [muestra-reflexion-breve]

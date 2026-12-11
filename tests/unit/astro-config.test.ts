@@ -1,21 +1,27 @@
 import { expect, test } from 'vitest';
-import config, { sinImagenesDeMuestra } from '../../astro.config.mjs';
+import config, { herramientasInternas } from '../../astro.config.mjs';
+
+function rutasRegistradas(command: 'dev' | 'build' | 'preview' | 'sync') {
+  const rutas: string[] = [];
+  herramientasInternas.hooks['astro:config:setup']({
+    command,
+    injectRoute: ({ pattern }: { pattern: string }) => rutas.push(pattern),
+  });
+  return rutas;
+}
 
 test('Astro generates static output', () => {
   expect(config.output).toBe('static');
 });
 
-test('fuera de la verificación, los datos internos no importan imágenes de muestra', () => {
-  const codigo = [
-    "import foto from '../../../content/muestras/x/foto.png';",
-    "import escudo from '../../../assets/brand/escudo-m.svg';",
-  ].join('\n');
-  const salida = sinImagenesDeMuestra.transform(
-    codigo,
-    '/r/src/pages/verificacion/portada/_datos.ts',
-  );
-  expect(salida?.code).not.toContain('content/muestras');
-  expect(salida?.code).toContain('const foto =');
-  expect(salida?.code).toContain('escudo-m.svg');
-  expect(sinImagenesDeMuestra.transform(codigo, '/r/src/pages/index.astro')).toBeNull();
+test('el desarrollo local registra las herramientas internas', () => {
+  expect(rutasRegistradas('dev')).toEqual([
+    '/verificacion/[...id]',
+    '/verificacion/laboratorio',
+    '/verificacion/portada/[escenario]',
+  ]);
+});
+
+test('el build de producción no registra ninguna', () => {
+  expect(rutasRegistradas('build')).toEqual([]);
 });

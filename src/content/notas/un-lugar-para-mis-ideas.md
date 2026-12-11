@@ -2,7 +2,7 @@
 titulo: Un lugar para mis ideas
 resumen: Una caminata, media hora de charla y la diferencia entre lo que escribo en mi blog y lo que quiero contar acá.
 estado: publicada
-fecha: 2026-12-10
+fecha: 2026-10-30
 destacada: true
 tipo: reflexion
 etiquetas: [proceso]

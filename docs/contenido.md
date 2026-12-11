@@ -214,4 +214,6 @@ El build solo valida las notas **publicadas**: descarta las demás antes de revi
 
 ## Contenido de muestra
 
-`src/content/muestras/` contiene notas de prueba. Solo se cargan en `npm run dev` y en `npm run build:verificacion`; nunca en el sitio. No son contenido de lanzamiento.
+Una nota con `prueba: true` se ve en `npm run dev` y en `npm run build:verificacion`, y nunca en el sitio: ni su página, ni su texto, ni sus imágenes. Sirve como referencia visual permanente.
+
+`src/content/muestras/` reúne esas notas y exige la marca en todas. Para sumar otra, creala ahí con `prueba: true`. Las publicadas llevan fechas de los primeros días de enero de 2026, así quedan debajo de las reales en el listado.

@@ -4,11 +4,11 @@
  * copia. Las imágenes son las de la muestra de catálogo (capturas públicas y bocetos de
  * prueba); los textos son de muestra y no constituyen contenido editorial.
  */
-import type { RecursoNota } from '../../../lib/notas/esquema';
-import { POSICIONES_RELATIVAS } from '../../../lib/notas/esquema';
-import boceto from '../../../content/muestras/muestra-catalogo/boceto.png';
-import capturaHistorial from '../../../content/muestras/muestra-catalogo/captura-historial.png';
-import capturaHoy from '../../../content/muestras/muestra-catalogo/captura-hoy.png';
+import type { RecursoNota } from '../../lib/notas/esquema';
+import { POSICIONES_RELATIVAS } from '../../lib/notas/esquema';
+import boceto from '../../content/muestras/muestra-catalogo/boceto.png';
+import capturaHistorial from '../../content/muestras/muestra-catalogo/captura-historial.png';
+import capturaHoy from '../../content/muestras/muestra-catalogo/captura-hoy.png';
 
 type De<T extends RecursoNota['tipo']> = Extract<RecursoNota, { tipo: T }>;
 export type Anotacion = De<'imagen'>['anotaciones'][number];

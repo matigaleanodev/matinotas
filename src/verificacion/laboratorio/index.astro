@@ -1,17 +1,16 @@
 ---
-import type { GetStaticPaths } from 'astro';
-import Adhesiva from '../../../components/notas/Adhesiva.astro';
-import Comentario from '../../../components/notas/Comentario.astro';
-import Destacado from '../../../components/notas/Destacado.astro';
-import Flecha from '../../../components/notas/Flecha.astro';
-import Dibujo from '../../../components/notas/Dibujo.astro';
-import Recurso from '../../../components/notas/Recurso.astro';
-import Subrayado from '../../../components/notas/Subrayado.astro';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ControlesLaboratorio from '../../../components/verificacion/ControlesLaboratorio.astro';
-import boceto from '../../../assets/portada/boceto-ideas.svg';
-import { subrayarHtml } from '../../../lib/notas/subrayado';
-import { CATEGORIAS, DESPLAZAMIENTOS, GIROS, UMBRALES } from '../../../lib/movimiento/presets';
+import Adhesiva from '../../components/notas/Adhesiva.astro';
+import Comentario from '../../components/notas/Comentario.astro';
+import Destacado from '../../components/notas/Destacado.astro';
+import Flecha from '../../components/notas/Flecha.astro';
+import Dibujo from '../../components/notas/Dibujo.astro';
+import Recurso from '../../components/notas/Recurso.astro';
+import Subrayado from '../../components/notas/Subrayado.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ControlesLaboratorio from '../../components/verificacion/ControlesLaboratorio.astro';
+import boceto from '../../assets/portada/boceto-ideas.svg';
+import { subrayarHtml } from '../../lib/notas/subrayado';
+import { CATEGORIAS, DESPLAZAMIENTOS, GIROS, UMBRALES } from '../../lib/movimiento/presets';
 import {
   COLORES,
   INCLINACIONES,
@@ -31,14 +30,9 @@ import {
 
 /**
  * Laboratorio visual interno de los recursos gráficos y del movimiento. Usa los componentes
- * reales con datos de muestra. Solo existe en `astro dev` y en el build de verificación
- * (`npm run build:verificacion`); el build de producción no lo genera.
+ * reales con datos de muestra. `astro.config.mjs` registra esta ruta solo en `astro dev` y en
+ * el build de verificación (`npm run build:verificacion`).
  */
-export const getStaticPaths = (() => {
-  const habilitada = import.meta.env.DEV || process.env.MATINOTAS_VERIFICACION === '1';
-  return habilitada ? [{ params: { vista: undefined } }] : [];
-}) satisfies GetStaticPaths;
-
 const sinRecursos = new Map();
 
 // Imágenes por formato.

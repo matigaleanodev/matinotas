@@ -4,23 +4,15 @@ import type { Page } from '@playwright/test';
 // El build de verificación (4322) suma las muestras a las notas reales, con las mismas rutas.
 const VERIFICACION = 'http://127.0.0.1:4322';
 /** Las notas reales del sitio público, en el orden del listado (fecha y, a igual fecha, id). */
-const REALES = ['disenar-tambien-es-descartar', 'un-lugar-para-mis-ideas', 'una-cancion-por-dia'];
+const REALES = ['una-cancion-por-dia', 'disenar-tambien-es-descartar', 'un-lugar-para-mis-ideas'];
 const MUESTRAS = [
   'muestra-catalogo',
   'muestra-reflexion-breve',
   'muestra-daywave',
   'muestra-ideas-a-medias',
 ];
-/** Listado del build de verificación: reales y muestras ordenadas juntas. */
-const PUBLICADAS = [
-  'disenar-tambien-es-descartar',
-  'muestra-catalogo',
-  'muestra-reflexion-breve',
-  'un-lugar-para-mis-ideas',
-  'una-cancion-por-dia',
-  'muestra-daywave',
-  'muestra-ideas-a-medias',
-];
+/** Las muestras tienen fechas de enero de 2026: quedan debajo de las reales. */
+const PUBLICADAS = [...REALES, ...MUESTRAS];
 const ANCHOS = [320, 390, 768, 1024, 1215, 1216, 1440];
 
 function vigilarErrores(page: Page) {
@@ -106,10 +98,7 @@ test.describe('lectura', () => {
     );
     const cabecera = page.locator('.cabecera');
     await expect(cabecera).toContainText('Una canción compartida cada día');
-    await expect(cabecera.locator('time')).toHaveText([
-      '9 de diciembre de 2026',
-      '10 de diciembre de 2026',
-    ]);
+    await expect(cabecera.locator('time')).toHaveText(['2 de enero de 2026', '3 de enero de 2026']);
     await expect(cabecera).toContainText('Música');
     await expect(page.locator('.cuerpo-nota h2')).toHaveCount(2);
     await expect(

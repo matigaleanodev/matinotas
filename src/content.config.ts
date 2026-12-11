@@ -4,6 +4,7 @@ import type { Loader } from 'astro/loaders';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { entraEnElBuild } from './lib/notas/consultas';
 import type { EtiquetaCargada, NotaCargada } from './lib/notas/consultas';
 import { esquemaEtiqueta, esquemaNota } from './lib/notas/esquema';
 import type { DatosEtiqueta, DatosNota } from './lib/notas/esquema';
@@ -20,10 +21,10 @@ import {
  * Notas reales en `src/content/notas/`; muestras de prueba en `src/content/muestras/`.
  *
  * El filtro de publicación falla cerrado: solo el servidor de desarrollo (que expone un
- * `watcher`) conserva borradores y muestras. Cualquier otra ejecución (build, check, sync)
- * descarta las notas que no están publicadas, sin depender de variables de entorno ambiente.
- * El build de verificación (`MATINOTAS_VERIFICACION=1`) suma las muestras, pero mantiene el
- * filtro de producción.
+ * `watcher`) conserva borradores. Cualquier otra ejecución (build, check, sync) descarta las
+ * notas que no están publicadas y las marcadas con `prueba: true`, sin depender de variables
+ * de entorno ambiente. El build de verificación (`MATINOTAS_VERIFICACION=1`) suma las muestras
+ * y las notas de prueba publicadas, pero tampoco carga borradores ni pendientes.
  */
 const verificacion = process.env.MATINOTAS_VERIFICACION === '1';
 
@@ -64,6 +65,13 @@ function validarColeccion(contexto: Contexto, carpetas: string[]) {
     ...validarNotas(notas, etiquetas),
   ];
   for (const entrada of entradas) {
+    if (entrada.filePath?.includes('content/muestras/') && !entrada.data.prueba) {
+      problemas.push({
+        codigo: 'muestra-sin-prueba',
+        nota: entrada.id,
+        mensaje: 'Las notas de `muestras/` necesitan `prueba: true`',
+      });
+    }
     for (const imagen of entrada.assetImports ?? []) {
       if (imagenFueraDeLaNota(imagen)) {
         problemas.push({
@@ -92,12 +100,11 @@ function cargadorDeNotas(): Loader {
         generateId: ({ entry }) => idDeArchivo(entry),
       });
       await base.load(contexto);
-      if (!desarrollo) {
-        // Las notas que no están publicadas no existen para el build: sin rutas, sin metadatos
-        // y sin sus imágenes en el artefacto.
-        for (const [id, entrada] of contexto.store.entries()) {
-          if (entrada.data.estado !== 'publicada') contexto.store.delete(id);
-        }
+      // Lo que no entra no existe para el build: sin rutas, sin metadatos y sin sus imágenes
+      // en el artefacto.
+      for (const [id, entrada] of contexto.store.entries()) {
+        const datos = entrada.data as DatosNota;
+        if (!entraEnElBuild(datos, { desarrollo, verificacion })) contexto.store.delete(id);
       }
       validarColeccion(contexto, carpetas);
     },

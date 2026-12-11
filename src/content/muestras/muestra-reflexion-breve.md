@@ -1,7 +1,8 @@
 ---
 titulo: Lo que no entra en una captura
 estado: publicada
-fecha: 2026-12-10
+prueba: true
+fecha: 2026-01-03
 tipo: reflexion
 etiquetas: [diseno, muestra]
 ---

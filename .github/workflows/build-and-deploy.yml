@@ -1,7 +1,9 @@
 name: build and deploy
 
-# Se activa al integrar en `main`. Todavía no compila ni publica nada: reserva el lugar y los
-# nombres de los jobs hasta definir el destino de publicación.
+# Automático al integrar en `main`; la ejecución manual desde `main`, sin inputs, repite el mismo
+# proceso. Valida el commit, compila con el dominio definitivo y publica exactamente ese artefacto.
+# El entorno `production` limita las credenciales de Cloudflare a `main` y no tiene revisores:
+# el merge autorizado de la release es la aprobación.
 on:
   push:
     branches: [main]
@@ -13,17 +15,88 @@ concurrency:
   group: build-and-deploy
   cancel-in-progress: false
 
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+  MATINOTAS_SITE_URL: https://notas.matiasgaleano.dev
+
 jobs:
+  validate:
+    if: github.repository == 'matigaleanodev/matinotas' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   build:
-    if: github.ref == 'refs/heads/main'
+    needs: validate
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - run: echo 'Build pendiente de implementar.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build de producción
+        run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sitio
+          path: dist
+          if-no-files-found: error
+          retention-days: 30
 
   deploy:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://notas.matiasgaleano.dev
+    permissions:
+      contents: read
     steps:
-      - run: echo 'Deploy pendiente de implementar.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sitio
+          path: dist
+      - name: Publicar en Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$CLOUDFLARE_ACCOUNT_ID" ]] ||
+            { echo 'Faltan los secretos del entorno production (ver docs/produccion.md).'; exit 1; }
+          npx wrangler deploy --message "${GITHUB_SHA::12}"
+      - name: Esperar el DNS y el certificado del dominio
+        run: |
+          set -euo pipefail
+          # El primer despliegue crea el registro y el certificado. La espera consulta los
+          # servidores autoritativos; después se vacía la caché del runner por si guardó un
+          # NXDOMAIN anterior.
+          node scripts/wait-site.mjs dns "$MATINOTAS_SITE_URL" 300
+          sudo resolvectl flush-caches
+          node scripts/wait-site.mjs https "$MATINOTAS_SITE_URL" 300
+      - name: Verificar el sitio publicado
+        run: |
+          set -uo pipefail
+          # Una versión nueva tarda unos segundos en llegar a todo el borde.
+          for intento in 1 2 3; do
+            node scripts/verify-site.mjs && exit 0
+            ((intento < 3)) && sleep 30
+          done
+          exit 1

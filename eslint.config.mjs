@@ -14,6 +14,7 @@ export default defineConfig(
       '.astro/**',
       'playwright-report/**',
       'test-results/**',
+      '.wrangler/**',
     ],
   },
   js.configs.recommended,

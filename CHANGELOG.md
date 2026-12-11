@@ -14,4 +14,5 @@ Cada release toma sus notas de la sección `## X.Y.Z` correspondiente.
 - Encabezado y pie terminados, con enlaces a Portfolio, GitHub y LinkedIn mediante iconos animados.
 - Preparación para producción: página 404, metadatos para compartir, datos estructurados, `sitemap.xml` y RSS cuando hay dominio configurado, cabeceras de seguridad y fuentes WOFF2 recortadas.
 - Accesibilidad: las flechas ya no cruzan las capturas en pantallas angostas, los círculos se distinguen sobre fondos oscuros y el pie admite el texto ampliado al doble.
+- Publicación en Cloudflare Workers en `notas.matiasgaleano.dev`: despliegue automático desde `main` con verificación del sitio publicado.
 - Correcciones: las imágenes de las muestras se reponen en desarrollo después de un build, la adhesiva de la portada ya no se sale de su nota y `css-what` se actualiza por sus alertas de seguridad.

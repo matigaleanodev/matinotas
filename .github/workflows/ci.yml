@@ -58,6 +58,20 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Pruebas en navegador
         run: npm run test:e2e
+      - name: Sitio con el dominio definitivo sobre el servidor de Cloudflare
+        env:
+          MATINOTAS_SITE_URL: https://notas.matiasgaleano.dev
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          npm run build
+          npx wrangler deploy --dry-run
+          npm run preview:worker > "$RUNNER_TEMP/wrangler.log" 2>&1 &
+          servidor=$!
+          trap 'kill "$servidor"' EXIT
+          curl --silent --retry 30 --retry-delay 2 --retry-all-errors --output /dev/null \
+            http://127.0.0.1:8787/ || { cat "$RUNNER_TEMP/wrangler.log"; exit 1; }
+          npm run verify:site -- http://127.0.0.1:8787
       - name: Trazas de Playwright
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

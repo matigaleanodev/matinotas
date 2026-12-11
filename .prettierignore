@@ -5,4 +5,5 @@ coverage/
 .astro/
 playwright-report/
 test-results/
+.wrangler/
 package-lock.json

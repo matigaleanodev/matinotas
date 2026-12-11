@@ -50,8 +50,8 @@ test.describe('portada pública', () => {
     await expect(page.getByText('Cuaderno creativo', { exact: true })).toBeVisible();
     expect(await idsDe(page, 'article[data-nota]')).toEqual(['un-lugar-para-mis-ideas']);
     expect(await idsDe(page, '[data-recientes] li')).toEqual([
-      'disenar-tambien-es-descartar',
       'una-cancion-por-dia',
+      'disenar-tambien-es-descartar',
     ]);
     await expect(page.getByRole('link', { name: 'Ver todas las notas' })).toHaveAttribute(
       'href',

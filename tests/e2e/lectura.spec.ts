@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 // El build de verificación (4322) suma las muestras a las notas reales, con las mismas rutas.
 const VERIFICACION = 'http://127.0.0.1:4322';
 /** Las notas reales del sitio público, en el orden del listado (fecha y, a igual fecha, id). */
-const REALES = ['disenar-tambien-es-descartar', 'un-lugar-para-mis-ideas', 'una-cancion-por-dia'];
+const REALES = ['una-cancion-por-dia', 'disenar-tambien-es-descartar', 'un-lugar-para-mis-ideas'];
 const MUESTRAS = [
   'muestra-catalogo',
   'muestra-reflexion-breve',

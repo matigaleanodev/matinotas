@@ -2,7 +2,7 @@
 titulo: Diseñar también es descartar
 resumen: Las dos rayas que están debajo de Matinotas vienen de una portada que descarté.
 estado: publicada
-fecha: 2026-12-10
+fecha: 2026-11-16
 tipo: reflexion
 etiquetas: [diseno, proceso]
 recursos:

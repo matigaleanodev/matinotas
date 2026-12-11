@@ -265,7 +265,7 @@ test.describe('cabeceras de seguridad', () => {
       const html = readFileSync(join('dist', pagina), 'utf8');
       // Sin estilos incrustados: `style-src` no admite `unsafe-inline`.
       expect(html, pagina).not.toMatch(/<style[\s>]/);
-      for (const [, codigo] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      for (const [, codigo] of html.matchAll(/<script>([\s\S]*?)<\/script\b[^>]*>/gi)) {
         scripts.add(`'sha256-${createHash('sha256').update(codigo!).digest('base64')}'`);
       }
     }

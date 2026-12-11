@@ -1,38 +1,82 @@
-# Matinotas
+<p align="center">
+  <img src="src/assets/brand/favicon.svg" alt="" width="72" height="72">
+</p>
 
-Cuaderno creativo de Matías Galeano. Su colección de Notas reúne proyectos, ideas, reflexiones y experimentos.
+<h1 align="center">Matinotas</h1>
 
-El proyecto genera un sitio estático con Astro, TypeScript y Tailwind CSS. La [portada](docs/portada.md), el listado y las [páginas de lectura](docs/lectura.md) se arman a partir de las notas publicadas.
+<p align="center">
+  Ideas, proyectos y otras cosas que vale la pena mirar de cerca.<br>
+  <a href="https://notas.matiasgaleano.dev"><strong>notas.matiasgaleano.dev</strong></a>
+</p>
 
-## Desarrollo local
+![Portada de Matinotas: el título manuscrito, la nota destacada y sus anotaciones sobre papel color crema](docs/imagenes/portada.jpg)
 
-Con Node.js y npm, usá la versión de Node fijada en `.nvmrc`.
+## Qué es esto
+
+Matinotas es mi cuaderno. Ahí van las cosas que se me quedan dando vueltas: un proyecto antes de estar terminado, algo que aprendí descartando un diseño, una idea que apareció caminando.
+
+No es un blog de tutoriales ni hace falta saber programar para leerlo. Quería un lugar donde contar cómo se piensan las cosas, con la letra a mano, las flechas y los márgenes garabateados que tendría un cuaderno de verdad.
+
+Si querés leer, la puerta es [por acá](https://notas.matiasgaleano.dev). Si querés ver cómo está hecho, seguí bajando.
+
+## Lo que vas a encontrar
+
+- Una portada con las notas destacadas y recientes, y un listado con todas.
+- Páginas de lectura que se acomodan al teléfono, a la tablet y al escritorio.
+- Dibujos, notas adhesivas, subrayados y capturas comentadas a mano.
+- Animaciones que acompañan la lectura y se apagan si tu sistema pide menos movimiento. Sin JavaScript, el contenido se lee igual.
+- Un feed [RSS](https://notas.matiasgaleano.dev/rss.xml) y vistas previas prolijas al compartir un enlace.
+
+## Con qué está hecho
+
+[Astro](https://astro.build) genera un sitio completamente estático. El resto es TypeScript, [Tailwind CSS](https://tailwindcss.com) y [GSAP](https://gsap.com) para el movimiento, con [Vitest](https://vitest.dev) y [Playwright](https://playwright.dev) cuidando que nada se rompa. Se publica en [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/).
+
+## Abrirlo en tu máquina
+
+Necesitás la versión de Node que indica [`.nvmrc`](.nvmrc).
 
 ```sh
+git clone https://github.com/matigaleanodev/matinotas.git
+cd matinotas
 npm ci
 npm run dev
 ```
 
-`npm run lint` y `npm run format:check` validan el código; `npm run format` aplica el formato. `npm run check` valida Astro y TypeScript. `npm run build` genera `dist/` y `npm run preview` sirve el resultado localmente. La publicación, la variable `MATINOTAS_SITE_URL` y las cabeceras de seguridad están en [producción](docs/produccion.md).
+El sitio queda en `http://localhost:4321`.
 
-Las Notas se escriben en Markdown con recursos gráficos tipados. Ver la [guía de contenido](docs/contenido.md) y la [arquitectura editorial](docs/arquitectura-editorial.md). `npm run dev` muestra las notas, incluso borradores, en `/verificacion/`; esa vista técnica y las muestras de prueba no forman parte de `dist/`.
+| Comando                  | Para qué                                                       |
+| ------------------------ | -------------------------------------------------------------- |
+| `npm run dev`            | Desarrollo, con vista previa de borradores en `/verificacion/` |
+| `npm run build`          | Genera el sitio en `dist/`                                     |
+| `npm run preview`        | Sirve ese resultado                                            |
+| `npm run preview:worker` | Lo sirve como en producción, con sus cabeceras                 |
+| `npm run lint`           | Revisa el código                                               |
+| `npm run format`         | Aplica el formato (`format:check` solo lo comprueba)           |
+| `npm run check`          | Tipos, esquemas y contenido                                    |
+| `npm test`               | Pruebas unitarias (`test:coverage` suma la cobertura)          |
+| `npm run test:e2e`       | Compila y prueba el sitio en un navegador                      |
 
-Los tokens viven en `src/styles/global.css`. Instrument Serif y Caveat se distribuyen con sus licencias SIL OFL 1.1 en `src/assets/fonts/`.
+Antes de la primera corrida de `test:e2e` hay que instalar el navegador con `npx playwright install chromium` (en Linux, `--with-deps` si faltan bibliotecas).
 
-## Pruebas
+## Cómo se escribe una nota
 
-```sh
-npm test
-npm run test:watch
-npm run test:coverage
-npx playwright install chromium
-npm run test:e2e
-```
+Cada nota es un archivo Markdown en `src/content/notas/`. Arriba lleva sus datos (título, fecha, estado) y los recursos gráficos que usa; en el texto, una línea como `[[recurso:la-caminata]]` marca dónde va cada uno, y `==así==` subraya una frase.
 
-Playwright compila `dist/` y `dist-verificacion/` (`npm run build:verificacion`) y sirve ambas para probarlas con Chromium. En Linux, si faltan bibliotecas del navegador, usá `npx playwright install --with-deps chromium`.
+Los recursos son un juego cerrado de piezas: imágenes con anotaciones y flechas, notas adhesivas, frases destacadas, dibujos manuscritos y composiciones. La nota elige cuáles y qué dicen; cómo se ven y cómo se mueven lo resuelve el sitio. Así cada página puede ser distinta sin dejar de parecer del mismo cuaderno. Solo lo marcado como publicado llega al sitio.
 
-El movimiento usa GSAP y su plugin ScrollTrigger desde un script nativo de Astro. GSAP se rige por su [licencia estándar](https://gsap.com/community/standard-license/). Vitest y su proveedor V8 usan MIT. Playwright usa Apache 2.0.
+Para meterse en el detalle: [guía de contenido](docs/contenido.md), [arquitectura editorial](docs/arquitectura-editorial.md) y [producción](docs/produccion.md). Las reglas para contribuir están en [AGENTS.md](AGENTS.md) y los cambios de cada versión en el [registro](CHANGELOG.md).
 
-## Contribución y releases
+## Autoría y licencias
 
-`dev` recibe ramas `feat/` y `fix/`; `main` recibe `release/X.Y.Z`. Las reglas y el proceso de publicación están en [AGENTS.md](AGENTS.md) y las notas de cada versión en [CHANGELOG.md](CHANGELOG.md).
+Los textos, los dibujos, las capturas y el código de Matinotas son de Matías Galeano. El repositorio no declara una licencia de reutilización.
+
+Las tipografías Instrument Serif y Caveat se distribuyen bajo [SIL Open Font License 1.1](src/assets/fonts/), y GSAP bajo su [licencia estándar](https://gsap.com/community/standard-license/).
+
+---
+
+<p align="center">
+  Hecho por <strong>Matías Galeano</strong><br>
+  <a href="https://matiasgaleano.dev">Portfolio</a> ·
+  <a href="https://github.com/matigaleanodev">GitHub</a> ·
+  <a href="https://www.linkedin.com/in/matigaleanodev/">LinkedIn</a>
+</p>

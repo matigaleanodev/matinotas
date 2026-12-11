@@ -1,53 +1,65 @@
 ---
+import Raya from './Raya.astro';
+import Redes from './Redes.astro';
+
 /**
- * Cierre de cada página: quién escribe y cómo volver. No inventa redes ni enlaces externos.
+ * Cierre de cada página: quién escribe, cómo volver y dónde encontrar al autor.
  */
 interface Props {
-  actual: 'portada' | 'notas';
+  actual: 'portada' | 'notas' | 'ninguna';
 }
 
 const { actual } = Astro.props;
 ---
 
 <footer class="pie">
-  <p>
-    Matinotas es el cuaderno creativo de <span class="autor">Matías Galeano</span>.
-  </p>
-  <nav aria-label="Pie de página">
-    <ul>
-      {actual === 'portada' ? (
-        <>
-          <li>
-            <a href="/notas/">Notas</a>
-          </li>
-          <li>
-            <a href="#inicio">Volver arriba</a>
-          </li>
-        </>
-      ) : (
-        <li>
-          <a href="/">Volver a la portada</a>
-        </li>
-      )}
-    </ul>
-  </nav>
+  <Raya />
+  <div class="cuerpo">
+    <div>
+      <p>
+        Matinotas es el cuaderno creativo de <span class="autor">Matías Galeano</span>.
+      </p>
+      <nav aria-label="Pie de página">
+        <ul>
+          {actual === 'portada' ? (
+            <>
+              <li>
+                <a href="/notas/">Notas</a>
+              </li>
+              <li>
+                <a href="#inicio">Volver arriba</a>
+              </li>
+            </>
+          ) : (
+            <li>
+              <a href="/">Volver a la portada</a>
+            </li>
+          )}
+        </ul>
+      </nav>
+    </div>
+    <Redes />
+  </div>
 </footer>
 
 <style>
   .pie {
+    margin-top: clamp(4rem, 10vw, 7rem);
+    padding-bottom: 1rem;
+    font-size: 1rem;
+  }
+  .cuerpo {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 2rem;
-    margin-top: clamp(4rem, 10vw, 7rem);
-    padding-block: 1.5rem 2rem;
-    border-top: 1px solid var(--matinotas-rule);
-    font-size: 1rem;
+    gap: 1.25rem 2rem;
+    padding-top: 1.25rem;
   }
   p {
     margin: 0;
     max-width: 26rem;
+    text-wrap: balance;
   }
   .autor {
     color: var(--matinotas-wine);

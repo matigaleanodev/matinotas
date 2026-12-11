@@ -86,7 +86,7 @@ Además, abrí el sitio en un teléfono y en escritorio: animaciones, imágenes 
 ## Volver atrás
 
 - **Inmediato:** en Cloudflare, **Workers & Pages › matinotas › Deployments › Rollback** a la versión anterior (el mensaje de cada versión es el commit). Cada versión lleva todos sus archivos, así que no se mezclan. Equivale a `npx wrangler rollback <version-id>`.
-- **Desde GitHub:** en la ejecución anterior de `build and deploy` que quedó en verde, **Re-run all jobs** vuelve a publicar ese commit.
+- **Desde GitHub:** en la ejecución anterior de `build and deploy` que quedó en verde, **Re-run all jobs** vuelve a publicar ese commit (GitHub lo permite durante 30 días).
 - **Definitivo:** revertir el cambio en una rama `fix/` hacia `dev` y publicar una release nueva. El siguiente despliegue reemplaza cualquier rollback manual.
 
 La primera versión no tiene una anterior: para retirar el sitio se quita el dominio en **Workers & Pages › matinotas › Settings › Domains & Routes**. Los tags publicados no se mueven ni se borran.

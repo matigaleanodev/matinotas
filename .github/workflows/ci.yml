@@ -33,7 +33,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - name: Revisión de dependencias nuevas
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.base_ref == 'dev'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           show-openssf-scorecard: false

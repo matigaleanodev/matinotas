@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NOTAS_REALES } from './notas-reales';
 
 // Inspecciona los artefactos compilados: `dist/` (producción) y `dist-verificacion/`.
 const TEXTO = new Set(['.html', '.css', '.js', '.mjs', '.json', '.xml', '.txt', '.svg', '.map']);
@@ -53,13 +54,7 @@ const muestras = archivos('src/content/muestras')
     texto: readFileSync(join('src/content/muestras', ruta), 'utf8'),
   }));
 
-const reales = archivos('src/content/notas')
-  .filter((ruta) => ruta.endsWith('.md'))
-  .filter((ruta) => {
-    const texto = readFileSync(join('src/content/notas', ruta), 'utf8');
-    return /^estado: publicada$/m.test(texto) && !/^prueba: true$/m.test(texto);
-  })
-  .map((ruta) => ruta.replace(/(\/index)?\.md$/, ''));
+const reales = NOTAS_REALES.map(({ id }) => id);
 
 const escapar = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

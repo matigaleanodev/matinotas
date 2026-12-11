@@ -21,7 +21,12 @@ function notas(carpeta) {
       texto: readFileSync(join(carpeta, ruta), 'utf8'),
     }));
 }
-const publica = ({ texto }) => /^estado: publicada$/m.test(texto) && !/^prueba: true$/m.test(texto);
+// Solo el frontmatter, con las variantes de YAML que acepta el cargador: comillas y comentarios.
+function publica({ texto }) {
+  const datos = /^---\r?\n([\s\S]*?)\r?\n---/.exec(texto)?.[1] ?? '';
+  const estado = /^estado:[ \t]*(["']?)publicada\1[ \t]*(#.*)?\r?$/m;
+  return estado.test(datos) && !/^prueba:[ \t]*true\b/im.test(datos);
+}
 const todas = notas('src/content/notas');
 const publicadas = todas.filter(publica).map(({ id }) => id);
 const ocultas = [...todas.filter((nota) => !publica(nota)), ...notas('src/content/muestras')].map(
@@ -33,26 +38,33 @@ async function pedir(ruta) {
     redirect: 'manual',
     signal: AbortSignal.timeout(15_000),
   });
+  const bytes = Buffer.from(await respuesta.arrayBuffer());
   return {
     estado: respuesta.status,
     cabecera: (nombre) => respuesta.headers.get(nombre) ?? '',
-    cuerpo: await respuesta.text(),
+    bytes,
+    cuerpo: bytes.toString('utf8'),
   };
 }
 
+// Las cabeceras de `/*` en dist/_headers, que deben llegar con exactamente ese valor.
+const cabeceras = /^\/\*\r?\n((?:[ \t]+.+\r?\n)+)/m
+  .exec(readFileSync('dist/_headers', 'utf8'))[1]
+  .trim()
+  .split('\n')
+  .map((linea) => linea.trim().split(/:\s*(.*)/));
+
 function exigirCabeceras(ruta, r) {
-  exigir(r.cabecera('content-security-policy').includes("default-src 'none'"), `${ruta}: sin CSP`);
-  exigir(r.cabecera('x-content-type-options') === 'nosniff', `${ruta}: sin nosniff`);
-  exigir(r.cabecera('x-frame-options') === 'DENY', `${ruta}: sin X-Frame-Options`);
-  exigir(r.cabecera('referrer-policy') !== '', `${ruta}: sin Referrer-Policy`);
-  exigir(r.cabecera('permissions-policy') !== '', `${ruta}: sin Permissions-Policy`);
-  exigir(
-    r.cabecera('strict-transport-security').includes('max-age='),
-    `${ruta}: sin Strict-Transport-Security`,
-  );
+  for (const [nombre, valor] of cabeceras) {
+    exigir(r.cabecera(nombre) === valor, `${ruta}: ${nombre} es «${r.cabecera(nombre)}»`);
+  }
 }
 
-const PROVISIONAL = /localhost|127\.0\.0\.1|\.workers\.dev|ejemplo\.test|\/verificacion\//;
+// Solo direcciones (atributos y etiquetas XML): el texto de una nota puede nombrarlas.
+const HOST_PROVISIONAL = String.raw`https?://(?:localhost|127\.0\.0\.1|ejemplo\.test|[\w.-]+\.workers\.dev)`;
+const PROVISIONAL = new RegExp(
+  `(?:(?:href|src|content)="|<(?:loc|link|guid)[^>]*>|Sitemap: )(?:${HOST_PROVISIONAL}|/verificacion/)`,
+);
 const recursos = new Set();
 const paginas = ['/', '/notas/', ...publicadas.map((id) => `/notas/${id}/`)];
 
@@ -65,6 +77,7 @@ for (const ruta of paginas) {
     `${ruta}: caché ${r.cabecera('cache-control')}`,
   );
   exigirCabeceras(ruta, r);
+  exigir(!r.cabecera('x-robots-tag'), `${ruta}: X-Robots-Tag impide indexar`);
   exigir(
     r.cuerpo === readFileSync(join('dist', ruta, 'index.html'), 'utf8'),
     `${ruta}: el HTML servido no es el de dist/ (otra versión o contenido inyectado)`,
@@ -83,6 +96,7 @@ for (const ruta of paginas) {
 
 const favicon = [...recursos].find((ruta) => /\/favicon\.[^/]+\.svg$/.test(ruta));
 exigir(favicon, 'sin favicon');
+exigir(cabeceras.length >= 6, 'dist/_headers: faltan cabeceras de seguridad');
 
 // Las fuentes solo aparecen dentro del CSS.
 for (const hoja of [...recursos].filter((ruta) => ruta.endsWith('.css'))) {
@@ -97,6 +111,10 @@ exigir(
 for (const recurso of recursos) {
   const r = await pedir(recurso);
   exigir(r.estado === 200, `${recurso}: estado ${r.estado}`);
+  exigir(
+    r.estado !== 200 || r.bytes.equals(readFileSync(join('dist', recurso))),
+    `${recurso}: difiere de dist/`,
+  );
   exigir(
     r.cabecera('cache-control') === INMUTABLE,
     `${recurso}: caché ${r.cabecera('cache-control')}`,

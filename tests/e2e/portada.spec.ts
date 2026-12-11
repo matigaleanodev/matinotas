@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { NOTAS_REALES } from './notas-reales';
 
 // `dist/` (4321) es el sitio público, con las notas reales. `dist-verificacion/` (4322) les suma
 // las muestras y las vistas previas con contenido provisional.
@@ -48,11 +49,12 @@ test.describe('portada pública', () => {
     await expect(page).toHaveTitle(/Matinotas/);
     await expect(page.getByRole('heading', { level: 1, name: 'Matinotas' })).toBeVisible();
     await expect(page.getByText('Cuaderno creativo', { exact: true })).toBeVisible();
-    expect(await idsDe(page, 'article[data-nota]')).toEqual(['un-lugar-para-mis-ideas']);
-    expect(await idsDe(page, '[data-recientes] li')).toEqual([
-      'una-cancion-por-dia',
-      'disenar-tambien-es-descartar',
-    ]);
+    // Las destacadas (hasta tres) o, sin ninguna, la más nueva; después, hasta cuatro recientes.
+    const marcadas = NOTAS_REALES.filter((nota) => nota.destacada).slice(0, 3);
+    const principales = marcadas.length > 0 ? marcadas : NOTAS_REALES.slice(0, 1);
+    const recientes = NOTAS_REALES.filter((nota) => !principales.includes(nota)).slice(0, 4);
+    expect(await idsDe(page, 'article[data-nota]')).toEqual(principales.map(({ id }) => id));
+    expect(await idsDe(page, '[data-recientes] li')).toEqual(recientes.map(({ id }) => id));
     await expect(page.getByRole('link', { name: 'Ver todas las notas' })).toHaveAttribute(
       'href',
       '/notas/',

@@ -2,11 +2,29 @@
 import type { RecursoNota } from '../../lib/notas/esquema';
 import Subrayado from './Subrayado.astro';
 
+/**
+ * Una frase que el autor saca del párrafo. Tratamientos:
+ * - `marcador`: resaltador y subrayado bicolor.
+ * - `recorte`: papel bordó recortado.
+ * - `manuscrito`: escrita a mano, más grande, entre dos esquinas trazadas de tamaño fijo; en escritorio ancho
+ *   se corre un poco hacia el margen, como algo anotado fuera del renglón.
+ * - `rodeado`: una línea corta en grande, con una parte (`rodea`) encerrada en un círculo a mano.
+ */
 interface Props {
   recurso: Extract<RecursoNota, { tipo: 'destacado' }>;
 }
 
 const { recurso } = Astro.props;
+const rodea = recurso.tratamiento === 'rodeado' ? recurso.rodea : undefined;
+const corte = rodea ? recurso.texto.indexOf(rodea) : -1;
+const partes =
+  rodea && corte >= 0
+    ? {
+        antes: recurso.texto.slice(0, corte),
+        rodeado: rodea,
+        despues: recurso.texto.slice(corte + rodea.length),
+      }
+    : undefined;
 ---
 
 <div
@@ -17,15 +35,43 @@ const { recurso } = Astro.props;
   data-movimiento={recurso.movimiento}
 >
   <p>
-    <span class="texto" data-marca>
-      {recurso.texto}
-    </span>
+    {partes ? (
+      <span class="texto" data-marca>
+        {partes.antes}
+        <span class="rodeado">
+          {partes.rodeado}
+          <svg class="circulo" viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              data-trazo="circulo"
+              pathLength="1"
+              d="M70 6 C30 2 4 14 6 32 C8 52 44 58 76 54 C104 50 118 38 114 22 C110 8 88 2 58 5"
+            />
+          </svg>
+        </span>
+        {partes.despues}
+      </span>
+    ) : (
+      <span class="texto" data-marca>
+        {recurso.texto}
+      </span>
+    )}
   </p>
   {recurso.tratamiento === 'marcador' && <Subrayado />}
+  {recurso.tratamiento === 'manuscrito' && (
+    <>
+      <svg class="esquina arriba" viewBox="0 0 40 40" aria-hidden="true">
+        <path data-trazo="esquina" pathLength="1" d="M3 37 C2 26 2 13 3 3 C13 4 24 3 37 4" />
+      </svg>
+      <svg class="esquina abajo" viewBox="0 0 40 40" aria-hidden="true">
+        <path data-trazo="esquina" pathLength="1" d="M3 36 C14 37 26 36 37 37 C38 27 37 15 38 3" />
+      </svg>
+    </>
+  )}
 </div>
 
 <style>
   .destacado {
+    position: relative;
     width: fit-content;
     max-width: 100%;
     margin-block: 2.5rem;
@@ -54,7 +100,82 @@ const { recurso } = Astro.props;
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
-  [data-tratamiento='recorte'] .texto {
+  [data-tratamiento='recorte'] .texto,
+  [data-tratamiento='manuscrito'] .texto,
+  [data-tratamiento='rodeado'] .texto {
     background: none;
+  }
+
+  [data-tratamiento='manuscrito'] {
+    margin-block: 3rem;
+    padding: 0.9rem 1.4rem 1rem;
+    rotate: calc(var(--giro-medio) * -1);
+    color: var(--tinta-manuscrita);
+    font-family: var(--font-hand);
+    font-size: clamp(2rem, 1.5rem + 2.4vw, 2.75rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  [data-tratamiento='manuscrito'] .texto {
+    display: inline-block;
+    padding: 0;
+  }
+  /* Dos esquinas de tamaño fijo, sin estirar, para que el trazo tenga el mismo grosor y el
+     mismo largo en cualquier ancho. */
+  .esquina {
+    position: absolute;
+    width: 2.25rem;
+    height: 2.25rem;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .esquina.arriba {
+    top: 0;
+    left: 0;
+  }
+  .esquina.abajo {
+    right: 0;
+    bottom: 0;
+  }
+  @media (min-width: 76rem) {
+    [data-tratamiento='manuscrito'] {
+      margin-left: -3.5rem;
+    }
+  }
+
+  [data-tratamiento='rodeado'] {
+    margin-block: 3rem 1rem;
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 3.75rem);
+    line-height: 1.1;
+  }
+  .rodeado {
+    position: relative;
+    display: inline-block;
+    padding-inline: 0.15em;
+    color: var(--matinotas-wine);
+  }
+  .circulo {
+    position: absolute;
+    inset: -0.3em -0.45em -0.25em -0.4em;
+    width: calc(100% + 0.85em);
+    height: calc(100% + 0.55em);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .esquina path,
+  .circulo path {
+    fill: none;
+    stroke: var(--tinta-manuscrita);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 0;
+  }
+  /* El círculo se estira un poco con la palabra que rodea; un trazo fino en su escala queda
+     parecido al de las esquinas. */
+  .circulo path {
+    stroke-width: 1.6;
   }
 </style>

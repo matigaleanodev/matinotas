@@ -3,6 +3,8 @@
  * una línea propia `[[recurso:<id>]]` y el HTML renderizado se parte en esos puntos.
  */
 
+import { sinSubrayados } from './subrayado';
+
 const MARCADOR_LINEA = /^\[\[recurso:([a-z0-9]+(?:-[a-z0-9]+)*)\]\]$/;
 const MARCADOR_HTML = /<p>\[\[recurso:([a-z0-9]+(?:-[a-z0-9]+)*)\]\]<\/p>/g;
 
@@ -111,7 +113,7 @@ export function resumenDesdeCuerpo(markdown: string, maximo = 160): string {
         !/^(-{3,}|\*{3,}|_{3,})$/.test(bloque),
     );
   if (!parrafo) return '';
-  const limpio = parrafo
+  const limpio = sinSubrayados(parrafo)
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\[[^\]]*\]/g, '$1')
     .replace(/[*_~]+/g, '')

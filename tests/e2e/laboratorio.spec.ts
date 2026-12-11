@@ -17,6 +17,8 @@ const SECCIONES = [
   'anotadas',
   'anclajes',
   'parejas',
+  'dibujos',
+  'margenes',
   'presets',
   'scroll',
   'demo-a',
@@ -42,7 +44,7 @@ async function desborda(page: Page) {
 }
 
 test.describe('laboratorio de componentes gráficos', () => {
-  test('renderiza las dieciséis secciones sin errores de consola', async ({ page }) => {
+  test('renderiza las dieciocho secciones sin errores de consola', async ({ page }) => {
     const errores = vigilarErrores(page);
     await page.goto(RUTA);
     for (const id of SECCIONES) {

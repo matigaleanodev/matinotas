@@ -3,6 +3,8 @@ import {
   TRAZO_OCULTO,
   UMBRALES,
   desplazamientoDeCapa,
+  disparoDeDibujo,
+  planificarDibujo,
   planificarSecuencia,
   presetAnotacion,
   presetDe,
@@ -158,12 +160,63 @@ function scrub(gsap: Gsap, elemento: HTMLElement) {
   }
 }
 
+/**
+ * Un dibujo manuscrito se construye parte por parte (`data-paso`): a la entrada (`construir`)
+ * o acompañando el desplazamiento (`recorrer`). En el segundo caso el progreso sigue al scroll
+ * nativo en los dos sentidos, sin fijar la sección.
+ */
+function dibujo(gsap: Gsap, figura: HTMLElement) {
+  const disparo = disparoDeDibujo(figura.dataset.movimiento ?? '');
+  if (!disparo) return;
+  const partes = [...figura.querySelectorAll<SVGElement>('[data-paso]')];
+  const plan = planificarDibujo(partes.map((parte) => parte.dataset.paso ?? ''));
+  const conScroll = 'fin' in disparo;
+  // Ligado al scroll no hay un final que esperar: el dibujo avanza y retrocede con la lectura.
+  if (!conScroll) figura.dataset[ESTADO] = 'pendiente';
+  const tl = gsap.timeline({
+    scrollTrigger: conScroll
+      ? { trigger: figura, start: disparo.inicio, end: disparo.fin, scrub: 0.6 }
+      : { trigger: figura, start: disparo.inicio, once: true },
+    onComplete: conScroll
+      ? undefined
+      : () => {
+          figura.dataset[ESTADO] = 'completo';
+        },
+  });
+  for (const paso of plan) {
+    // Ligado al scroll el dibujo tiene que poder volver atrás: no se limpian los estilos. Y
+    // `clearProps` no puede ir presente con valor `undefined`, porque GSAP lo lee al terminar.
+    const limpiar = conScroll ? {} : { clearProps: Object.keys(paso.desde).join(',') };
+    tl.from(
+      partes[paso.parte],
+      {
+        ...paso.desde,
+        duration: paso.duracion,
+        ease: conScroll ? 'none' : paso.curva,
+        ...limpiar,
+      },
+      paso.posicion,
+    );
+  }
+}
+
+/** Los fragmentos subrayados del texto (`==fragmento==`) se marcan al llegar a ellos. */
+function subrayados(gsap: Gsap, raiz: ParentNode) {
+  const preset = presetDe('subrayar');
+  if (!preset) return;
+  for (const marca of raiz.querySelectorAll<HTMLElement>('mark[data-subrayado]')) {
+    linea(gsap, marca, preset);
+  }
+}
+
 function armar(gsap: Gsap, raiz: ParentNode) {
+  subrayados(gsap, raiz);
   for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-scrub]')) scrub(gsap, elemento);
   for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-recurso][data-movimiento]')) {
     // Los elementos de una composición con secuencia los dirige la composición.
     if (elemento.parentElement?.closest(COMPOSICION_CON_SECUENCIA)) continue;
     if (elemento.dataset.recurso === 'composicion') secuencia(gsap, elemento);
+    else if (elemento.dataset.recurso === 'dibujo') dibujo(gsap, elemento);
     else recurso(gsap, elemento);
   }
   for (const figura of raiz.querySelectorAll<HTMLElement>('figure[data-recurso="imagen"]')) {
@@ -181,6 +234,8 @@ const PROPIEDADES_ANIMADAS = [
   'opacity',
   'clip-path',
   'stroke-dashoffset',
+  '--barrido',
+  '--barrido-tinta',
 ];
 
 /**
@@ -194,7 +249,8 @@ function limpiarEstados(raiz: ParentNode) {
   for (const elemento of raiz.querySelectorAll<HTMLElement>('[data-movimiento-estado]')) {
     delete elemento.dataset[ESTADO];
   }
-  const animables = '[data-recurso], [data-recurso] *, [data-scrub] *, [data-profundidad]';
+  const animables =
+    '[data-recurso], [data-recurso] *, [data-scrub] *, [data-profundidad], mark[data-subrayado]';
   for (const elemento of raiz.querySelectorAll<HTMLElement>(animables)) {
     for (const propiedad of PROPIEDADES_ANIMADAS) elemento.style.removeProperty(propiedad);
   }
@@ -204,7 +260,7 @@ function limpiarEstados(raiz: ParentNode) {
 const mostrar = () => document.documentElement.classList.remove('espera-movimiento');
 
 export async function iniciarMovimiento(raiz: ParentNode = document): Promise<() => void> {
-  if (!raiz.querySelector('[data-movimiento], [data-scrub]')) return () => {};
+  if (!raiz.querySelector('[data-movimiento], [data-scrub], mark[data-subrayado]')) return () => {};
   // GSAP solo se descarga en páginas con movimiento declarado.
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([
     import('gsap'),

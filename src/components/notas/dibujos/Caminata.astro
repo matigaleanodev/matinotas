@@ -1,0 +1,97 @@
+---
+/**
+ * Una caminata con una pausa: la casa, el recorrido de ida, dos personas que charlan en una
+ * esquina, un círculo que marca esa pausa y la vuelta. Una última flecha baja desde la pausa
+ * hacia lo que sigue en el texto. Rótulos: salida (sobre la casa), pausa (sobre la esquina) y
+ * regreso (bajo el camino de vuelta).
+ */
+interface Props {
+  rotulos: readonly string[];
+}
+
+const { rotulos } = Astro.props;
+const [salida, pausa, regreso] = rotulos;
+---
+
+<svg viewBox="0 0 480 300" aria-hidden="true" focusable="false">
+  <path class="trazo" data-paso="trazo" pathLength="1" d="M34 216 L35 160 L96 158 L95 217 Z"></path>
+  <path class="trazo" data-paso="trazo" pathLength="1" d="M26 164 L65 128 L104 162"></path>
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M58 217 L58 193 L71 193 L71 217"
+  ></path>
+  {salida && (
+    <text class="rotulo" data-paso="rotulo" x="32" y="112">
+      {salida}
+    </text>
+  )}
+  <path
+    class="trazo"
+    data-paso="trazo"
+    pathLength="1"
+    d="M106 198 C150 196 160 150 214 150 S300 128 344 104"
+  ></path>
+  <path class="trazo fino" data-paso="trazo" pathLength="1" d="M331 104 L344 104 L337 115"></path>
+  <path class="trazo fino" data-paso="trazo" pathLength="1" d="M372 62 L371 128 L470 127"></path>
+  <path
+    class="trazo"
+    data-paso="trazo"
+    pathLength="1"
+    d="M389 78 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0"
+  ></path>
+  <path
+    class="trazo"
+    data-paso="trazo"
+    pathLength="1"
+    d="M398 88 L398 107 M398 107 L391 120 M398 107 L405 120 M398 94 L410 102"
+  ></path>
+  <path
+    class="trazo"
+    data-paso="trazo"
+    pathLength="1"
+    d="M429 78 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0"
+  ></path>
+  <path
+    class="trazo"
+    data-paso="trazo"
+    pathLength="1"
+    d="M438 88 L438 107 M438 107 L431 120 M438 107 L445 120 M438 94 L426 102"
+  ></path>
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M406 60 C410 54 414 64 418 58 S426 62 430 56"
+  ></path>
+  {pausa && (
+    <text class="rotulo" data-paso="rotulo" x="474" y="26" text-anchor="end">
+      {pausa}
+    </text>
+  )}
+  <path
+    class="trazo"
+    data-paso="trazo"
+    pathLength="1"
+    d="M424 42 C456 42 474 66 472 94 C470 124 446 142 414 142 C382 142 362 120 364 90 C366 62 390 44 432 46"
+  ></path>
+  <path
+    class="trazo"
+    data-paso="trazo"
+    pathLength="1"
+    d="M398 150 C372 236 262 262 170 252 S118 238 104 226"
+  ></path>
+  <path class="trazo fino" data-paso="trazo" pathLength="1" d="M108 238 L104 226 L117 228"></path>
+  {regreso && (
+    <text class="rotulo" data-paso="rotulo" x="200" y="290">
+      {regreso}
+    </text>
+  )}
+  <path
+    class="trazo fino"
+    data-paso="trazo"
+    pathLength="1"
+    d="M462 148 C476 186 478 236 464 284 M454 274 L464 285 L472 272"
+  ></path>
+</svg>

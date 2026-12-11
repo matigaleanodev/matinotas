@@ -4,11 +4,13 @@ import Adhesiva from '../../../components/notas/Adhesiva.astro';
 import Comentario from '../../../components/notas/Comentario.astro';
 import Destacado from '../../../components/notas/Destacado.astro';
 import Flecha from '../../../components/notas/Flecha.astro';
+import Dibujo from '../../../components/notas/Dibujo.astro';
 import Recurso from '../../../components/notas/Recurso.astro';
 import Subrayado from '../../../components/notas/Subrayado.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ControlesLaboratorio from '../../../components/verificacion/ControlesLaboratorio.astro';
 import boceto from '../../../assets/portada/boceto-ideas.svg';
+import { subrayarHtml } from '../../../lib/notas/subrayado';
 import { CATEGORIAS, DESPLAZAMIENTOS, GIROS, UMBRALES } from '../../../lib/movimiento/presets';
 import {
   COLORES,
@@ -22,6 +24,7 @@ import {
   anotacion,
   capturaConAdhesiva,
   destacado,
+  dibujo,
   imagen,
   pareja,
 } from './_datos';
@@ -188,6 +191,8 @@ const secciones = [
   ['anotadas', 'Imágenes anotadas'],
   ['anclajes', 'Adhesivas ancladas'],
   ['parejas', 'Imágenes en pareja'],
+  ['dibujos', 'Dibujos manuscritos'],
+  ['margenes', 'Adhesivas al margen'],
   ['presets', 'Presets de movimiento'],
   ['scroll', 'Movimiento ligado al scroll'],
   ['demo-a', 'Demo A · captura anotada'],
@@ -341,6 +346,28 @@ const secciones = [
         <Destacado
           recurso={destacado('d-palabra', TEXTO_PALABRA_LARGA, { movimiento: 'marcar' })}
         />
+        <Destacado
+          recurso={destacado('d-manuscrito', 'Una frase escrita a mano, entre dos esquinas.', {
+            tratamiento: 'manuscrito',
+            movimiento: 'marcar',
+          })}
+        />
+        <Destacado
+          recurso={destacado('d-manuscrito-largo', TEXTO_LARGO, { tratamiento: 'manuscrito' })}
+        />
+        <Destacado
+          recurso={destacado('d-rodeado', 'La 032.', {
+            tratamiento: 'rodeado',
+            rodea: '032',
+            movimiento: 'marcar',
+          })}
+        />
+        <Destacado
+          recurso={destacado('d-rodeado-largo', 'Una frase más larga con una palabra rodeada.', {
+            tratamiento: 'rodeado',
+            rodea: 'rodeada',
+          })}
+        />
       </div>
     </section>
 
@@ -360,6 +387,16 @@ const secciones = [
         </span>{' '}
         a mano.
       </p>
+      <h3 class="mt-8">
+        En un párrafo (<code>==fragmento==</code>)
+      </h3>
+      <div class="columna-lectura" data-muestra="texto">
+        <p
+          set:html={subrayarHtml(
+            'Un párrafo de muestra con ==un fragmento subrayado== en el medio y otro que ==sigue en el renglón de abajo cuando la columna es angosta y el fragmento es largo==.',
+          )}
+        />
+      </div>
     </section>
 
     <section id="flechas" data-seccion="flechas" class="lab">
@@ -424,6 +461,72 @@ const secciones = [
     <section id="parejas" data-seccion="parejas" class="lab">
       <h2>Imágenes en pareja</h2>
       <Recurso recurso={parejaBasica.recurso} recursos={parejaBasica.recursos} ambito="pareja" />
+    </section>
+
+    <section id="dibujos" data-seccion="dibujos" class="lab">
+      <h2>Dibujos manuscritos</h2>
+      <p class="font-functional text-sm">
+        «construir» dibuja al entrar en pantalla; «recorrer» avanza con el scroll en los dos
+        sentidos. Sin JavaScript o con movimiento reducido se ven completos.
+      </p>
+      <div class="columna-lectura">
+        <Dibujo
+          recurso={dibujo('l-caminata', 'caminata', ['18:00', 'una pausa larga', '19:00'], {
+            movimiento: 'recorrer',
+          })}
+          ambito="lab"
+        />
+        <Dibujo
+          recurso={dibujo(
+            'l-subrayado',
+            'subrayado-bicolor',
+            ['Matinotas', 'resaltador', 'tinta', 'empieza antes y termina después'],
+            { movimiento: 'construir', pie: 'Con pie (muestra).' },
+          )}
+          ambito="lab"
+        />
+        <Dibujo
+          recurso={dibujo('l-descartes', 'descartes', ['uno', 'dos', 'tres', 'la misma guía'], {
+            movimiento: 'construir',
+          })}
+          ambito="lab"
+        />
+        <Dibujo
+          recurso={dibujo('l-disco', 'disco', ['001', 'un rótulo', 'otro rótulo', 'el tercero'], {
+            movimiento: 'construir',
+          })}
+          ambito="lab"
+        />
+        <Dibujo recurso={dibujo('l-disco-sin', 'disco', [])} ambito="lab" />
+      </div>
+    </section>
+
+    <section id="margenes" data-seccion="margenes" class="lab">
+      <h2>Adhesivas al margen</h2>
+      <p class="font-functional text-sm">
+        Desde 76 rem salen al margen junto al párrafo que sigue; en pantallas más angostas quedan en
+        la columna, alineadas a su lado.
+      </p>
+      <div class="columna-lectura">
+        <Adhesiva
+          recurso={adhesiva('m-derecho', 'al margen derecho', {
+            lugar: 'margen-derecho',
+            color: 'salvia',
+            inclinacion: 'izquierda',
+            movimiento: 'asentar',
+          })}
+        />
+        <p>{TEXTO_LARGO}</p>
+        <Adhesiva
+          recurso={adhesiva('m-izquierdo', TEXTO_LARGO, {
+            lugar: 'margen-izquierdo',
+            color: 'rosa',
+            inclinacion: 'derecha',
+            movimiento: 'asentar',
+          })}
+        />
+        <p>{TEXTO_LARGO}</p>
+      </div>
     </section>
 
     <section id="presets" data-seccion="presets" class="lab">

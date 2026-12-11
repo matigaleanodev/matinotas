@@ -74,6 +74,28 @@
   :is([data-recurso][data-movimiento], li[data-movimiento], [data-con-movimiento]) {
   opacity: 0;
 }
+/* Los subrayados del texto no se ocultan: solo esperan sin trazo hasta que el script los dibuje. */
+.espera-movimiento mark[data-subrayado] {
+  --barrido: 0%;
+  --barrido-tinta: 0%;
+}
+
+/* Fragmento subrayado dentro de un párrafo (`==así==` en Markdown): una franja de resaltador
+   y, encima, una línea fina de tinta, como el subrayado bicolor de la marca. Sigue el texto en
+   cada renglón. Se dibuja de izquierda a derecha con `--barrido` y `--barrido-tinta`. */
+mark[data-subrayado] {
+  --barrido: 100%;
+  --barrido-tinta: 100%;
+  padding-inline: 0.08em;
+  color: inherit;
+  background:
+    linear-gradient(var(--tinta-manuscrita), var(--tinta-manuscrita)) 0 calc(100% - 0.12em) /
+      var(--barrido-tinta) 0.09em no-repeat,
+    linear-gradient(var(--matinotas-highlight-suave), var(--matinotas-highlight-suave)) 0 88% /
+      var(--barrido) 0.5em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 
 /* Papel recortado a mano, bordó y de borde irregular. Lo usan el destacado `recorte` y la
    nota principal de la portada. La sombra sigue el borde: `box-shadow` mostraría un rectángulo. */
@@ -140,7 +162,18 @@ body::before {
     opacity: 1 !important;
     transform: none !important;
   }
-  [data-trazo] {
+  /* Las partes que entran con un recorte (la frase manuscrita, las flechas de una anotación)
+     se imprimen enteras aunque el script no haya llegado a ellas. */
+  [data-marca],
+  [data-anotacion][data-parte] {
+    clip-path: none !important;
+  }
+  [data-trazo],
+  [data-paso] {
     stroke-dashoffset: 0 !important;
+  }
+  mark[data-subrayado] {
+    --barrido: 100% !important;
+    --barrido-tinta: 100% !important;
   }
 }

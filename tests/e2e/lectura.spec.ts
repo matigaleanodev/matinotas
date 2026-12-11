@@ -157,9 +157,9 @@ test.describe('lectura', () => {
   }) => {
     const errores = vigilarErrores(page);
     const recursos: Record<string, string[]> = {
-      'un-lugar-para-mis-ideas': ['adhesiva'],
-      'una-cancion-por-dia': ['imagen'],
-      'disenar-tambien-es-descartar': ['composicion', 'imagen', 'imagen', 'destacado'],
+      'un-lugar-para-mis-ideas': ['dibujo', 'adhesiva', 'destacado'],
+      'una-cancion-por-dia': ['adhesiva', 'imagen', 'dibujo', 'imagen', 'imagen', 'destacado'],
+      'disenar-tambien-es-descartar': ['dibujo', 'dibujo', 'imagen', 'imagen', 'destacado'],
     };
     for (const id of REALES) {
       const respuesta = await page.goto(`/notas/${id}/`);

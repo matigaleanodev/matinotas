@@ -1,0 +1,64 @@
+---
+/**
+ * Tres bocetos con la misma estructura, unidos por una guía que muestra que todo queda en el
+ * mismo lugar (el título, el recuadro de la imagen y los renglones), y tachados al final. Rótulos: los nombres de los tres bocetos y la guía.
+ */
+interface Props {
+  rotulos: readonly string[];
+}
+
+const { rotulos } = Astro.props;
+const [primero, segundo, tercero, guia] = rotulos;
+const papeles = [
+  { x: 20, giro: -2.5, nombre: primero },
+  { x: 175, giro: 1.5, nombre: segundo },
+  { x: 330, giro: -1, nombre: tercero },
+];
+---
+
+<svg viewBox="0 0 480 212" aria-hidden="true" focusable="false">
+  {papeles.map(({ x, giro }) => (
+    <g style={`rotate: ${giro}deg; transform-origin: ${x + 65}px 110px`}>
+      <path
+        class="trazo papel"
+        data-paso="trazo"
+        pathLength="1"
+        d={`M${x} 60 L${x + 130} 61 L${x + 129} 160 L${x + 1} 159 Z`}
+      />
+      <path
+        class="trazo fino"
+        data-paso="trazo"
+        pathLength="1"
+        d={`M${x + 16} 106 L${x + 114} 106 M${x + 16} 121 L${x + 100} 121 M${x + 16} 136 L${x + 110} 136`}
+      />
+      <path
+        class="trazo"
+        data-paso="trazo"
+        pathLength="1"
+        d={`M${x + 16} 82 L${x + 70} 82 M${x + 88} 72 L${x + 114} 72 L${x + 114} 92 L${x + 88} 92 Z`}
+      />
+    </g>
+  ))}
+  {papeles.map(
+    ({ x, nombre }) =>
+      nombre && (
+        <text class="rotulo" data-paso="rotulo" x={x + 65} y="196" text-anchor="middle">
+          {nombre}
+        </text>
+      ),
+  )}
+  <path class="trazo guia" data-paso="trazo" pathLength="1" d="M8 82 C160 80 320 84 472 81"></path>
+  {guia && (
+    <text class="rotulo" data-paso="rotulo" x="240" y="36" text-anchor="middle">
+      {guia}
+    </text>
+  )}
+  {papeles.map(({ x }) => (
+    <path
+      class="trazo tachado"
+      data-paso="trazo"
+      pathLength="1"
+      d={`M${x + 22} 74 L${x + 108} 148 M${x + 110} 72 L${x + 20} 150`}
+    />
+  ))}
+</svg>

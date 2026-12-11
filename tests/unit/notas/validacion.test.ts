@@ -77,6 +77,15 @@ describe('cuerpo y recursos', () => {
     ]);
   });
 
+  test('un subrayado mal escrito falla en vez de publicar los signos igual', () => {
+    const conHtml = (html: string) => [publicada('a', {}, 'Texto', html)];
+    expect(codigos(conHtml('<p>Este es ==mi cuaderno==.</p>'), registro)).toEqual([]);
+    expect(codigos(conHtml('<pre><code>a == b</code></pre>'), registro)).toEqual([]);
+    for (const html of ['<p>== así ==</p>', '<p>==un <em>mixto</em>==</p>', '<p>a==b==c</p>']) {
+      expect(codigos(conHtml(html), registro), html).toEqual(['subrayado-mal-formado']);
+    }
+  });
+
   test('un marcador que el renderizado no dejó como párrafo propio es un error', () => {
     const datos = { recursos: [imagen('captura')] };
     const lista = [

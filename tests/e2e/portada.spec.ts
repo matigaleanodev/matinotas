@@ -98,7 +98,7 @@ test.describe('portada pública', () => {
     for (const ruta of ['/', '/notas/']) {
       await page.goto(ruta);
       const destinos = await page
-        .locator('a[href]')
+        .locator('a[href]:not([href^="https:"])')
         .evaluateAll((enlaces) => enlaces.map((a) => a.getAttribute('href') ?? ''));
       for (const destino of destinos) {
         if (destino.startsWith('#')) await expect(page.locator(destino)).toHaveCount(1);

@@ -1,14 +1,43 @@
 ---
-import escudo from '../assets/brand/escudo-m.svg';
+import favicon from '../assets/brand/favicon.svg';
+import { AUTOR, NOMBRE_DEL_SITIO } from '../lib/sitio/seo';
+import type { ImagenParaCompartir } from '../lib/sitio/seo';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   noindex?: boolean;
   description?: string;
+  /** Vista previa al compartir. Solo se publica con dominio configurado. */
+  imagen?: ImagenParaCompartir;
+  /** Presente en las páginas de lectura. */
+  articulo?: { titulo: string; publicada: Date; actualizada?: Date | undefined };
 }
 
-const { title, noindex = false, description } = Astro.props;
+const { title, noindex = false, description, imagen, articulo } = Astro.props;
+
+// Sin dominio configurado no hay direcciones absolutas: se omiten en lugar de inventarlas.
+const sitio = noindex ? undefined : Astro.site;
+const canonica = sitio && new URL(Astro.url.pathname, sitio).href;
+const imagenAbsoluta = sitio && imagen && new URL(imagen.src, sitio).href;
+const dia = (fecha: Date) => fecha.toISOString().slice(0, 10);
+const titulo = articulo?.titulo ?? title;
+
+const datos = canonica &&
+  articulo && {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: articulo.titulo,
+    description,
+    datePublished: dia(articulo.publicada),
+    dateModified: dia(articulo.actualizada ?? articulo.publicada),
+    author: { '@type': 'Person', name: AUTOR, url: 'https://matiasgaleano.dev' },
+    image: imagenAbsoluta,
+    mainEntityOfPage: canonica,
+    inLanguage: 'es-AR',
+  };
+// `<` escapado: un título con `</script>` no puede cerrar el bloque.
+const json = datos && JSON.stringify(datos).replaceAll('<', '\\u003c');
 ---
 
 <!doctype html>
@@ -18,16 +47,60 @@ const { title, noindex = false, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
-    <link rel="icon" type="image/svg+xml" href={escudo.src} />
+    <link rel="icon" type="image/svg+xml" href={favicon.src} />
+    <meta name="theme-color" content="#f4f0e6" />
     {description && <meta name="description" content={description} />}
+    {!noindex && (
+      <>
+        <meta name="author" content={AUTOR} />
+        <meta property="og:site_name" content={NOMBRE_DEL_SITIO} />
+        <meta property="og:locale" content="es_AR" />
+        <meta property="og:type" content={articulo ? 'article' : 'website'} />
+        <meta property="og:title" content={titulo} />
+        {description && <meta property="og:description" content={description} />}
+        <meta name="twitter:card" content={imagenAbsoluta ? 'summary_large_image' : 'summary'} />
+        <meta name="twitter:title" content={titulo} />
+        {description && <meta name="twitter:description" content={description} />}
+      </>
+    )}
+    {articulo && (
+      <>
+        <meta property="article:published_time" content={dia(articulo.publicada)} />
+        {articulo.actualizada && (
+          <meta property="article:modified_time" content={dia(articulo.actualizada)} />
+        )}
+      </>
+    )}
+    {canonica && (
+      <>
+        <link rel="canonical" href={canonica} />
+        <meta property="og:url" content={canonica} />
+        <link rel="alternate" type="application/rss+xml" title={NOMBRE_DEL_SITIO} href="/rss.xml" />
+      </>
+    )}
+    {imagenAbsoluta && imagen && (
+      <>
+        <meta property="og:image" content={imagenAbsoluta} />
+        <meta property="og:image:width" content={String(imagen.ancho)} />
+        <meta property="og:image:height" content={String(imagen.alto)} />
+        <meta property="og:image:alt" content={imagen.alt} />
+        <meta name="twitter:image" content={imagenAbsoluta} />
+        <meta name="twitter:image:alt" content={imagen.alt} />
+      </>
+    )}
+    {json && <script type="application/ld+json" is:inline set:html={json} />}
     <script is:inline>
       // Solo con movimiento permitido y JavaScript: oculta lo que el script va a animar para
       // que no se vea entero antes de su estado inicial. El script de movimiento quita la
-      // clase; el temporizador la quita si ese script nunca llega.
+      // clase; el temporizador la quita si ese script no llega a tiempo.
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         const raiz = document.documentElement;
         raiz.classList.add('espera-movimiento');
-        setTimeout(() => raiz.classList.remove('espera-movimiento'), 3000);
+        setTimeout(() => {
+          if (!raiz.classList.contains('espera-movimiento')) return;
+          raiz.classList.remove('espera-movimiento');
+          raiz.dataset.movimientoVencido = '';
+        }, 3000);
       }
     </script>
   </head>

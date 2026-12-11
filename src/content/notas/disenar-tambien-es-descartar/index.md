@@ -23,17 +23,17 @@ recursos:
     tipo: imagen
     imagen: ./portada-a.png
     formato: captura
-    alt: El título Matinotas está centrado, con una franja amarilla y una línea bordó debajo. A la derecha hay un papelito amarillo escrito a mano.
+    alt: El título Matinotas está centrado, con una franja amarilla y una línea bordó debajo. A la derecha hay un papelito amarillo escrito a mano. Más abajo, junto a la tercera nota, asoma el dibujo.
     pie: A. El nombre en el centro y el dibujo más abajo, entre las notas.
     anotaciones:
       - texto: esto me lo traje
-        punto: { x: 0.55, y: 0.335 }
+        punto: { x: 0.31, y: 0.34 }
         lado: izquierda
         flecha: curva
         movimiento: dibujar
       - texto: el dibujo, recién en la tercera nota
         punto: { x: 0.5, y: 0.95 }
-        lado: izquierda
+        lado: abajo
         flecha: curva
         movimiento: despues
     movimiento: girar-suave
@@ -45,8 +45,8 @@ recursos:
     pie: B. El dibujo al lado del nombre y la primera nota en un recorte.
     anotaciones:
       - texto: sin subrayado
-        punto: { x: 0.3, y: 0.34 }
-        lado: derecha
+        punto: { x: 0.3, y: 0.348 }
+        lado: izquierda
         flecha: recta
         movimiento: dibujar
       - texto: el dibujo sube al lado del nombre

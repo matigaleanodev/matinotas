@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-`npm run lint` y `npm run format:check` validan el código; `npm run format` aplica el formato. `npm run check` valida Astro y TypeScript. `npm run build` genera `dist/` y `npm run preview` sirve el resultado localmente.
+`npm run lint` y `npm run format:check` validan el código; `npm run format` aplica el formato. `npm run check` valida Astro y TypeScript. `npm run build` genera `dist/` y `npm run preview` sirve el resultado localmente. Lo que falta para publicar, la variable `MATINOTAS_SITE_URL` y las cabeceras de seguridad están en [preparación para producción](docs/produccion.md).
 
 Las Notas se escriben en Markdown con recursos gráficos tipados. Ver la [guía de contenido](docs/contenido.md) y la [arquitectura editorial](docs/arquitectura-editorial.md). `npm run dev` muestra las notas, incluso borradores, en `/verificacion/`; esa vista técnica y las muestras de prueba no forman parte de `dist/`.
 

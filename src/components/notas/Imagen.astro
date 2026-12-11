@@ -41,6 +41,11 @@ const haciaElPuntoAncho = {
   abajo: 'arriba',
 } as const;
 const haciaElPuntoMovil = { 'bajo-imagen': 'arriba', 'sobre-imagen': 'abajo' } as const;
+// En angosto la flecha sale por arriba o por abajo de la imagen. Solo se dibuja si el punto está
+// cerca de ese borde: una flecha larga tacharía lo que la captura muestra. El círculo y su
+// número siguen relacionando el comentario con el detalle.
+const llegaSinCruzar = (movil: 'bajo-imagen' | 'sobre-imagen', y: number) =>
+  movil === 'bajo-imagen' ? y >= 0.8 : y <= 0.2;
 const colaDe = {
   izquierda: 'derecha',
   derecha: 'izquierda',
@@ -64,7 +69,7 @@ const colaDe = {
         src={recurso.imagen}
         alt={recurso.alt}
         widths={compacta ? [320, 480, 800] : [480, 800, 1200]}
-        sizes={compacta ? '(min-width: 40rem) 24rem, 100vw' : '(min-width: 76rem) 40rem, 100vw'}
+        sizes={compacta ? '(min-width: 40rem) 24rem, 100vw' : '(min-width: 44rem) 40rem, 100vw'}
         loading={prioritaria ? 'eager' : 'lazy'}
         decoding="async"
         aria-describedby={disposicion.anotaciones.length > 0 ? idComentarios : undefined}
@@ -74,7 +79,7 @@ const colaDe = {
           anotacion.punto && (
             <>
               <span
-                class="marca"
+                class:list={['marca', disposicion.numerar && 'numerada']}
                 aria-hidden="true"
                 data-anotacion={anotacion.indice}
                 data-parte="marca"
@@ -102,21 +107,23 @@ const colaDe = {
                       caida={anotacion.apilada}
                     />
                   </span>
-                  <span
-                    class="caja-flecha movil"
-                    aria-hidden="true"
-                    data-anotacion={anotacion.indice}
-                    data-parte="flecha"
-                    data-con-movimiento={anotacion.movimiento ? '' : undefined}
-                    data-movil={anotacion.movil}
-                    data-cola={colaDe[haciaElPuntoMovil[anotacion.movil]]}
-                    style={anotacion.estilo}
-                  >
-                    <Flecha
-                      tipo={anotacion.flecha}
-                      direccion={haciaElPuntoMovil[anotacion.movil]}
-                    />
-                  </span>
+                  {llegaSinCruzar(anotacion.movil, anotacion.punto.y) && (
+                    <span
+                      class="caja-flecha movil"
+                      aria-hidden="true"
+                      data-anotacion={anotacion.indice}
+                      data-parte="flecha"
+                      data-con-movimiento={anotacion.movimiento ? '' : undefined}
+                      data-movil={anotacion.movil}
+                      data-cola={colaDe[haciaElPuntoMovil[anotacion.movil]]}
+                      style={anotacion.estilo}
+                    >
+                      <Flecha
+                        tipo={anotacion.flecha}
+                        direccion={haciaElPuntoMovil[anotacion.movil]}
+                      />
+                    </span>
+                  )}
                 </>
               )}
             </>
@@ -218,13 +225,21 @@ const colaDe = {
     border-radius: 52% 48% 55% 45% / 47% 55% 45% 53%;
     color: var(--matinotas-wine);
     font: 600 0.8rem/1 var(--font-functional);
+    /* Halo de papel: el trazo bordó se distingue también sobre capturas oscuras. */
+    box-shadow:
+      0 0 0 2px var(--matinotas-paper),
+      inset 0 0 0 2px var(--matinotas-paper);
     pointer-events: none;
+  }
+  .marca.numerada {
+    background: var(--matinotas-paper);
   }
 
   .caja-flecha {
     position: absolute;
     display: none;
     color: var(--matinotas-wine);
+    filter: drop-shadow(0 0 1px var(--matinotas-paper)) drop-shadow(0 0 1px var(--matinotas-paper));
     pointer-events: none;
   }
   /* Angosto (y parejas): la flecha baja o sube hasta el borde de la imagen. */

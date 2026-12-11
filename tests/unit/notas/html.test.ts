@@ -51,8 +51,16 @@ describe('problemasDeHtml', () => {
     }
   });
 
-  test('admite enlaces https, http, mailto, anclas y rutas del sitio', () => {
-    for (const href of ['https://a.b', 'http://a.b', 'mailto:a@b.c', '#seccion', '/notas/x/']) {
+  test('rechaza enlaces sin cifrar', () => {
+    expect(enlacePermitido('http://a.b')).toBe(false);
+  });
+
+  test('rechaza un segundo título principal dentro del cuerpo', () => {
+    expect(problemasDeHtml('<h1 id="x">x</h1>')).not.toEqual([]);
+  });
+
+  test('admite enlaces https, mailto, anclas y rutas del sitio', () => {
+    for (const href of ['https://a.b', 'mailto:a@b.c', '#seccion', '/notas/x/']) {
       expect(enlacePermitido(href), href).toBe(true);
     }
   });

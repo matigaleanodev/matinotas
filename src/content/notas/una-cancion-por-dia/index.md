@@ -13,15 +13,15 @@ recursos:
     alt: Sobre fondo oscuro, un disco junto al nombre Daywave y el anuncio «Una canción compartida cada día». El estreno figura para el 1 de enero de 2027.
     pie: La portada de Daywave antes de la primera edición.
     anotaciones:
-      - texto: la misma para todos
-        punto: { x: 0.3, y: 0.5 }
-        lado: derecha
-        flecha: curva
-        movimiento: dibujar
       - texto: ahí sale la 001
-        punto: { x: 0.27, y: 0.22 }
+        punto: { x: 0.31, y: 0.22 }
         lado: derecha
         flecha: recta
+        movimiento: dibujar
+      - texto: la misma para todos
+        punto: { x: 0.72, y: 0.5 }
+        lado: derecha
+        flecha: curva
         movimiento: despues
     movimiento: girar-suave
   - id: sentimientos
@@ -47,7 +47,7 @@ recursos:
     pie: Una edición de prueba, con canción y fecha de ejemplo.
     anotaciones:
       - texto: acá van las líneas de cada día
-        punto: { x: 0.24, y: 0.77 }
+        punto: { x: 0.47, y: 0.77 }
         lado: derecha
         flecha: curva
         movimiento: dibujar

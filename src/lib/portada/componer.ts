@@ -49,5 +49,14 @@ type Adhesiva = Extract<RecursoNota, { tipo: 'adhesiva' }>;
  */
 export function adhesivaDePortada(nota: NotaCargada): Adhesiva | undefined {
   const recurso = nota.data.recursos.find((r): r is Adhesiva => r.tipo === 'adhesiva');
-  return recurso && { ...recurso, ancla: undefined, tamano: 'chico', movimiento: 'asentar' };
+  return (
+    recurso && {
+      ...recurso,
+      ancla: undefined,
+      // El margen es de la página de lectura: en la portada la sacaría de su nota.
+      lugar: undefined,
+      tamano: 'chico',
+      movimiento: 'asentar',
+    }
+  );
 }

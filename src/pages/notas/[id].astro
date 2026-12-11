@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { resolverRelacionadas, resumenDe } from '../../lib/notas/consultas';
 import { cargarColeccion, notasPublicas } from '../../lib/notas/repositorio';
 import type { Nota } from '../../lib/notas/repositorio';
+import { imagenParaCompartir } from '../../lib/sitio/seo';
 
 /** Página de lectura. Solo las notas publicadas tienen ruta. */
 export const getStaticPaths = (async () => {
@@ -19,8 +20,20 @@ interface Props {
 const { nota } = Astro.props;
 const { etiquetas } = await cargarColeccion();
 const relacionadas = resolverRelacionadas(nota, await notasPublicas());
+const imagen = Astro.site && (await imagenParaCompartir(nota));
+// El esquema exige fecha a toda nota publicada.
+const articulo = {
+  titulo: nota.data.titulo,
+  publicada: nota.data.fecha!,
+  actualizada: nota.data.actualizada,
+};
 ---
 
-<BaseLayout title={`${nota.data.titulo} · Matinotas`} description={resumenDe(nota)}>
+<BaseLayout
+  title={`${nota.data.titulo} · Matinotas`}
+  description={resumenDe(nota)}
+  imagen={imagen}
+  articulo={articulo}
+>
   <Lectura nota={nota} etiquetas={etiquetas} relacionadas={relacionadas} />
 </BaseLayout>

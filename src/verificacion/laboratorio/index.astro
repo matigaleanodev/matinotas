@@ -6,7 +6,10 @@ import Flecha from '../../components/notas/Flecha.astro';
 import Dibujo from '../../components/notas/Dibujo.astro';
 import Recurso from '../../components/notas/Recurso.astro';
 import Subrayado from '../../components/notas/Subrayado.astro';
+import Raya from '../../components/sitio/Raya.astro';
+import Redes from '../../components/sitio/Redes.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../estilos.css';
 import ControlesLaboratorio from '../../components/verificacion/ControlesLaboratorio.astro';
 import boceto from '../../assets/portada/boceto-ideas.svg';
 import { subrayarHtml } from '../../lib/notas/subrayado';
@@ -181,6 +184,7 @@ const secciones = [
   ['subrayados', 'Subrayados'],
   ['flechas', 'Flechas'],
   ['comentarios', 'Comentarios'],
+  ['sitio', 'Piezas del sitio'],
   ['imagenes', 'Imágenes por formato'],
   ['anotadas', 'Imágenes anotadas'],
   ['anclajes', 'Adhesivas ancladas'],
@@ -422,6 +426,18 @@ const secciones = [
           flecha={{ tipo: 'recta', direccion: 'abajo' }}
         />
       </div>
+    </section>
+
+    <section id="sitio" data-seccion="sitio" class="lab">
+      <h2>Piezas del sitio</h2>
+      <h3>Raya del encabezado y del pie</h3>
+      <Raya />
+      <h3>Enlaces personales</h3>
+      <p class="font-functional text-sm">
+        La animación responde al cursor y al foco del teclado, y se desactiva con movimiento
+        reducido.
+      </p>
+      <Redes />
     </section>
 
     <section id="imagenes" data-seccion="imagenes" class="lab">

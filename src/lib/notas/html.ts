@@ -19,7 +19,6 @@ const ETIQUETAS_PERMITIDAS: Record<string, readonly string[]> = {
   ol: ['start'],
   li: [],
   a: ['href', 'title'],
-  h1: ['id'],
   h2: ['id'],
   h3: ['id'],
   h4: ['id'],
@@ -119,7 +118,7 @@ export function enlacePermitido(href: string): boolean {
   const limpio = decodificar(href)
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000- \u007f-\u009f]/g, '');
-  return /^(https?:\/\/|mailto:|#|\/(?![/\\]))/i.test(limpio);
+  return /^(https:\/\/|mailto:|#|\/(?![/\\]))/i.test(limpio);
 }
 
 const CLASES_PRE = new Set([

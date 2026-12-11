@@ -1,0 +1,4 @@
+/* Utilidades que solo usan las vistas internas: no llegan al CSS de producción. */
+@import '../styles/global.css';
+@source '.';
+@source '../components/verificacion';

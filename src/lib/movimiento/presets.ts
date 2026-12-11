@@ -25,7 +25,6 @@ export const CURVAS = {
  * autor; un trazo se dibuja; una secuencia reparte las entradas de una composición.
  */
 export const CATEGORIAS = {
-  microinteraccion: { duracion: 0.2, curva: 'ease-out' },
   entrada: { duracion: TIEMPOS.breve, curva: CURVAS.salida },
   editorial: { duracion: TIEMPOS.medio, curva: CURVAS.salida },
   asentar: { duracion: TIEMPOS.breve + 0.2, curva: CURVAS.asentar },
@@ -44,7 +43,6 @@ export const UMBRALES = {
   composicion: 'top 80%',
   subrayado: 'top 78%',
 } as const;
-export const INICIO = UMBRALES.elemento;
 
 /**
  * Desplazamiento que oculta un trazo con `pathLength="1"` y `stroke-dasharray: 1 1.1`. Va un
@@ -90,10 +88,6 @@ export interface Preset {
   inicio: string;
   pasos: Paso[];
 }
-
-/** Movimientos que los componentes sueltos (fuera del contenido) pueden pedir. */
-export const MOVIMIENTOS_DE_COMPONENTE = ['trazar', 'escribir'] as const;
-export type MovimientoDeComponente = (typeof MOVIMIENTOS_DE_COMPONENTE)[number];
 
 export function presetDe(movimiento: string, tratamiento?: string): Preset | undefined {
   switch (movimiento) {

@@ -6,12 +6,18 @@ import PieDeSitio from '../components/sitio/PieDeSitio.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { rutaDeNota } from '../lib/notas/consultas';
 import { notasPublicas } from '../lib/notas/repositorio';
+import { imagenParaCompartir } from '../lib/sitio/seo';
 
 /** Todas las notas publicadas, la más nueva primero. */
 const notas = await notasPublicas();
+const imagen = Astro.site && (await imagenParaCompartir());
 ---
 
-<BaseLayout title="Notas · Matinotas" description="Todas las notas de Matinotas.">
+<BaseLayout
+  title="Notas · Matinotas"
+  description="Todas las notas de Matinotas: ideas, proyectos y decisiones de diseño."
+  imagen={imagen}
+>
   <div class="pagina">
     <Encabezado actual="notas" />
     <main class="pt-10 md:pt-16" id="contenido">

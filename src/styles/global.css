@@ -1,8 +1,15 @@
-@import 'tailwindcss';
+/* Las utilidades salen solo de lo que se publica. Las vistas internas suman las suyas desde
+   `src/verificacion/estilos.css`. */
+@import 'tailwindcss' source(none);
+@source '../components/notas';
+@source '../components/portada';
+@source '../components/sitio';
+@source '../layouts';
+@source '../pages';
 
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('../assets/fonts/instrument-serif-regular.ttf') format('truetype');
+  src: url('../assets/fonts/instrument-serif-regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -10,7 +17,7 @@
 
 @font-face {
   font-family: 'Caveat';
-  src: url('../assets/fonts/caveat.ttf') format('truetype');
+  src: url('../assets/fonts/caveat.woff2') format('woff2');
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -30,7 +37,6 @@
   --matinotas-paper-light: #fbf8f1;
   --matinotas-highlight-suave: color-mix(in srgb, var(--matinotas-highlight) 60%, transparent);
   --shadow-papel: 0 0.25rem 1rem rgb(37 33 30 / 0.18);
-  --shadow-adhesiva: 0 1px 2px rgb(37 33 30 / 0.2), 0 0.6rem 1rem -0.4rem rgb(37 33 30 / 0.3);
   /* Para papeles recortados con `clip-path`: `box-shadow` se recortaría, `drop-shadow` no. */
   --sombra-recorte: drop-shadow(0 1px 1px rgb(37 33 30 / 0.28))
     drop-shadow(0 0.5rem 0.6rem rgb(37 33 30 / 0.2));
@@ -43,13 +49,11 @@
   --giro-leve: 0.8deg;
   --giro-medio: 2deg;
   --giro-marcado: 3.2deg;
-  /* Capas: el papel de fondo, las adhesivas encima y la cinta o el chinche por sobre todo. */
-  --capa-papel: 0;
+  /* Capas: las adhesivas encima del papel y la cinta o el chinche por sobre todo. */
   --capa-adhesiva: 1;
   --capa-sujecion: 2;
   /* Espaciado editorial: respiro entre recursos y aire de las composiciones. */
   --respiro-recurso: 2.5rem;
-  --respiro-composicion: 1.5rem;
 }
 
 @theme inline {

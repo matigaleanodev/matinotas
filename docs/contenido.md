@@ -98,7 +98,7 @@ anotaciones:
 
 Una flecha necesita `punto`. Podés usar hasta cuatro anotaciones por imagen.
 
-En escritorio ancho (desde 76 rem) los comentarios `izquierda` y `derecha` salen al margen y se apilan solos sin superponerse; los de `arriba` y `abajo` reservan su espacio. En pantallas angostas pasan al flujo, bajo la imagen o sobre ella según `movil`, y se numeran cuando hay más de uno. La anotación aparece marcada en la imagen con un círculo y una flecha; la lista completa de comentarios queda asociada a la imagen para lectores de pantalla.
+En escritorio ancho (desde 76 rem) los comentarios `izquierda` y `derecha` salen al margen y se apilan solos sin superponerse; los de `arriba` y `abajo` reservan su espacio. En pantallas angostas pasan al flujo, bajo la imagen o sobre ella según `movil`, y se numeran cuando hay más de uno. La anotación aparece marcada en la imagen con un círculo. En pantallas angostas la flecha solo se dibuja si el punto está cerca del borde por donde sale (`y` desde 0,8 para `bajo-imagen`, hasta 0,2 para `sobre-imagen`), para no tachar la captura. Poné el punto en un espacio libre junto al detalle, no encima del texto. La lista completa de comentarios queda asociada a la imagen para lectores de pantalla.
 
 ## Destacados y composiciones
 

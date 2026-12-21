@@ -9,6 +9,10 @@
   <a href="https://notas.matiasgaleano.dev"><strong>notas.matiasgaleano.dev</strong></a>
 </p>
 
+<p align="center">
+  <strong>Español</strong> · <a href="README.en.md">English</a>
+</p>
+
 ![Portada de Matinotas: el nombre en grande con su subrayado, una nota adhesiva y la nota destacada sobre papel color crema](docs/imagenes/portada.jpg)
 
 ## Qué es esto
@@ -26,10 +30,29 @@ Si querés leer, la puerta es [por acá](https://notas.matiasgaleano.dev). Si qu
 - Dibujos, notas adhesivas, subrayados y capturas comentadas a mano.
 - Animaciones que acompañan la lectura y se apagan si tu sistema pide menos movimiento. Sin JavaScript, el contenido se lee igual.
 - Un feed [RSS](https://notas.matiasgaleano.dev/rss.xml) y vistas previas prolijas al compartir un enlace.
+- Nada de cuentas, cookies ni analítica.
 
-## Con qué está hecho
+![Una página de lectura: la captura de una portada descartada, con tres anotaciones a mano y flechas que señalan qué cambió](docs/imagenes/lectura.jpg)
 
-[Astro](https://astro.build) genera un sitio completamente estático. El resto es TypeScript, [Tailwind CSS](https://tailwindcss.com) y [GSAP](https://gsap.com) para el movimiento, con [Vitest](https://vitest.dev) y [Playwright](https://playwright.dev) cuidando que nada se rompa. Se publica en [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/).
+## Cómo está hecho
+
+[Astro](https://astro.build) genera un sitio completamente estático. El resto es TypeScript, [Tailwind CSS](https://tailwindcss.com) y [GSAP](https://gsap.com) para el movimiento, con [Vitest](https://vitest.dev) y [Playwright](https://playwright.dev) cuidando que nada se rompa. Se publica en [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) como un sitio de solo archivos estáticos: no hay servidor, base de datos ni código que corra en cada visita.
+
+```mermaid
+flowchart LR
+  nota["Nota en Markdown<br/>con sus recursos"] --> astro["Astro<br/>valida y compila"]
+  astro --> dist["Sitio estático"]
+  dist --> worker["Cloudflare Workers"]
+  worker --> sitio(["notas.matiasgaleano.dev"])
+  gha["GitHub Actions"] -. "valida cada PR<br/>y publica desde main" .-> worker
+
+  classDef papel fill:#f4f0e6,stroke:#77243b,color:#25211e
+  classDef destino fill:#77243b,stroke:#77243b,color:#f4f0e6
+  class nota,astro,dist,worker,gha papel
+  class sitio destino
+```
+
+Cómo llegué a Astro y por qué el diseño fue primero lo cuento en [este post de mi blog](https://matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro).
 
 ## Abrirlo en tu máquina
 
@@ -64,7 +87,7 @@ Cada nota es un archivo Markdown en `src/content/notas/`. Arriba lleva sus datos
 
 Los recursos son un juego cerrado de piezas: imágenes con anotaciones y flechas, notas adhesivas, frases destacadas, dibujos manuscritos y composiciones. La nota elige cuáles y qué dicen; cómo se ven y cómo se mueven lo resuelve el sitio. Así cada página puede ser distinta sin dejar de parecer del mismo cuaderno. Solo lo marcado como publicado llega al sitio.
 
-Para meterse en el detalle: [guía de contenido](docs/contenido.md), [arquitectura editorial](docs/arquitectura-editorial.md) y [producción](docs/produccion.md). Las reglas para contribuir están en [AGENTS.md](AGENTS.md) y los cambios de cada versión en el [registro](CHANGELOG.md).
+Para meterse en el detalle: [guía de contenido](docs/contenido.md), [arquitectura editorial](docs/arquitectura-editorial.md) y [producción](docs/produccion.md). Las reglas para contribuir están en [AGENTS.md](AGENTS.md).
 
 ## Autoría y licencias
 

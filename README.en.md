@@ -38,18 +38,9 @@ The notes are written in Spanish. If you want to read them, [start here](https:/
 
 [Astro](https://astro.build) generates a fully static site. The rest is TypeScript, [Tailwind CSS](https://tailwindcss.com) and [GSAP](https://gsap.com) for motion, with [Vitest](https://vitest.dev) and [Playwright](https://playwright.dev) making sure nothing breaks. It's published on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) as a static-assets-only site: no server, no database and no code running on each visit.
 
-```mermaid
-flowchart LR
-  nota["Markdown note<br/>with its resources"] --> astro["Astro<br/>validates and builds"]
-  astro --> worker["Cloudflare Workers<br/>static assets only"]
-  worker --> sitio["notas.matiasgaleano.dev"]
-  gha["GitHub Actions<br/>validates and publishes"] -.-> worker
+![Publishing diagram: GitHub Actions builds the Markdown notes with Astro and publishes from main to Cloudflare Workers, which serves the site to readers](docs/diagramas/publicacion.en.png)
 
-  classDef papel fill:#f4f0e6,stroke:#77243b,color:#25211e
-  classDef destino fill:#77243b,stroke:#77243b,color:#f4f0e6
-  class nota,astro,worker,gha papel
-  class sitio destino
-```
+The diagram is made with [Archify](https://github.com/tt-a1i/archify); its editable source is in [`docs/diagramas/`](docs/diagramas/).
 
 How I got to Astro and why design came first is in [this post on my blog](https://matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro) (in Spanish).
 

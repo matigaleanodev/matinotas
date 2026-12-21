@@ -38,18 +38,9 @@ Si querés leer, la puerta es [por acá](https://notas.matiasgaleano.dev). Si qu
 
 [Astro](https://astro.build) genera un sitio completamente estático. El resto es TypeScript, [Tailwind CSS](https://tailwindcss.com) y [GSAP](https://gsap.com) para el movimiento, con [Vitest](https://vitest.dev) y [Playwright](https://playwright.dev) cuidando que nada se rompa. Se publica en [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) como un sitio de solo archivos estáticos: no hay servidor, base de datos ni código que corra en cada visita.
 
-```mermaid
-flowchart LR
-  nota["Nota en Markdown<br/>con sus recursos"] --> astro["Astro<br/>valida y compila"]
-  astro --> worker["Cloudflare Workers<br/>solo archivos estáticos"]
-  worker --> sitio["notas.matiasgaleano.dev"]
-  gha["GitHub Actions<br/>valida y publica"] -.-> worker
+![Diagrama de publicación: GitHub Actions compila con Astro las notas en Markdown y publica desde main en Cloudflare Workers, que sirve el sitio a los lectores](docs/diagramas/publicacion.es.png)
 
-  classDef papel fill:#f4f0e6,stroke:#77243b,color:#25211e
-  classDef destino fill:#77243b,stroke:#77243b,color:#f4f0e6
-  class nota,astro,worker,gha papel
-  class sitio destino
-```
+El diagrama está hecho con [Archify](https://github.com/tt-a1i/archify); su fuente editable está en [`docs/diagramas/`](docs/diagramas/).
 
 Cómo llegué a Astro y por qué el diseño fue primero lo cuento en [este post de mi blog](https://matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro).
 

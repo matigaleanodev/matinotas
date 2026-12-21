@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Cómo se publica Matinotas",
+    "locale": "es",
+    "output": "publicacion.es.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "notas",
+      "type": "database",
+      "icon": "doc",
+      "label": "Notas",
+      "sublabel": "Markdown y recursos gráficos",
+      "detail": "Cada nota vive en src/content/notas con su frontmatter validado por el esquema. Solo lo publicado llega al build de producción."
+    },
+    {
+      "id": "ci",
+      "type": "cloud",
+      "brand": "githubactions",
+      "label": "GitHub Actions",
+      "sublabel": "Valida PRs y publica main",
+      "detail": "Cada PR corre lint, tipos, pruebas y Playwright. Al integrar en main, build-and-deploy compila y publica."
+    },
+    {
+      "id": "astro",
+      "type": "backend",
+      "icon": "tool",
+      "label": "Astro",
+      "sublabel": "Compila el sitio estático",
+      "detail": "TypeScript, Tailwind CSS y GSAP. Genera dist/ con portada, notas, RSS y sitemap."
+    },
+    {
+      "id": "worker",
+      "type": "cloud",
+      "brand": "cloudflare",
+      "label": "Cloudflare Workers",
+      "sublabel": "Solo archivos estáticos",
+      "detail": "Worker sin código propio: sirve dist/ y responde 404.html a las direcciones inexistentes."
+    },
+    {
+      "id": "lector",
+      "type": "external",
+      "icon": "person",
+      "label": "Lectores",
+      "sublabel": "notas.matiasgaleano.dev"
+    }
+  ],
+  "connections": [
+    { "id": "lee", "from": "astro", "to": "notas", "label": "Lee y valida", "variant": "emphasis" },
+    { "id": "compila", "from": "ci", "to": "astro", "label": "Compila y prueba" },
+    {
+      "id": "publica",
+      "from": "ci",
+      "to": "worker",
+      "label": "Publica desde main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "visita",
+      "from": "lector",
+      "to": "worker",
+      "label": "Abre el sitio",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Sin servidor",
+      "items": [
+        "Ninguna visita ejecuta código: el Worker solo entrega archivos.",
+        "Los borradores y las notas de prueba no llegan a producción."
+      ]
+    }
+  ]
+}

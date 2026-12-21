@@ -41,14 +41,13 @@ Si querés leer, la puerta es [por acá](https://notas.matiasgaleano.dev). Si qu
 ```mermaid
 flowchart LR
   nota["Nota en Markdown<br/>con sus recursos"] --> astro["Astro<br/>valida y compila"]
-  astro --> dist["Sitio estático"]
-  dist --> worker["Cloudflare Workers"]
-  worker --> sitio(["notas.matiasgaleano.dev"])
-  gha["GitHub Actions"] -. "valida cada PR<br/>y publica desde main" .-> worker
+  astro --> worker["Cloudflare Workers<br/>solo archivos estáticos"]
+  worker --> sitio["notas.matiasgaleano.dev"]
+  gha["GitHub Actions<br/>valida y publica"] -.-> worker
 
   classDef papel fill:#f4f0e6,stroke:#77243b,color:#25211e
   classDef destino fill:#77243b,stroke:#77243b,color:#f4f0e6
-  class nota,astro,dist,worker,gha papel
+  class nota,astro,worker,gha papel
   class sitio destino
 ```
 

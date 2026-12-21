@@ -41,14 +41,13 @@ The notes are written in Spanish. If you want to read them, [start here](https:/
 ```mermaid
 flowchart LR
   nota["Markdown note<br/>with its resources"] --> astro["Astro<br/>validates and builds"]
-  astro --> dist["Static site"]
-  dist --> worker["Cloudflare Workers"]
-  worker --> sitio(["notas.matiasgaleano.dev"])
-  gha["GitHub Actions"] -. "validates every PR<br/>and publishes from main" .-> worker
+  astro --> worker["Cloudflare Workers<br/>static assets only"]
+  worker --> sitio["notas.matiasgaleano.dev"]
+  gha["GitHub Actions<br/>validates and publishes"] -.-> worker
 
   classDef papel fill:#f4f0e6,stroke:#77243b,color:#25211e
   classDef destino fill:#77243b,stroke:#77243b,color:#f4f0e6
-  class nota,astro,dist,worker,gha papel
+  class nota,astro,worker,gha papel
   class sitio destino
 ```
 

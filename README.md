@@ -40,7 +40,7 @@ Si querés leer, la puerta es [por acá](https://notas.matiasgaleano.dev). Si qu
 
 ![Diagrama de publicación: GitHub Actions compila con Astro las notas en Markdown y publica desde main en Cloudflare Workers, que sirve el sitio a los lectores](docs/diagramas/publicacion.es.png)
 
-El diagrama está hecho con [Archify](https://github.com/tt-a1i/archify); su fuente editable y la versión interactiva están en [`docs/diagramas/`](docs/diagramas/).
+El diagrama está hecho con [Archify](https://github.com/tt-a1i/archify); su fuente editable está en [`docs/diagramas/`](docs/diagramas/).
 
 Cómo llegué a Astro y por qué el diseño fue primero lo cuento en [este post de mi blog](https://matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro).
 

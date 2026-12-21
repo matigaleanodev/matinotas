@@ -40,7 +40,7 @@ The notes are written in Spanish. If you want to read them, [start here](https:/
 
 ![Publishing diagram: GitHub Actions builds the Markdown notes with Astro and publishes from main to Cloudflare Workers, which serves the site to readers](docs/diagramas/publicacion.en.png)
 
-The diagram is made with [Archify](https://github.com/tt-a1i/archify); its editable source and the interactive version are in [`docs/diagramas/`](docs/diagramas/).
+The diagram is made with [Archify](https://github.com/tt-a1i/archify); its editable source is in [`docs/diagramas/`](docs/diagramas/).
 
 How I got to Astro and why design came first is in [this post on my blog](https://matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro) (in Spanish).
 

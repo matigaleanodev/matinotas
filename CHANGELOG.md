@@ -2,6 +2,13 @@
 
 Cada release toma sus notas de la sección `## X.Y.Z` correspondiente.
 
+## 1.0.1
+
+Actualización de la presentación del repositorio. El sitio no cambia.
+
+- **README renovado.** Suma una captura de una página de lectura y el diagrama de cómo se publica el sitio, hecho con Archify y enlazado a su versión interactiva.
+- **README en inglés.** `README.en.md` con el mismo contenido y un selector de idioma en ambos.
+
 ## 1.0.0
 
 Primera versión de **Matinotas**, el cuaderno creativo de Matías Galeano: un lugar para contar ideas, proyectos y procesos, pensado para leerse sin saber nada de programación. Está en [notas.matiasgaleano.dev](https://notas.matiasgaleano.dev).

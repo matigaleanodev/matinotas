@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How Matinotas is published",
+    "locale": "en",
+    "output": "publicacion.en.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "notas",
+      "type": "database",
+      "icon": "doc",
+      "label": "Notes",
+      "sublabel": "Markdown and graphic resources",
+      "detail": "Each note lives in src/content/notas with frontmatter validated by the schema. Only published notes reach the production build."
+    },
+    {
+      "id": "ci",
+      "type": "cloud",
+      "brand": "githubactions",
+      "label": "GitHub Actions",
+      "sublabel": "Checks PRs, publishes main",
+      "detail": "Every PR runs lint, types, tests and Playwright. When main is updated, build-and-deploy builds and publishes the site."
+    },
+    {
+      "id": "astro",
+      "type": "backend",
+      "icon": "tool",
+      "label": "Astro",
+      "sublabel": "Builds the static site",
+      "detail": "TypeScript, Tailwind CSS and GSAP. Generates dist/ with the home page, notes, RSS and sitemap."
+    },
+    {
+      "id": "worker",
+      "type": "cloud",
+      "brand": "cloudflare",
+      "label": "Cloudflare Workers",
+      "sublabel": "Static assets only",
+      "detail": "A Worker with no code of its own: it serves dist/ and answers missing addresses with 404.html."
+    },
+    {
+      "id": "lector",
+      "type": "external",
+      "icon": "person",
+      "label": "Readers",
+      "sublabel": "notas.matiasgaleano.dev"
+    }
+  ],
+  "connections": [
+    {
+      "id": "lee",
+      "from": "astro",
+      "to": "notas",
+      "label": "Reads and validates",
+      "variant": "emphasis"
+    },
+    { "id": "compila", "from": "ci", "to": "astro", "label": "Builds and tests" },
+    {
+      "id": "publica",
+      "from": "ci",
+      "to": "worker",
+      "label": "Publishes from main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "visita",
+      "from": "lector",
+      "to": "worker",
+      "label": "Opens the site",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "No server",
+      "items": [
+        "No visit runs code: the Worker only delivers files.",
+        "Drafts and test notes never reach production."
+      ]
+    }
+  ]
+}

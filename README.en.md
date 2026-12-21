@@ -38,9 +38,9 @@ The notes are written in Spanish. If you want to read them, [start here](https:/
 
 [Astro](https://astro.build) generates a fully static site. The rest is TypeScript, [Tailwind CSS](https://tailwindcss.com) and [GSAP](https://gsap.com) for motion, with [Vitest](https://vitest.dev) and [Playwright](https://playwright.dev) making sure nothing breaks. It's published on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) as a static-assets-only site: no server, no database and no code running on each visit.
 
-![Publishing diagram: GitHub Actions builds the Markdown notes with Astro and publishes from main to Cloudflare Workers, which serves the site to readers](docs/diagramas/publicacion.en.png)
+[![Publishing diagram: GitHub Actions builds the Markdown notes with Astro and publishes from main to Cloudflare Workers, which serves the site to readers](docs/diagramas/publicacion.en.png)](https://matiasgaleano.dev/architecture/matinotas/en)
 
-The diagram is made with [Archify](https://github.com/tt-a1i/archify); its editable source is in [`docs/diagramas/`](docs/diagramas/).
+The diagram is made with [Archify](https://github.com/tt-a1i/archify): click it to open the [interactive version](https://matiasgaleano.dev/architecture/matinotas/en). Its editable source is in [`docs/diagramas/`](docs/diagramas/).
 
 How I got to Astro and why design came first is in [this post on my blog](https://matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro) (in Spanish).
 

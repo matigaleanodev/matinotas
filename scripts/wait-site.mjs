@@ -37,13 +37,14 @@ const transientNet = new Set([
   'CERT_HAS_EXPIRED',
 ]);
 
-// Servidores autoritativos de la zona más cercana con registros NS (el apex ya existe).
-// ENOTFOUND/ENODATA solo indican que esa etiqueta no es una zona; los demás errores de DNS se
-// propagan con su código para que el ciclo reintente los transitorios y corte con el resto.
+// Servidores autoritativos de la zona más cercana con registros NS, empezando por el propio host:
+// un dominio raíz como `matinotas.com` es su propia zona. ENOTFOUND/ENODATA solo indican que esa
+// etiqueta no es una zona; los demás errores de DNS se propagan con su código para que el ciclo
+// reintente los transitorios y corte con el resto.
 const notZone = new Set(['ENOTFOUND', 'ENODATA']);
 async function authoritative() {
   const labels = host.split('.');
-  for (let i = 1; i < labels.length - 1; i++) {
+  for (let i = 0; i < labels.length - 1; i++) {
     const zone = labels.slice(i).join('.');
     const names = await dns.resolveNs(zone).catch((error) => {
       if (notZone.has(error.code)) return [];

@@ -2,6 +2,13 @@
 
 Cada release toma sus notas de la sección `## X.Y.Z` correspondiente.
 
+## 1.1.0
+
+Tres notas nuevas y una opción más para componer frases manuscritas.
+
+- **Nuevas notas.** «La misma receta, otro cuaderno», «Una playa nunca es la misma» y «Nora, mi lugar para experimentar».
+- **Frases manuscritas centradas.** El destacado `manuscrito` admite `centrado: true` para ubicarse en el centro de la columna en lugar de correrse al margen. Las notas existentes no cambian.
+
 ## 1.0.1
 
 Actualización de la presentación del repositorio. El sitio no cambia.

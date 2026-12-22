@@ -4,7 +4,7 @@ Sitio editorial estático para lectores no técnicos. Si el proyecto está en el
 
 ## Stack y arquitectura
 
-- Astro con salida estática, TypeScript estricto, Tailwind CSS mediante su plugin de Vite, GSAP con ScrollTrigger, Vitest y Playwright. Node según `.nvmrc` y npm con el lockfile versionado. Se publica en `https://notas.matiasgaleano.dev` como Worker de Cloudflare de solo recursos estáticos (`wrangler.jsonc`; operación en [docs/produccion.md](docs/produccion.md)).
+- Astro con salida estática, TypeScript estricto, Tailwind CSS mediante su plugin de Vite, GSAP con ScrollTrigger, Vitest y Playwright. Node según `.nvmrc` y npm con el lockfile versionado. Se publica en `https://matinotas.com` como Worker de Cloudflare de solo recursos estáticos (`wrangler.jsonc`; operación en [docs/produccion.md](docs/produccion.md)).
 - Rutas en `src/pages/`, layouts en `src/layouts/`, estilos y tokens en `src/styles/`, recursos importados en `src/assets/`, scripts de repositorio en `scripts/`, pruebas en `tests/unit/` y `tests/e2e/`.
 - Los componentes reutilizables van en `src/components/`, la lógica editorial en `src/lib/notas/` y el contenido en `src/content/`. Separá datos y presentación.
 - La navegación pública usa Portada y Notas. Las piezas comparten una colección editorial.

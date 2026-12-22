@@ -6,7 +6,7 @@
 
 <p align="center">
   Ideas, proyectos y otras cosas que vale la pena mirar de cerca.<br>
-  <a href="https://notas.matiasgaleano.dev"><strong>notas.matiasgaleano.dev</strong></a>
+  <a href="https://matinotas.com"><strong>matinotas.com</strong></a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@ Matinotas es mi cuaderno. Ahí van las cosas que se me quedan dando vueltas: un 
 
 No es un blog de tutoriales ni hace falta saber programar para leerlo. Quería un lugar donde contar cómo se piensan las cosas, con la letra a mano, las flechas y los márgenes garabateados que tendría un cuaderno de verdad.
 
-Si querés leer, la puerta es [por acá](https://notas.matiasgaleano.dev). Si querés ver cómo está hecho, seguí bajando.
+Si querés leer, la puerta es [por acá](https://matinotas.com). Si querés ver cómo está hecho, seguí bajando.
 
 ## Lo que vas a encontrar
 
@@ -29,7 +29,7 @@ Si querés leer, la puerta es [por acá](https://notas.matiasgaleano.dev). Si qu
 - Páginas de lectura que se acomodan al teléfono, a la tablet y al escritorio.
 - Dibujos, notas adhesivas, subrayados y capturas comentadas a mano.
 - Animaciones que acompañan la lectura y se apagan si tu sistema pide menos movimiento. Sin JavaScript, el contenido se lee igual.
-- Un feed [RSS](https://notas.matiasgaleano.dev/rss.xml) y vistas previas prolijas al compartir un enlace.
+- Un feed [RSS](https://matinotas.com/rss.xml) y vistas previas prolijas al compartir un enlace.
 - Nada de cuentas, cookies ni analítica.
 
 ![Una página de lectura: la captura de una portada descartada, con tres anotaciones a mano y flechas que señalan qué cambió](docs/imagenes/lectura.jpg)

@@ -2,6 +2,12 @@
 
 Cada release toma sus notas de la sección `## X.Y.Z` correspondiente.
 
+## 1.1.2
+
+Corrección del despliegue. El sitio no cambia.
+
+- **Verificación con dominio raíz.** La espera posterior al despliegue encuentra la zona DNS de `matinotas.com`, así el despliegue termina con la verificación completa del sitio publicado.
+
 ## 1.1.1
 
 Matinotas estrena dominio propio. Las notas no cambian.

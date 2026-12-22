@@ -1,6 +1,6 @@
 # Producción
 
-Matinotas se publica en `https://notas.matiasgaleano.dev` como un Worker de Cloudflare que solo sirve archivos estáticos.
+Matinotas se publica en `https://matinotas.com` como un Worker de Cloudflare que solo sirve archivos estáticos.
 
 ## Arquitectura de publicación
 
@@ -12,9 +12,18 @@ Astro genera `dist/` y Wrangler lo sube como recursos estáticos del Worker `mat
 
 ## Dominio y DNS
 
-`notas.matiasgaleano.dev` está declarado como _custom domain_ del Worker. Cloudflare crea y administra su registro DNS y su certificado en la zona `matiasgaleano.dev`; no se crean registros a mano y no se tocan otros nombres de la zona. Antes del primer despliegue, `notas` no puede tener un registro propio: al correr sin terminal, Wrangler reemplaza sin preguntar el que encuentre.
+`matinotas.com` es el dominio canónico y `notas.matiasgaleano.dev`, el anterior. Los dos están declarados como _custom domain_ del Worker en `wrangler.jsonc`, con `matinotas.com` primero: Cloudflare crea y administra sus registros DNS y sus certificados. Esa lista tiene que coincidir con los dominios que muestra el Worker en el panel. No se crean registros a mano para ellos y no se tocan otros nombres de las zonas. Al correr sin terminal, Wrangler reemplaza sin preguntar el registro que encuentre en un nombre declarado.
 
-La zona inyecta automáticamente Cloudflare Web Analytics en sus sitios. Una _Configuration Rule_ con `Hostname equals notas.matiasgaleano.dev` y **Disable Real User Monitoring** lo apaga solo para este sitio, que no usa analítica y cuya política de contenido bloquearía ese script. La verificación posterior al despliegue falla si el HTML servido difiere del compilado.
+Las redirecciones viven en Cloudflare, fuera del repositorio. Son _Redirect Rules_ que corren antes del Worker, con 301 y la misma ruta y consulta:
+
+| Zona                | Regla                                                                                          | Destino                 |
+| ------------------- | ---------------------------------------------------------------------------------------------- | ----------------------- |
+| `matiasgaleano.dev` | `Matinotas - notas.matiasgaleano.dev a matinotas.com`                                          | `https://matinotas.com` |
+| `matinotas.com`     | `Redirigir www a matinotas.com` (registro `www` con proxy, `A 192.0.2.1`, solo para redirigir) | `https://matinotas.com` |
+
+La zona `matinotas.com` tiene **Always Use HTTPS** activado.
+
+La zona `matiasgaleano.dev` inyecta automáticamente Cloudflare Web Analytics en sus sitios. Una _Configuration Rule_ con `Hostname equals notas.matiasgaleano.dev` y **Disable Real User Monitoring** lo apaga para el dominio anterior; la zona `matinotas.com` no tiene Web Analytics. El sitio no usa analítica y su política de contenido bloquearía ese script. La verificación posterior al despliegue falla si el HTML servido difiere del compilado.
 
 ## Variables y secretos
 
@@ -27,7 +36,7 @@ La zona inyecta automáticamente Cloudflare Web Analytics en sus sitios. Una _Co
 
 El entorno `production` de GitHub solo admite `main` y no tiene revisores: el merge autorizado de la release es la aprobación.
 
-El token de Cloudflare es personalizado y lleva solo: **Account › Workers Scripts › Edit** en la cuenta, y **Zone › Workers Routes › Edit** y **Zone › Zone › Read** limitados a `matiasgaleano.dev`. Para crear el entorno y cargar o rotar los secretos, desde la raíz del repositorio:
+El token de Cloudflare es personalizado y lleva solo: **Account › Workers Scripts › Edit** en la cuenta, y **Zone › Workers Routes › Edit** y **Zone › Zone › Read** limitados a las zonas `matinotas.com` y `matiasgaleano.dev`. Para crear el entorno y cargar o rotar los secretos, desde la raíz del repositorio:
 
 ```sh
 bash scripts/setup-github-secrets.sh
@@ -77,7 +86,7 @@ Para repetirlo desde el commit publicado:
 
 ```sh
 npm ci
-MATINOTAS_SITE_URL=https://notas.matiasgaleano.dev npm run build
+MATINOTAS_SITE_URL=https://matinotas.com npm run build
 npm run verify:site
 ```
 
@@ -122,7 +131,7 @@ Instrument Serif y Caveat se sirven en WOFF2, recortadas a Latin, Latin Extended
 
 ## Costos y límites
 
-El sitio usa el plan gratuito de Cloudflare y GitHub Actions en un repositorio público: costo previsto cero (el dominio `matiasgaleano.dev` ya existe y se renueva aparte).
+El sitio usa el plan gratuito de Cloudflare y GitHub Actions en un repositorio público: costo previsto cero sin contar los dominios, que se renuevan aparte.
 
 - Los pedidos a recursos estáticos son gratuitos e ilimitados. El límite de 100.000 pedidos diarios del plan aplica a Workers con código, que acá no hay.
 - Hasta 20.000 archivos por versión y 25 MiB por archivo.

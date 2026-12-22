@@ -6,7 +6,7 @@
 
 <p align="center">
   Ideas, projects and other things worth a closer look.<br>
-  <a href="https://notas.matiasgaleano.dev"><strong>notas.matiasgaleano.dev</strong></a>
+  <a href="https://matinotas.com"><strong>matinotas.com</strong></a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@ Matinotas is my notebook. It's where the things that keep going around in my hea
 
 It isn't a tutorial blog, and you don't need to know how to code to read it. I wanted a place to tell how things get thought through, with the handwriting, arrows and scribbled margins a real notebook would have.
 
-The notes are written in Spanish. If you want to read them, [start here](https://notas.matiasgaleano.dev). If you want to see how it's made, keep scrolling.
+The notes are written in Spanish. If you want to read them, [start here](https://matinotas.com). If you want to see how it's made, keep scrolling.
 
 ## What you'll find
 
@@ -29,7 +29,7 @@ The notes are written in Spanish. If you want to read them, [start here](https:/
 - Reading pages that adapt to phones, tablets and desktops.
 - Drawings, sticky notes, underlines and screenshots annotated by hand.
 - Motion that follows the reading and turns off when your system asks for less movement. Without JavaScript, the content reads just the same.
-- An [RSS](https://notas.matiasgaleano.dev/rss.xml) feed and tidy previews when you share a link.
+- An [RSS](https://matinotas.com/rss.xml) feed and tidy previews when you share a link.
 - No accounts, cookies or analytics.
 
 ![A reading page: a screenshot of a discarded home page, with three handwritten annotations and arrows pointing out what changed](docs/imagenes/lectura.jpg)

@@ -33,6 +33,7 @@ const partes =
   data-recurso="destacado"
   data-tratamiento={recurso.tratamiento}
   data-movimiento={recurso.movimiento}
+  data-centrado={recurso.centrado ? '' : undefined}
 >
   <p>
     {partes ? (
@@ -138,9 +139,15 @@ const partes =
     bottom: 0;
   }
   @media (min-width: 76rem) {
-    [data-tratamiento='manuscrito'] {
+    [data-tratamiento='manuscrito']:not([data-centrado]) {
       margin-left: -3.5rem;
     }
+  }
+  [data-centrado] {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    text-align: center;
   }
 
   [data-tratamiento='rodeado'] {

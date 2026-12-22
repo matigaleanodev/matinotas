@@ -160,6 +160,8 @@ export function esquemaRecurso({ image }: Pick<Ayudantes, 'image'>) {
       tratamiento: z.enum(TRATAMIENTOS_DESTACADO).default('marcador'),
       /** Solo con `rodeado`: la parte del texto que se encierra en un círculo a mano. */
       rodea: z.string().trim().min(1).max(40).optional(),
+      /** Solo con `manuscrito`: la frase va centrada en la columna, sin correrse al margen. */
+      centrado: z.boolean().optional(),
       movimiento: z.enum(MOVIMIENTOS.destacado).optional(),
     }),
     z.strictObject({
@@ -348,6 +350,13 @@ function validarDestacado(
       code: 'custom',
       path: camino,
       message: '`rodea` solo se usa con el tratamiento «rodeado»',
+    });
+  }
+  if (destacado.centrado && destacado.tratamiento !== 'manuscrito') {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['recursos', indice, 'centrado'],
+      message: '`centrado` solo se usa con el tratamiento «manuscrito»',
     });
   }
 }

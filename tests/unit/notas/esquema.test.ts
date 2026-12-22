@@ -302,6 +302,13 @@ describe('destacados manuscrito y rodeado', () => {
   test('rodea solo se usa con el tratamiento rodeado', () => {
     expect(mensajes(con(destacado({ rodea: '032' })))).toContain('solo se usa');
   });
+
+  test('centrado solo se usa con el tratamiento manuscrito', () => {
+    expect(con(destacado({ tratamiento: 'manuscrito', centrado: true })).success).toBe(true);
+    expect(mensajes(con(destacado({ tratamiento: 'marcador', centrado: true })))).toContain(
+      '`centrado` solo se usa',
+    );
+  });
 });
 
 describe('adhesivas al margen', () => {

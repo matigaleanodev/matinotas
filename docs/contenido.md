@@ -124,6 +124,7 @@ En escritorio ancho (desde 76 rem) los comentarios `izquierda` y `derecha` salen
 - `recorte`: la frase sobre un papel bordó recortado.
 - `manuscrito`: la frase escrita a mano, más grande, entre dos esquinas trazadas; en escritorio ancho se corre un poco hacia el margen. Para una frase que el autor dice en voz baja, fuera del renglón.
 - `rodeado`: una línea corta en grande con una parte encerrada en un círculo a mano. `rodea` es obligatorio con este tratamiento, tiene que aparecer en `texto` y no se usa con los demás.
+- `centrado: true` (opcional, solo con `manuscrito`): centra la frase en la columna en lugar de correrla al margen.
 
 Cada variante de composición exige una combinación: `captura-con-adhesiva` es una imagen más una adhesiva; `imagenes-en-pareja` son dos imágenes. Los elementos se colocan colocando la composición, no por separado.
 

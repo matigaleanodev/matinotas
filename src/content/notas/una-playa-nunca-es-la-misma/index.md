@@ -2,7 +2,7 @@
 titulo: Una playa nunca es la misma
 resumen: Modo Playa cambia con el clima, pero no lo que te propone.
 estado: publicada
-fecha: 2026-12-22
+fecha: 2026-12-19
 tipo: idea
 etiquetas: [diseno]
 recursos:

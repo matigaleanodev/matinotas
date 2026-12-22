@@ -2,6 +2,13 @@
 
 Cada release toma sus notas de la sección `## X.Y.Z` correspondiente.
 
+## 1.1.1
+
+Matinotas estrena dominio propio. Las notas no cambian.
+
+- **Nueva dirección.** El sitio vive en [matinotas.com](https://matinotas.com). Las direcciones de `notas.matiasgaleano.dev` y `www.matinotas.com` redirigen a la misma página en el dominio nuevo, así los enlaces viejos siguen funcionando.
+- **Metadatos al día.** Canónicas, vistas previas al compartir, mapa del sitio y RSS usan el dominio nuevo.
+
 ## 1.1.0
 
 Tres notas nuevas y una opción más para componer frases manuscritas.

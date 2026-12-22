@@ -60,7 +60,7 @@ jobs:
         run: npm run test:e2e
       - name: Sitio con el dominio definitivo sobre el servidor de Cloudflare
         env:
-          MATINOTAS_SITE_URL: https://notas.matiasgaleano.dev
+          MATINOTAS_SITE_URL: https://matinotas.com
           WRANGLER_SEND_METRICS: 'false'
         run: |
           set -euo pipefail

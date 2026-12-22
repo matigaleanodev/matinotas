@@ -18,7 +18,7 @@ concurrency:
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
   WRANGLER_SEND_METRICS: 'false'
-  MATINOTAS_SITE_URL: https://notas.matiasgaleano.dev
+  MATINOTAS_SITE_URL: https://matinotas.com
 
 jobs:
   validate:
@@ -57,7 +57,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: production
-      url: https://notas.matiasgaleano.dev
+      url: https://matinotas.com
     permissions:
       contents: read
     steps:

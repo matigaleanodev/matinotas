@@ -2,7 +2,7 @@
 titulo: Nora, mi lugar para experimentar
 resumen: Nora sirve para trabajar, pero sobre todo es un lugar para probar herramientas nuevas.
 estado: publicada
-fecha: 2026-12-22
+fecha: 2026-12-16
 tipo: proyecto
 etiquetas: [proceso]
 recursos:

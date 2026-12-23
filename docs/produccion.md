@@ -1,6 +1,6 @@
 # Producción
 
-Matinotas se publica en `https://matinotas.com` como un Worker de Cloudflare que solo sirve archivos estáticos.
+Matinotas se publica en `https://matinotas.com` como un Worker de Cloudflare que solo sirve archivos estáticos. `notas.matiasgaleano.dev` sigue asociado al mismo Worker y redirige con un 301 a `matinotas.com`.
 
 ## Arquitectura de publicación
 
